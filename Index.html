@@ -109,25 +109,17 @@
       z-index: 30;
       user-select: none;
       transform-origin: center center;
-      transition: filter 0.15s ease;
+      background: transparent !important;
+      border: none !important;
     }
-    .sticker-diecut {
-      filter:
-        drop-shadow(2px 0 0 #ffffff)
-        drop-shadow(-2px 0 0 #ffffff)
-        drop-shadow(0 2px 0 #ffffff)
-        drop-shadow(0 -2px 0 #ffffff)
-        drop-shadow(1.5px 1.5px 0 #ffffff)
-        drop-shadow(-1.5px -1.5px 0 #ffffff)
-        drop-shadow(1.5px -1.5px 0 #ffffff)
-        drop-shadow(-1.5px 1.5px 0 #ffffff)
-        drop-shadow(0 3px 6px rgba(166, 58, 103, 0.25));
+    .sticker-shadow-soft {
+      filter: drop-shadow(0 3px 5px rgba(166, 58, 103, 0.22));
     }
     .admin-sticker-draggable {
       cursor: grab;
-      outline: 1.5px dashed #e87ea9;
-      outline-offset: 2px;
-      border-radius: 6px;
+    }
+    .admin-sticker-draggable:hover {
+      outline: 1px dashed #e87ea9;
     }
     .admin-sticker-draggable:active {
       cursor: grabbing;
@@ -1614,8 +1606,77 @@
     }
 
     /* ==========================================================================
-       스티커 데코 오버레이 렌더링 & 마우스 드래그 이동 (세로 좌표 px 고정으로 탭 전환 시 위치 고정)
+       스티커 데코 오버레이 렌더링 & 마우스 드래그 이동 (픽셀 알파 채널 기반 다이컷 테두리)
        ========================================================================== */
+    const diecutStickerCache = new Map();
+
+    function buildAlphaDiecutDataUrl(src, callback) {
+      if (!src) return;
+      if (diecutStickerCache.has(src)) {
+        callback(diecutStickerCache.get(src));
+        return;
+      }
+
+      // GIF는 애니메이션 유지를 위해 변환하지 않음
+      if (/\.gif(\?|#|$)/i.test(src) || src.startsWith('data:image/gif')) {
+        callback(src);
+        return;
+      }
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const pad = 10;
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          if (!w || !h) {
+            callback(src);
+            return;
+          }
+
+          // 흰색 실루엣 캔버스 생성
+          const silCanvas = document.createElement('canvas');
+          silCanvas.width = w;
+          silCanvas.height = h;
+          const silCtx = silCanvas.getContext('2d');
+          silCtx.drawImage(img, 0, 0, w, h);
+          silCtx.globalCompositeOperation = 'source-in';
+          silCtx.fillStyle = '#ffffff';
+          silCtx.fillRect(0, 0, w, h);
+
+          // 최종 출력 캔버스 (원본 픽셀 윤곽선 주변 360도 방향으로 흰색 실루엣 확장)
+          const outCanvas = document.createElement('canvas');
+          outCanvas.width = w + pad * 2;
+          outCanvas.height = h + pad * 2;
+          const outCtx = outCanvas.getContext('2d');
+
+          const radius = 5;
+          const steps = 24;
+          for (let r = 1; r <= radius; r += 1.5) {
+            for (let i = 0; i < steps; i++) {
+              const angle = (i / steps) * Math.PI * 2;
+              const dx = Math.cos(angle) * r;
+              const dy = Math.sin(angle) * r;
+              outCtx.drawImage(silCanvas, pad + dx, pad + dy);
+            }
+          }
+
+          // 중앙에 원본 이미지 합성
+          outCtx.drawImage(img, pad, pad);
+
+          const resultUrl = outCanvas.toDataURL('image/png');
+          diecutStickerCache.set(src, resultUrl);
+          callback(resultUrl);
+        } catch (err) {
+          // CORS 제한이 걸린 외부 이미지의 경우 원본 반환
+          callback(src);
+        }
+      };
+      img.onerror = () => callback(src);
+      img.src = src;
+    }
+
     function renderStickers() {
       const layer = document.getElementById('stickerOverlayLayer');
       if (!layer) return;
@@ -1629,21 +1690,21 @@
       const containerHeight = container ? container.offsetHeight : 900;
 
       layer.innerHTML = blogData.stickers.map((st) => {
-        // 기존 % 저장 데이터 호환 처리: yPx가 없으면 초기 높이를 기준으로 px 환산 저장
         if (typeof st.yPx !== 'number' || Number.isNaN(st.yPx)) {
           st.yPx = Math.round(((Number(st.y) || 16) / 100) * containerHeight);
         }
 
         const pointerClass = isAdmin ? 'pointer-events-auto admin-sticker-draggable' : 'pointer-events-none';
-        const diecutClass = st.diecut ? 'sticker-diecut' : '';
+        const initialSrc = st.diecut && diecutStickerCache.has(st.src) ? diecutStickerCache.get(st.src) : st.src;
+
         return `
           <img
-            src="${escapeHtml(st.src)}"
+            src="${escapeHtml(initialSrc)}"
             alt="Sticker"
             data-sticker-id="${st.id}"
             onmousedown="startStickerDrag(event, '${st.id}')"
             ontouchstart="startStickerDrag(event, '${st.id}')"
-            class="sticker-item ${pointerClass} ${diecutClass}"
+            class="sticker-item sticker-shadow-soft ${pointerClass}"
             style="
               left: ${Number(st.x)}%;
               top: ${Number(st.yPx)}px;
@@ -1654,6 +1715,18 @@
           />
         `;
       }).join('');
+
+      // 흰 테두리 옵션이 켜진 스티커는 실제 투명 알파 채널 윤곽선에만 흰 외곽선 적용
+      blogData.stickers.forEach((st) => {
+        if (st.diecut && !diecutStickerCache.has(st.src)) {
+          buildAlphaDiecutDataUrl(st.src, (processedSrc) => {
+            const imgEl = document.querySelector(`[data-sticker-id="${st.id}"]`);
+            if (imgEl && processedSrc) {
+              imgEl.src = processedSrc;
+            }
+          });
+        }
+      });
     }
 
     let draggingStickerId = null;
