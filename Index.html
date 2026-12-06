@@ -32,6 +32,146 @@
       --text-main: #593344;
       --text-sub: #8f6075;
       --border-line: #eab1c9;
+      --win-bar-start: #ffd6e7;
+      --win-bar-end: #ffeaf3;
+      --nav-start: #f79dc2;
+      --nav-end: #ea7ba9;
+      --btn-grad-end: #ffeaf3;
+      --btn-pri-start: #f48fb8;
+      --btn-pri-end: #e46e9e;
+      --btn-pri-border: #d45b8c;
+      --gingham-bg: #ffdce9;
+      --cal-empty-border: #f7d6e4;
+      --shadow-rgb: 207, 86, 135;
+      --border-rgb: 234, 177, 201;
+    }
+
+    /* 테마 프리셋 CSS 변수 오버라이드 */
+    body[data-theme="sky"] {
+      --bg-base: #f2f9ff;
+      --bg-dot: #c3e2fa;
+      --surface: #ffffff;
+      --surface-soft: #f7fbff;
+      --pink-100: #e1f1ff;
+      --pink-200: #c5e3fc;
+      --pink-300: #93c8f5;
+      --pink-400: #62aae8;
+      --pink-500: #3d8ad1;
+      --pink-600: #2667a8;
+      --text-main: #2d465e;
+      --text-sub: #5c7c99;
+      --border-line: #9ec9ed;
+      --win-bar-start: #cde7fc;
+      --win-bar-end: #e8f4ff;
+      --nav-start: #84c1f5;
+      --nav-end: #5aa3e6;
+      --btn-grad-end: #e6f3ff;
+      --btn-pri-start: #76b8f0;
+      --btn-pri-end: #4c96de;
+      --btn-pri-border: #387ec4;
+      --gingham-bg: #d4ecff;
+      --cal-empty-border: #d9ecfc;
+      --shadow-rgb: 61, 138, 209;
+      --border-rgb: 158, 201, 237;
+    }
+
+    body[data-theme="lavender"] {
+      --bg-base: #f8f4ff;
+      --bg-dot: #decdf7;
+      --surface: #ffffff;
+      --surface-soft: #fbf9ff;
+      --pink-100: #efe6ff;
+      --pink-200: #decbfa;
+      --pink-300: #bfa3ed;
+      --pink-400: #9f7be0;
+      --pink-500: #7f57c9;
+      --pink-600: #5c38a3;
+      --text-main: #43325e;
+      --text-sub: #746094;
+      --border-line: #c7b0ed;
+      --win-bar-start: #e4d4fc;
+      --win-bar-end: #f3ebff;
+      --nav-start: #b596eb;
+      --nav-end: #9670db;
+      --btn-grad-end: #f1e8ff;
+      --btn-pri-start: #ac8ae6;
+      --btn-pri-end: #8c63d4;
+      --btn-pri-border: #7249bd;
+      --gingham-bg: #e7d9fc;
+      --cal-empty-border: #e8dcfa;
+      --shadow-rgb: 127, 87, 201;
+      --border-rgb: 199, 176, 237;
+    }
+
+    body[data-theme="matcha"] {
+      --bg-base: #f5fbf4;
+      --bg-dot: #c9e8c3;
+      --surface: #ffffff;
+      --surface-soft: #f9fdf8;
+      --pink-100: #e5f5e1;
+      --pink-200: #cbe8c3;
+      --pink-300: #9fd194;
+      --pink-400: #73b567;
+      --pink-500: #4f9444;
+      --pink-600: #36702d;
+      --text-main: #314a2e;
+      --text-sub: #5d7d59;
+      --border-line: #a7d49e;
+      --win-bar-start: #d5edd0;
+      --win-bar-end: #ebf7e8;
+      --nav-start: #8ec983;
+      --nav-end: #68b05c;
+      --btn-grad-end: #e9f7e6;
+      --btn-pri-start: #83c278;
+      --btn-pri-end: #5da651;
+      --btn-pri-border: #488c3d;
+      --gingham-bg: #daf0d5;
+      --cal-empty-border: #dcf0d8;
+      --shadow-rgb: 79, 148, 68;
+      --border-rgb: 167, 212, 158;
+    }
+
+    /* 테마 적용 시 하드코딩된 Tailwind pink 유틸리티를 현재 테마 팔레트로 동기화 */
+    body[data-theme]:not([data-theme="pink"]) .bg-pink-50,
+    body[data-theme]:not([data-theme="pink"]) .bg-pink-50\/50,
+    body[data-theme]:not([data-theme="pink"]) .bg-pink-50\/60,
+    body[data-theme]:not([data-theme="pink"]) .bg-pink-50\/70,
+    body[data-theme]:not([data-theme="pink"]) .bg-pink-50\/80,
+    body[data-theme]:not([data-theme="pink"]) .bg-pink-50\/95 {
+      background-color: var(--surface-soft) !important;
+    }
+    body[data-theme]:not([data-theme="pink"]) .bg-pink-100,
+    body[data-theme]:not([data-theme="pink"]) .hover\:bg-pink-100:hover,
+    body[data-theme]:not([data-theme="pink"]) .hover\:bg-pink-100\/80:hover {
+      background-color: var(--pink-100) !important;
+    }
+    body[data-theme]:not([data-theme="pink"]) .bg-pink-400 {
+      background-color: var(--pink-400) !important;
+    }
+    body[data-theme]:not([data-theme="pink"]) .bg-pink-500,
+    body[data-theme]:not([data-theme="pink"]) .hover\:bg-pink-500:hover {
+      background-color: var(--pink-500) !important;
+    }
+    body[data-theme]:not([data-theme="pink"]) .border-pink-100,
+    body[data-theme]:not([data-theme="pink"]) .border-pink-200,
+    body[data-theme]:not([data-theme="pink"]) .border-pink-300,
+    body[data-theme]:not([data-theme="pink"]) .border-pink-400 {
+      border-color: var(--border-line) !important;
+    }
+    body[data-theme]:not([data-theme="pink"]) .text-pink-400,
+    body[data-theme]:not([data-theme="pink"]) .text-pink-500 {
+      color: var(--pink-500) !important;
+    }
+    body[data-theme]:not([data-theme="pink"]) .text-pink-600,
+    body[data-theme]:not([data-theme="pink"]) .text-pink-700,
+    body[data-theme]:not([data-theme="pink"]) .hover\:text-pink-600:hover,
+    body[data-theme]:not([data-theme="pink"]) .hover\:text-pink-700:hover {
+      color: var(--pink-600) !important;
+    }
+    body[data-theme]:not([data-theme="pink"]) .text-pink-800,
+    body[data-theme]:not([data-theme="pink"]) .text-pink-900,
+    body[data-theme]:not([data-theme="pink"]) .text-pink-950 {
+      color: var(--text-main) !important;
     }
 
     * {
@@ -82,8 +222,37 @@
       height: 9px;
     }
     ::-webkit-scrollbar-track {
-      background: #fff5f9;
+      background: var(--surface-soft);
       border-left: 1px solid var(--border-line);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--pink-300);
+      border: 2px solid var(--surface-soft);
+      border-radius: 999px;
+    }
+
+    .welcome-banner-gradient {
+      background: linear-gradient(90deg, var(--pink-300) 0%, var(--pink-400) 50%, var(--pink-300) 100%);
+    }
+
+    /* 상단 미니 테마 컬러 도트 */
+    .top-theme-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 0 1px var(--border-line);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .top-theme-dot:hover {
+      transform: scale(1.18);
+    }
+    .top-theme-dot.active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 2px var(--pink-600);
     }
     ::-webkit-scrollbar-thumb {
       background: var(--pink-300);
@@ -118,7 +287,7 @@
       border: 2px solid #ffffff;
       outline: 1px solid var(--border-line);
       border-radius: 16px;
-      box-shadow: 0 6px 24px rgba(207, 86, 135, 0.12);
+      box-shadow: 0 6px 24px rgba(var(--shadow-rgb), 0.12);
       padding: 14px;
     }
 
@@ -189,9 +358,9 @@
       transform: translateY(-8px) scale(1.05);
     }
 
-    /* 파스텔 핑크 깅엄 체크 패턴 */
+    /* 파스텔 깅엄 체크 패턴 */
     .gingham-pattern {
-      background-color: #ffdce9;
+      background-color: var(--gingham-bg);
       background-image:
         linear-gradient(90deg, rgba(255, 255, 255, 0.65) 50%, transparent 50%),
         linear-gradient(rgba(255, 255, 255, 0.65) 50%, transparent 50%);
@@ -203,13 +372,13 @@
       background: var(--surface);
       border: 1px solid var(--border-line);
       border-radius: 10px;
-      box-shadow: 2px 2px 0px rgba(234, 177, 201, 0.45);
+      box-shadow: 2px 2px 0px rgba(var(--border-rgb), 0.45);
       margin-bottom: 12px;
       overflow: hidden;
     }
 
     .retro-win-bar {
-      background: linear-gradient(90deg, #ffd6e7 0%, #ffeaf3 100%);
+      background: linear-gradient(90deg, var(--win-bar-start) 0%, var(--win-bar-end) 100%);
       border-bottom: 1px solid var(--border-line);
       padding: 5px 10px;
       display: flex;
@@ -248,7 +417,7 @@
 
     /* 알약 내비게이션 바 */
     .nav-pill-strip {
-      background: linear-gradient(180deg, #f79dc2 0%, #ea7ba9 100%);
+      background: linear-gradient(180deg, var(--nav-start) 0%, var(--nav-end) 100%);
       border: 1px solid #ffffff;
       outline: 1px solid var(--border-line);
       border-radius: 999px;
@@ -259,7 +428,7 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      box-shadow: 0 2px 0 rgba(207, 86, 135, 0.35);
+      box-shadow: 0 2px 0 rgba(var(--shadow-rgb), 0.35);
     }
 
     .nav-pill {
@@ -289,7 +458,7 @@
 
     /* 레트로 버튼 */
     .btn-retro {
-      background: linear-gradient(180deg, #ffffff 0%, #ffeaf3 100%);
+      background: linear-gradient(180deg, #ffffff 0%, var(--btn-grad-end) 100%);
       color: var(--pink-600);
       border: 1px solid var(--border-line);
       border-radius: 999px;
@@ -302,7 +471,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      box-shadow: 0 1px 0 rgba(234, 177, 201, 0.6);
+      box-shadow: 0 1px 0 rgba(var(--border-rgb), 0.6);
     }
     .btn-retro:hover {
       background: var(--pink-400);
@@ -310,13 +479,38 @@
       border-color: var(--pink-400);
     }
     .btn-retro-primary {
-      background: linear-gradient(180deg, #f48fb8 0%, #e46e9e 100%);
+      background: linear-gradient(180deg, var(--btn-pri-start) 0%, var(--btn-pri-end) 100%);
       color: #ffffff;
-      border-color: #d45b8c;
+      border-color: var(--btn-pri-border);
       font-weight: 600;
     }
     .btn-retro-primary:hover {
       filter: brightness(1.04);
+    }
+
+    /* 테마 스위처 버튼 */
+    .theme-swatch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-line);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .theme-swatch-btn:hover {
+      transform: translateY(-1px);
+    }
+    .theme-swatch-btn.active {
+      border-color: var(--pink-500);
+      background: var(--pink-100);
+      color: var(--pink-600);
+      box-shadow: 0 0 0 1.5px var(--pink-400);
     }
 
     /* 3단 그리드 */
@@ -353,7 +547,7 @@
     }
     .cal-table td {
       background: var(--surface-soft);
-      border: 1px solid #f7d6e4;
+      border: 1px solid var(--cal-empty-border);
       border-radius: 4px;
       padding: 2px 0;
       color: var(--text-main);
@@ -409,7 +603,7 @@
     .field-input:focus, .field-textarea:focus, .field-select:focus {
       background: #ffffff;
       border-color: var(--pink-400);
-      box-shadow: 0 0 0 2px rgba(232, 126, 169, 0.16);
+      box-shadow: 0 0 0 2px rgba(var(--shadow-rgb), 0.18);
     }
 
     .divider-line {
@@ -477,16 +671,24 @@
       </defs>
     </svg>
 
-    <!-- 자유 배치 스티커 오버레이 레이어 -->
+    <!-- 스티커 데코 오버레이 레이어 -->
     <div id="stickerOverlayLayer" class="pointer-events-none absolute inset-0 z-30 overflow-visible"></div>
 
-    <!-- 상단 미니 티커 바 -->
+    <!-- 상단 미니 티커 바 & 테마 스위처 -->
     <div class="flex items-center justify-between gap-2 mb-2.5 px-3 py-1 rounded-full bg-pink-50 border border-pink-200 text-xs">
       <span class="px-2 py-0.5 rounded-full bg-white border border-pink-200 text-pink-500 font-epixel font-bold text-[10px] shrink-0">ONLINE</span>
       <marquee id="topNoticeMarquee" behavior="scroll" direction="left" scrollamount="3" class="text-pink-800 flex-1 min-w-0">
         작은 기록과 취향을 모아두는 비밀 아카이브입니다. 천천히 둘러보시고 방명록에 발자취를 남겨주세요 ♡
       </marquee>
-      <button onclick="openEditNoticeModal()" class="admin-only hidden text-[11px] text-pink-600 underline shrink-0 cursor-pointer">수정</button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openEditNoticeModal()" class="admin-only hidden text-[11px] text-pink-600 underline mr-1 cursor-pointer">수정</button>
+        <div id="themeSwitcherGroup" class="flex items-center gap-1.5 pl-2 border-l border-pink-200" title="테마 변경">
+          <button type="button" onclick="selectSiteTheme('pink')" data-theme-btn="pink" class="top-theme-dot active" style="background:#f48fb8;" title="Strawberry Pink" aria-label="Strawberry Pink"></button>
+          <button type="button" onclick="selectSiteTheme('sky')" data-theme-btn="sky" class="top-theme-dot" style="background:#76b8f0;" title="Soda Sky Blue" aria-label="Soda Sky Blue"></button>
+          <button type="button" onclick="selectSiteTheme('lavender')" data-theme-btn="lavender" class="top-theme-dot" style="background:#ac8ae6;" title="Lavender Dream" aria-label="Lavender Dream"></button>
+          <button type="button" onclick="selectSiteTheme('matcha')" data-theme-btn="matcha" class="top-theme-dot" style="background:#83c278;" title="Matcha Cream" aria-label="Matcha Cream"></button>
+        </div>
+      </div>
     </div>
 
     <!-- 상단 헤더 배너 -->
@@ -618,7 +820,7 @@
               </div>
             </div>
             <div class="p-4 sm:p-5">
-              <div class="py-1.5 px-3 rounded-full bg-gradient-to-r from-pink-300 via-pink-400 to-pink-300 text-white text-center font-epixel font-bold text-sm sm:text-base mb-3">
+              <div class="welcome-banner-gradient py-1.5 px-3 rounded-full text-white text-center font-epixel font-bold text-sm sm:text-base mb-3">
                 <span id="welcomeHeading">WELCOME TO STRAWBERRY CASTLE</span>
               </div>
               <div class="divider-line">♡ ────── ★ ────── ♡</div>
@@ -1217,6 +1419,7 @@
   <script>
     const DEFAULT_BLOG_DATA = {
       password: 'castle1234',
+      theme: 'pink',
       siteTitle: 'Strawberry Castle',
       faviconUrl: '',
       siteSubTitle: '작은 기록과 취향을 모아두는 비밀 아카이브',
@@ -1524,59 +1727,73 @@
       }
       blogData.hitCounter = (Number(blogData.hitCounter) || 0) + 1;
       saveBlogData();
+      applySiteTheme(blogData.theme || 'pink', false);
       updateAdminUI();
       renderAll();
     });
 
-    function normalizeWinDots() {
-      const svgs = {
-        '_': '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.2 7.5h5.6"/></svg>',
-        '□': '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.2" y="2.2" width="5.6" height="5.6" rx="0.6"/></svg>',
-        '×': '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.6 2.6l4.8 4.8M7.4 2.6L2.6 7.4"/></svg>',
-        '♡': '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M5 8.1S1.8 6.1 1.8 3.9a1.8 1.8 0 0 1 3.2-1.1 1.8 1.8 0 0 1 3.2 1.1C8.2 6.1 5 8.1 5 8.1Z"/></svg>',
-        '★': '<svg viewBox="0 0 10 10" fill="currentColor"><path d="M5 1.3l1.1 2.3 2.5.3-1.8 1.8.4 2.5L5 7l-2.2 1.2.4-2.5-1.8-1.8 2.5-.3z"/></svg>',
-        '♪': '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7.3V2.4l3.2-.7v4.8"/><circle cx="3.3" cy="7.3" r="1.2" fill="currentColor" stroke="none"/><circle cx="6.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>',
-        '•': '<svg viewBox="0 0 10 10" fill="currentColor"><circle cx="5" cy="5" r="1.7"/></svg>'
-      };
-      document.querySelectorAll('.win-dot').forEach((el) => {
-        const key = el.dataset.iconKey || el.textContent.trim();
-        if (svgs[key]) {
-          el.dataset.iconKey = key;
-          el.innerHTML = svgs[key];
-        }
-      });
-    }
-
     function renderAll() {
       renderHeaderAndSidebars();
-      renderStickers();
-      renderCalendar();
       renderHome();
+      renderCalendar();
       renderAbout();
+      renderUpdates();
       renderDiaryCategories();
       renderDiary();
       renderCustomMoodOptions();
       renderMicroblog();
       renderMediaLog();
-      renderUpdates();
       renderGuestbook();
-      normalizeWinDots();
+      renderStickers();
     }
 
-    /* ==========================================================================
-       관리자 인증 & UI 토글
-       ========================================================================== */
     function handleAdminButtonClick() {
       if (isAdmin) {
         logoutAdmin();
       } else {
         const pwInput = document.getElementById('adminPasswordInput');
-        pwInput.value = '';
-        pwInput.type = 'password';
-        updateAdminPwEyeIcon(false);
+        if (pwInput) {
+          pwInput.value = '';
+          pwInput.type = 'password';
+          updateAdminPwEyeIcon(false);
+        }
         clearAdminPasswordError();
         openModal('adminAuthModal');
-        setTimeout(() => pwInput.focus(), 60);
+        setTimeout(() => {
+          if (pwInput) pwInput.focus();
+        }, 50);
+      }
+    }
+
+    function applySiteTheme(themeKey, notify = false) {
+      const validThemes = ['pink', 'sky', 'lavender', 'matcha'];
+      const chosen = validThemes.includes(themeKey) ? themeKey : 'pink';
+      document.body.setAttribute('data-theme', chosen);
+
+      document.querySelectorAll('[data-theme-btn]').forEach((btn) => {
+        if (btn.getAttribute('data-theme-btn') === chosen) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      if (notify) {
+        const labels = {
+          pink: 'Strawberry Pink',
+          sky: 'Soda Sky Blue',
+          lavender: 'Lavender Dream',
+          matcha: 'Matcha Cream'
+        };
+        showToast(`테마가 [${labels[chosen]}]로 변경되었습니다.`);
+      }
+    }
+
+    function selectSiteTheme(themeKey) {
+      blogData.theme = themeKey;
+      applySiteTheme(themeKey, true);
+      if (isAdmin) {
+        saveBlogData();
       }
     }
 
