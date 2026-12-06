@@ -92,6 +92,7 @@
 
     /* 메인 프레임 */
     .main-container {
+      position: relative;
       max-width: 1050px;
       margin: 12px auto 32px auto;
       background: rgba(255, 252, 254, 0.96);
@@ -100,6 +101,36 @@
       border-radius: 16px;
       box-shadow: 0 6px 24px rgba(207, 86, 135, 0.12);
       padding: 14px;
+    }
+
+    /* 다이컷 스티커 오버레이 스타일 */
+    .sticker-item {
+      position: absolute;
+      z-index: 30;
+      user-select: none;
+      transform-origin: center center;
+      transition: filter 0.15s ease;
+    }
+    .sticker-diecut {
+      filter:
+        drop-shadow(2px 0 0 #ffffff)
+        drop-shadow(-2px 0 0 #ffffff)
+        drop-shadow(0 2px 0 #ffffff)
+        drop-shadow(0 -2px 0 #ffffff)
+        drop-shadow(1.5px 1.5px 0 #ffffff)
+        drop-shadow(-1.5px -1.5px 0 #ffffff)
+        drop-shadow(1.5px -1.5px 0 #ffffff)
+        drop-shadow(-1.5px 1.5px 0 #ffffff)
+        drop-shadow(0 3px 6px rgba(166, 58, 103, 0.25));
+    }
+    .admin-sticker-draggable {
+      cursor: grab;
+      outline: 1.5px dashed #e87ea9;
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+    .admin-sticker-draggable:active {
+      cursor: grabbing;
     }
 
     /* 파스텔 핑크 깅엄 체크 패턴 */
@@ -340,6 +371,7 @@
         <span class="text-pink-900">관리자 인증 상태입니다. 각 영역에서 내용을 직접 수정할 수 있습니다.</span>
       </div>
       <div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="openStickerManagerModal()" class="btn-retro btn-retro-primary">스티커 꾸미기</button>
         <button onclick="openSiteSettingsModal()" class="btn-retro">배너 및 기본 설정</button>
         <button onclick="exportSiteData()" class="btn-retro">JSON 백업</button>
         <label class="btn-retro cursor-pointer">
@@ -359,7 +391,10 @@
     </div>
   </div>
 
-  <div class="main-container">
+  <div id="mainContainer" class="main-container">
+
+    <!-- 자유 배치 스티커 오버레이 레이어 -->
+    <div id="stickerOverlayLayer" class="pointer-events-none absolute inset-0 z-30 overflow-visible"></div>
 
     <!-- 상단 미니 티커 바 -->
     <div class="flex items-center justify-between gap-2 mb-2.5 px-3 py-1 rounded-full bg-pink-50 border border-pink-200 text-xs">
@@ -996,6 +1031,45 @@
     </div>
   </div>
 
+  <!-- 스티커 꾸미기 관리 모달 -->
+  <div id="stickerManagerModal" class="fixed inset-0 z-50 hidden bg-pink-950/35 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="retro-win w-full max-w-lg shadow-xl my-auto">
+      <div class="retro-win-bar">
+        <span>스티커 꾸미기 (프레임 모서리 · 경계선 데코)</span>
+        <button onclick="closeModal('stickerManagerModal')" class="win-dot cursor-pointer">×</button>
+      </div>
+      <div class="p-4 space-y-3 max-h-[80vh] overflow-y-auto">
+        <p class="text-xs text-pink-800 leading-relaxed">
+          투명 배경의 PNG 또는 움직이는 GIF를 등록하면 프레임 모서리나 위젯 경계선에 스티커처럼 겹쳐 표시됩니다.<br/>
+          <span class="font-bold text-pink-600">팁:</span> 관리자 모드에서는 화면에 붙은 스티커를 <b>마우스로 직접 드래그</b>해서 옮길 수 있습니다.
+        </p>
+
+        <!-- 새 스티커 추가 폼 -->
+        <form onsubmit="addNewSticker(event)" class="p-3 rounded-lg bg-pink-50 border border-pink-200 space-y-2">
+          <div class="text-xs font-bold text-pink-800">+ 새 스티커 붙이기</div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="file" accept="image/*" onchange="handleStickerFileUpload(event)" class="field-input text-xs py-1" />
+            <input id="newStickerUrlInput" type="text" placeholder="또는 GIF/PNG 이미지 URL 입력" class="field-input text-xs" />
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <label class="inline-flex items-center gap-1.5 text-xs text-pink-900 cursor-pointer">
+              <input id="newStickerDiecutCheck" type="checkbox" checked class="accent-pink-500" />
+              <span>흰색 다이컷 스티커 테두리 적용</span>
+            </label>
+            <button type="submit" class="btn-retro btn-retro-primary">스티커 추가</button>
+          </div>
+        </form>
+
+        <!-- 등록된 스티커 목록 및 세부 조절 -->
+        <div id="stickerListContainer" class="space-y-2.5"></div>
+
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="closeModal('stickerManagerModal')" class="btn-retro">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DEFAULT_BLOG_DATA = {
       password: 'castle1234',
@@ -1010,6 +1084,7 @@
       welcomeDividerGif: '',
       sidebarGraphicTitle: 'Goodies',
       sidebarGraphicUrl: '',
+      stickers: [],
       hitCounter: 39600,
       welcomeHeading: 'WELCOME TO STRAWBERRY CASTLE',
       welcomeBody:
@@ -1163,6 +1238,7 @@
     let activeMediaCategory = 'all';
     let pendingDiaryImageData = '';
     let pendingMediaCoverData = '';
+    let pendingStickerData = '';
 
     function loadBlogData() {
       try {
@@ -1175,6 +1251,7 @@
             about: { ...DEFAULT_BLOG_DATA.about, ...(parsed.about || {}) },
             profile: { ...DEFAULT_BLOG_DATA.profile, ...(parsed.profile || {}) },
             status: { ...DEFAULT_BLOG_DATA.status, ...(parsed.status || {}) },
+            stickers: Array.isArray(parsed.stickers) ? parsed.stickers : [],
             customMoods: Array.isArray(parsed.customMoods) && parsed.customMoods.length > 0
               ? parsed.customMoods
               : [...DEFAULT_BLOG_DATA.customMoods]
@@ -1203,6 +1280,7 @@
 
     function renderAll() {
       renderHeaderAndSidebars();
+      renderStickers();
       renderCalendar();
       renderHome();
       renderAbout();
@@ -1215,27 +1293,27 @@
     }
 
     /* ==========================================================================
-       관리자 인증 및 권한 상태
+       관리자 인증 & UI 토글
        ========================================================================== */
     function handleAdminButtonClick() {
       if (isAdmin) {
-        showToast('이미 관리자 모드로 인증되어 있습니다.');
-        return;
+        logoutAdmin();
+      } else {
+        document.getElementById('adminPasswordInput').value = '';
+        openModal('adminAuthModal');
+        setTimeout(() => document.getElementById('adminPasswordInput').focus(), 60);
       }
-      document.getElementById('adminPasswordInput').value = '';
-      openModal('adminAuthModal');
-      setTimeout(() => document.getElementById('adminPasswordInput').focus(), 60);
     }
 
     function verifyAdminPassword() {
-      const input = document.getElementById('adminPasswordInput').value.trim();
+      const input = document.getElementById('adminPasswordInput').value;
       if (input === blogData.password) {
         isAdmin = true;
         sessionStorage.setItem('pastel_site_admin_v4', 'true');
         closeModal('adminAuthModal');
         updateAdminUI();
         renderAll();
-        showToast('소유자 인증이 완료되었습니다.');
+        showToast('관리자 인증이 완료되었습니다.');
       } else {
         showToast('비밀번호가 일치하지 않습니다.');
       }
@@ -1251,17 +1329,17 @@
 
     function updateAdminUI() {
       const toolbar = document.getElementById('adminToolbar');
-      const adminBtn = document.getElementById('adminNavBtn');
-      const adminElements = document.querySelectorAll('.admin-only');
+      const navBtn = document.getElementById('adminNavBtn');
+      const adminEls = document.querySelectorAll('.admin-only');
 
       if (isAdmin) {
         toolbar.classList.remove('hidden');
-        adminBtn.textContent = 'Owner';
-        adminElements.forEach((el) => el.classList.remove('hidden'));
+        navBtn.textContent = 'Logout';
+        adminEls.forEach((el) => el.classList.remove('hidden'));
       } else {
         toolbar.classList.add('hidden');
-        adminBtn.textContent = 'Admin';
-        adminElements.forEach((el) => el.classList.add('hidden'));
+        navBtn.textContent = 'Admin';
+        adminEls.forEach((el) => el.classList.add('hidden'));
       }
     }
 
@@ -1273,8 +1351,10 @@
       document.querySelectorAll('.tab-panel').forEach((panel) => {
         panel.classList.add('hidden');
       });
-      const target = document.getElementById(`tab-${tabName}`);
-      if (target) target.classList.remove('hidden');
+      const targetPanel = document.getElementById(`tab-${tabName}`);
+      if (targetPanel) {
+        targetPanel.classList.remove('hidden');
+      }
 
       document.querySelectorAll('.nav-pill[data-tab]').forEach((btn) => {
         if (btn.getAttribute('data-tab') === tabName) {
@@ -1286,157 +1366,206 @@
     }
 
     /* ==========================================================================
-       헤더 & 사이드바 렌더링
+       헤더, 사이드바 & 홈 렌더링
        ========================================================================== */
     function renderHeaderAndSidebars() {
+      // 배경 타일 패턴
+      if (blogData.bgTileUrl) {
+        document.body.style.backgroundImage = `url('${blogData.bgTileUrl}')`;
+        document.body.style.backgroundSize = 'auto';
+        document.body.style.backgroundRepeat = 'repeat';
+      } else {
+        document.body.style.backgroundImage =
+          'radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px), radial-gradient(var(--bg-dot) 1.5px, var(--bg-base) 1.5px)';
+        document.body.style.backgroundSize = '18px 18px';
+        document.body.style.backgroundPosition = '0 0, 9px 9px';
+      }
+
+      // 상단 타이틀 & 배너
       document.title = blogData.siteTitle;
       document.getElementById('siteMainTitle').textContent = blogData.siteTitle;
       document.getElementById('siteSubTitle').textContent = blogData.siteSubTitle;
       document.getElementById('footerSiteName').textContent = blogData.siteTitle;
 
-      // 배경 패턴 GIF/PNG 적용
-      if (blogData.bgTileUrl && blogData.bgTileUrl.trim() !== '') {
-        document.body.style.backgroundImage = `url('${blogData.bgTileUrl.trim()}')`;
-        document.body.style.backgroundSize = 'auto';
-        document.body.style.backgroundRepeat = 'repeat';
-      } else {
-        document.body.style.backgroundImage = '';
-        document.body.style.backgroundSize = '';
-        document.body.style.backgroundRepeat = '';
-      }
-
       const bannerImg = document.getElementById('bannerCustomImg');
-      if (blogData.bannerUrl && blogData.bannerUrl.trim() !== '') {
+      if (blogData.bannerUrl) {
         bannerImg.src = blogData.bannerUrl;
         bannerImg.classList.remove('hidden');
       } else {
         bannerImg.classList.add('hidden');
       }
 
-      // Link Me 88x31 배너 & HTML 코드 갱신
-      const siteUrl = (blogData.siteUrl || 'https://example.netlify.app').trim();
+      // 프로필 위젯
+      document.getElementById('profileDisplayName').textContent = blogData.profile.name;
+      document.getElementById('profileTagline').textContent = blogData.profile.tagline;
+      const profImg = document.getElementById('profileCustomImg');
+      const profHolder = document.getElementById('profilePlaceholderBox');
+      if (blogData.profile.imageUrl) {
+        profImg.src = blogData.profile.imageUrl;
+        profImg.classList.remove('hidden');
+        profHolder.classList.add('hidden');
+      } else {
+        profImg.classList.add('hidden');
+        profHolder.classList.remove('hidden');
+      }
+
+      // Link Me 88x31 배너 & HTML 코드
       const linkImg = document.getElementById('linkMeCustomImg');
       const linkBadge = document.getElementById('linkMeDefaultBadge');
-      const linkTextarea = document.getElementById('linkMeCodeTextarea');
-      if (blogData.linkBannerUrl && blogData.linkBannerUrl.trim() !== '') {
-        linkImg.src = blogData.linkBannerUrl.trim();
+      const siteUrl = blogData.siteUrl || 'https://example.netlify.app';
+      const bannerSrc = blogData.linkBannerUrl || 'banner.gif';
+      if (blogData.linkBannerUrl) {
+        linkImg.src = blogData.linkBannerUrl;
         linkImg.classList.remove('hidden');
         linkBadge.classList.add('hidden');
-        linkTextarea.value = `<a href="${siteUrl}"><img src="${blogData.linkBannerUrl.trim()}" alt="${blogData.siteTitle}"></a>`;
       } else {
         linkImg.classList.add('hidden');
         linkBadge.classList.remove('hidden');
-        linkTextarea.value = `<a href="${siteUrl}"><img src="banner.gif" alt="${blogData.siteTitle}"></a>`;
       }
+      document.getElementById('linkMeCodeTextarea').value = `<a href="${siteUrl}"><img src="${bannerSrc}"></a>`;
 
-      // Welcome GIF 스티커 & 구분선 적용
+      // 현재 상태(Currently) 위젯
+      document.getElementById('statusFeeling').textContent = blogData.status.feeling;
+      document.getElementById('statusText').textContent = blogData.status.text;
+      document.getElementById('statusUpdatedTime').textContent = blogData.status.updatedAt;
+
+      // 통계 위젯
+      document.getElementById('hitCounterDisplay').textContent = String(blogData.hitCounter).padStart(6, '0');
+      const totalCount =
+        blogData.diaries.length + blogData.microblogs.length + blogData.mediaLogs.length;
+      document.getElementById('totalArchiveCount').textContent = `${totalCount} entries`;
+
+      // 우측 하단 GIF/PNG 위젯
+      const sideGraphicWin = document.getElementById('sidebarGraphicWin');
+      if (blogData.sidebarGraphicUrl) {
+        document.getElementById('sidebarGraphicTitle').textContent = blogData.sidebarGraphicTitle || 'Goodies';
+        document.getElementById('sidebarGraphicImg').src = blogData.sidebarGraphicUrl;
+        sideGraphicWin.classList.remove('hidden');
+      } else {
+        sideGraphicWin.classList.add('hidden');
+      }
+    }
+
+    function renderHome() {
+      document.getElementById('welcomeHeading').textContent = blogData.welcomeHeading;
+      document.getElementById('welcomeBodyText').textContent = blogData.welcomeBody;
+
+      // Welcome 좌우/하단 GIF 스티커
       const leftGif = document.getElementById('welcomeLeftGif');
-      if (blogData.welcomeLeftGif && blogData.welcomeLeftGif.trim() !== '') {
-        leftGif.src = blogData.welcomeLeftGif.trim();
+      if (blogData.welcomeLeftGif) {
+        leftGif.src = blogData.welcomeLeftGif;
         leftGif.classList.remove('hidden');
       } else {
         leftGif.classList.add('hidden');
       }
 
       const rightGif = document.getElementById('welcomeRightGif');
-      if (blogData.welcomeRightGif && blogData.welcomeRightGif.trim() !== '') {
-        rightGif.src = blogData.welcomeRightGif.trim();
+      if (blogData.welcomeRightGif) {
+        rightGif.src = blogData.welcomeRightGif;
         rightGif.classList.remove('hidden');
       } else {
         rightGif.classList.add('hidden');
       }
 
-      const divGifBox = document.getElementById('welcomeDividerGifBox');
-      const divGif = document.getElementById('welcomeDividerGif');
-      const divTextBar = document.getElementById('welcomeDividerBar');
-      if (blogData.welcomeDividerGif && blogData.welcomeDividerGif.trim() !== '') {
-        divGif.src = blogData.welcomeDividerGif.trim();
-        divGifBox.classList.remove('hidden');
-        divTextBar.classList.add('hidden');
+      const divBox = document.getElementById('welcomeDividerGifBox');
+      const divLine = document.getElementById('welcomeDividerBar');
+      if (blogData.welcomeDividerGif) {
+        document.getElementById('welcomeDividerGif').src = blogData.welcomeDividerGif;
+        divBox.classList.remove('hidden');
+        divLine.classList.add('hidden');
       } else {
-        divGifBox.classList.add('hidden');
-        divTextBar.classList.remove('hidden');
+        divBox.classList.add('hidden');
+        divLine.classList.remove('hidden');
       }
 
-      // 우측 사이드바 GIF 장식 위젯
-      const sideGraphicWin = document.getElementById('sidebarGraphicWin');
-      const sideGraphicImg = document.getElementById('sidebarGraphicImg');
-      document.getElementById('sidebarGraphicTitle').textContent = blogData.sidebarGraphicTitle || 'Goodies';
-      if (blogData.sidebarGraphicUrl && blogData.sidebarGraphicUrl.trim() !== '') {
-        sideGraphicImg.src = blogData.sidebarGraphicUrl.trim();
-        sideGraphicWin.classList.remove('hidden');
-      } else {
-        sideGraphicWin.classList.add('hidden');
-      }
+      // 최근 업데이트 미리보기
+      const homeUpdContainer = document.getElementById('homeUpdatesList');
+      homeUpdContainer.innerHTML = blogData.updates.slice(0, 5).map((u) => `
+        <div class="border-b border-dashed border-pink-100 pb-1.5 last:border-b-0">
+          <span class="font-epixel font-bold text-pink-600 mr-1.5">${escapeHtml(u.date)}</span>
+          <span class="text-pink-950">${escapeHtml(u.text)}</span>
+        </div>
+      `).join('');
 
-      document.getElementById('profileDisplayName').textContent = blogData.profile.name;
-      document.getElementById('profileTagline').textContent = blogData.profile.tagline;
+      // 최근 게시물 미리보기
+      const recentContainer = document.getElementById('homeRecentPostsPreview');
+      const recentItems = [
+        ...blogData.diaries.slice(0, 2).map((d) => ({
+          type: 'Diary',
+          date: d.date,
+          title: d.title,
+          tab: 'diary'
+        })),
+        ...blogData.microblogs.slice(0, 2).map((m) => ({
+          type: 'Micro',
+          date: m.date,
+          title: m.content,
+          tab: 'microblog'
+        }))
+      ].slice(0, 4);
 
-      const profileImg = document.getElementById('profileCustomImg');
-      const profilePlaceholder = document.getElementById('profilePlaceholderBox');
-      if (blogData.profile.imageUrl && blogData.profile.imageUrl.trim() !== '') {
-        profileImg.src = blogData.profile.imageUrl;
-        profileImg.classList.remove('hidden');
-        profilePlaceholder.classList.add('hidden');
-      } else {
-        profileImg.classList.add('hidden');
-        profilePlaceholder.classList.remove('hidden');
-      }
-
-      document.getElementById('statusFeeling').textContent = blogData.status.feeling;
-      document.getElementById('statusText').textContent = blogData.status.text;
-      document.getElementById('statusUpdatedTime').textContent = blogData.status.updatedAt;
-
-      document.getElementById('hitCounterDisplay').textContent = String(blogData.hitCounter).padStart(6, '0');
-      const totalCount = blogData.diaries.length + blogData.microblogs.length + blogData.mediaLogs.length;
-      document.getElementById('totalArchiveCount').textContent = `${totalCount} entries`;
+      recentContainer.innerHTML = recentItems.map((item) => `
+        <div onclick="switchTab('${item.tab}')" class="p-1.5 rounded bg-pink-50/70 hover:bg-pink-100/80 border border-pink-100 cursor-pointer flex items-center justify-between gap-2">
+          <div class="truncate">
+            <span class="font-epixel text-[10px] px-1.5 py-0.2 rounded bg-white border border-pink-200 text-pink-600 mr-1">${item.type}</span>
+            <span>${escapeHtml(item.title)}</span>
+          </div>
+          <span class="font-epixel text-[10px] text-pink-400 shrink-0">${escapeHtml(item.date.slice(5))}</span>
+        </div>
+      `).join('');
     }
 
     /* ==========================================================================
-       인터랙티브 캘린더
+       캘린더 렌더링 & 날짜 필터
        ========================================================================== */
-    function getDatesWithPosts() {
-      const set = new Set();
-      blogData.diaries.forEach((d) => { if (d.date) set.add(d.date); });
-      blogData.microblogs.forEach((m) => { if (m.date) set.add(m.date); });
-      blogData.mediaLogs.forEach((med) => { if (med.date) set.add(med.date); });
-      return set;
-    }
-
     function renderCalendar() {
       const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
       document.getElementById('calendarHeaderLabel').textContent = `${monthNames[calMonth]} ${calYear}`;
 
+      const postDates = new Set([
+        ...blogData.diaries.map((d) => d.date),
+        ...blogData.microblogs.map((m) => m.date),
+        ...blogData.mediaLogs.map((med) => med.date)
+      ]);
+
       const firstDay = new Date(calYear, calMonth, 1).getDay();
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-      const postDates = getDatesWithPosts();
 
-      let html = `<table class="cal-table"><thead><tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr></thead><tbody><tr>`;
+      let html = `
+        <table class="cal-table">
+          <thead>
+            <tr>
+              <th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+      `;
 
       for (let i = 0; i < firstDay; i++) {
-        html += `<td class="opacity-30">.</td>`;
+        html += `<td class="opacity-35">·</td>`;
       }
 
       for (let day = 1; day <= daysInMonth; day++) {
-        const currentWeekDay = (firstDay + day - 1) % 7;
-        if (day > 1 && currentWeekDay === 0) {
+        const currentCell = firstDay + day - 1;
+        if (currentCell > 0 && currentCell % 7 === 0) {
           html += `</tr><tr>`;
         }
         const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const hasPost = postDates.has(dateStr);
-        const isSelected = selectedDateFilter === dateStr;
-        const isDefaultToday = dateStr === '2026-12-06' && !selectedDateFilter;
+        const isToday = dateStr === '2026-12-06';
+        const classes = [
+          hasPost ? 'has-post' : '',
+          isToday ? 'is-today' : ''
+        ].filter(Boolean).join(' ');
 
-        let cls = '';
-        if (isSelected || isDefaultToday) cls = 'is-today';
-        else if (hasPost) cls = 'has-post';
-
-        html += `<td class="${cls}" ${hasPost || isSelected ? `onclick="filterByCalendarDate('${dateStr}')" title="${dateStr} 기록 보기"` : ''}>${day}</td>`;
+        const clickAttr = hasPost ? `onclick="filterByCalendarDate('${dateStr}')"` : '';
+        html += `<td class="${classes}" ${clickAttr}>${day}</td>`;
       }
 
-      const lastWeekDay = (firstDay + daysInMonth - 1) % 7;
-      for (let i = lastWeekDay + 1; i < 7; i++) {
-        html += `<td class="opacity-30">.</td>`;
+      const remaining = (7 - ((firstDay + daysInMonth) % 7)) % 7;
+      for (let i = 0; i < remaining; i++) {
+        html += `<td class="opacity-35">·</td>`;
       }
 
       html += `</tr></tbody></table>`;
@@ -1457,56 +1586,223 @@
 
     function filterByCalendarDate(dateStr) {
       selectedDateFilter = dateStr;
-      document.getElementById('dateFilterBanner').classList.remove('hidden');
       document.getElementById('selectedDateLabel').textContent = dateStr;
+      document.getElementById('dateFilterBanner').classList.remove('hidden');
       document.getElementById('calFilterResetBtn').classList.remove('hidden');
-      renderCalendar();
-      renderDiary();
-      renderMicroblog();
-      renderMediaLog();
 
       const hasDiary = blogData.diaries.some((d) => d.date === dateStr);
       const hasMicro = blogData.microblogs.some((m) => m.date === dateStr);
-      if (hasDiary) switchTab('diary');
-      else if (hasMicro) switchTab('microblog');
-      else switchTab('media');
+      if (hasDiary) {
+        switchTab('diary');
+      } else if (hasMicro) {
+        switchTab('microblog');
+      } else {
+        switchTab('media');
+      }
+      renderDiary();
+      renderMicroblog();
+      renderMediaLog();
     }
 
     function resetCalendarFilter() {
       selectedDateFilter = null;
       document.getElementById('dateFilterBanner').classList.add('hidden');
       document.getElementById('calFilterResetBtn').classList.add('hidden');
-      renderCalendar();
       renderDiary();
       renderMicroblog();
       renderMediaLog();
     }
 
     /* ==========================================================================
-       HOME / ABOUT / UPDATES 렌더링
+       스티커 데코 오버레이 렌더링 & 마우스 드래그 이동
        ========================================================================== */
-    function renderHome() {
-      document.getElementById('welcomeHeading').textContent = blogData.welcomeHeading;
-      document.getElementById('welcomeBodyText').textContent = blogData.welcomeBody;
+    function renderStickers() {
+      const layer = document.getElementById('stickerOverlayLayer');
+      if (!layer) return;
 
-      const homeUpd = document.getElementById('homeUpdatesList');
-      homeUpd.innerHTML = blogData.updates.slice(0, 4).map((u) => `
-        <div class="pb-1.5 border-b border-dashed border-pink-100">
-          <span class="font-epixel text-pink-500 font-bold mr-1">${escapeHtml(u.date)}</span>
-          <span>${escapeHtml(u.text)}</span>
-        </div>
-      `).join('');
+      if (!Array.isArray(blogData.stickers) || blogData.stickers.length === 0) {
+        layer.innerHTML = '';
+        return;
+      }
 
-      const previewBox = document.getElementById('homeRecentPostsPreview');
-      const items = [
-        ...blogData.diaries.slice(0, 2).map((d) => ({ type: 'Diary', date: d.date, title: d.title, tab: 'diary' })),
-        ...blogData.microblogs.slice(0, 2).map((m) => ({ type: 'Micro', date: m.date, title: m.content.slice(0, 32) + (m.content.length > 32 ? '...' : ''), tab: 'microblog' }))
-      ].slice(0, 4);
+      layer.innerHTML = blogData.stickers.map((st) => {
+        const pointerClass = isAdmin ? 'pointer-events-auto admin-sticker-draggable' : 'pointer-events-none';
+        const diecutClass = st.diecut ? 'sticker-diecut' : '';
+        return `
+          <img
+            src="${escapeHtml(st.src)}"
+            alt="Sticker"
+            data-sticker-id="${st.id}"
+            onmousedown="startStickerDrag(event, '${st.id}')"
+            ontouchstart="startStickerDrag(event, '${st.id}')"
+            class="sticker-item ${pointerClass} ${diecutClass}"
+            style="
+              left: ${Number(st.x)}%;
+              top: ${Number(st.y)}%;
+              width: ${Number(st.size)}px;
+              transform: translate(-50%, -50%) rotate(${Number(st.rotate || 0)}deg);
+            "
+            draggable="false"
+          />
+        `;
+      }).join('');
+    }
 
-      previewBox.innerHTML = items.map((item) => `
-        <div onclick="switchTab('${item.tab}')" class="pb-1.5 border-b border-dashed border-pink-100 cursor-pointer hover:text-pink-600">
-          <span class="px-1.5 py-0.2 rounded bg-pink-100 text-pink-700 font-epixel text-[10px] mr-1">${item.type}</span>
-          <span>${escapeHtml(item.title)}</span>
+    let draggingStickerId = null;
+
+    function startStickerDrag(event, stickerId) {
+      if (!isAdmin) return;
+      event.preventDefault();
+      draggingStickerId = stickerId;
+
+      const onMove = (moveEvent) => {
+        if (!draggingStickerId) return;
+        const container = document.getElementById('mainContainer');
+        const rect = container.getBoundingClientRect();
+        const clientX = moveEvent.touches ? moveEvent.touches[0].clientX : moveEvent.clientX;
+        const clientY = moveEvent.touches ? moveEvent.touches[0].clientY : moveEvent.clientY;
+
+        let xPct = ((clientX - rect.left) / rect.width) * 100;
+        let yPct = ((clientY - rect.top) / rect.height) * 100;
+        xPct = Math.max(-5, Math.min(105, Math.round(xPct * 10) / 10));
+        yPct = Math.max(-5, Math.min(105, Math.round(yPct * 10) / 10));
+
+        const target = blogData.stickers.find((s) => s.id === draggingStickerId);
+        if (target) {
+          target.x = xPct;
+          target.y = yPct;
+          const imgEl = document.querySelector(`[data-sticker-id="${draggingStickerId}"]`);
+          if (imgEl) {
+            imgEl.style.left = `${xPct}%`;
+            imgEl.style.top = `${yPct}%`;
+          }
+        }
+      };
+
+      const onUp = () => {
+        if (draggingStickerId) {
+          draggingStickerId = null;
+          saveBlogData();
+          if (!document.getElementById('stickerManagerModal').classList.contains('hidden')) {
+            renderStickerManagerList();
+          }
+        }
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        window.removeEventListener('touchmove', onMove);
+        window.removeEventListener('touchend', onUp);
+      };
+
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+    }
+
+    function openStickerManagerModal() {
+      pendingStickerData = '';
+      document.getElementById('newStickerUrlInput').value = '';
+      renderStickerManagerList();
+      openModal('stickerManagerModal');
+    }
+
+    function handleStickerFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        pendingStickerData = e.target.result;
+        showToast('스티커 이미지가 준비되었습니다. [스티커 추가]를 눌러주세요.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addNewSticker(event) {
+      event.preventDefault();
+      const urlVal = document.getElementById('newStickerUrlInput').value.trim();
+      const src = pendingStickerData || urlVal;
+      if (!src) {
+        showToast('스티커 이미지 파일을 선택하거나 URL을 입력해주세요.');
+        return;
+      }
+      const diecut = document.getElementById('newStickerDiecutCheck').checked;
+
+      blogData.stickers.push({
+        id: 'st' + Date.now(),
+        src,
+        x: 78,
+        y: 16,
+        size: 95,
+        rotate: 0,
+        diecut
+      });
+
+      pendingStickerData = '';
+      document.getElementById('newStickerUrlInput').value = '';
+      saveBlogData();
+      renderStickers();
+      renderStickerManagerList();
+      showToast('스티커가 추가되었습니다. 드래그해서 위치를 옮겨보세요.');
+    }
+
+    function updateStickerProp(id, prop, value) {
+      const target = blogData.stickers.find((s) => s.id === id);
+      if (!target) return;
+      target[prop] = value;
+      saveBlogData();
+      renderStickers();
+    }
+
+    function deleteSticker(id) {
+      blogData.stickers = blogData.stickers.filter((s) => s.id !== id);
+      saveBlogData();
+      renderStickers();
+      renderStickerManagerList();
+      showToast('스티커가 제거되었습니다.');
+    }
+
+    function renderStickerManagerList() {
+      const container = document.getElementById('stickerListContainer');
+      if (!container) return;
+
+      if (blogData.stickers.length === 0) {
+        container.innerHTML = `<div class="p-4 text-center text-xs text-pink-500 border border-dashed border-pink-200 rounded-lg">아직 붙인 스티커가 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = blogData.stickers.map((st, idx) => `
+        <div class="p-2.5 rounded-lg bg-white border border-pink-200 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <img src="${escapeHtml(st.src)}" alt="Thumb" class="w-10 h-10 object-contain rounded bg-pink-50 border border-pink-100 p-0.5" />
+              <span class="font-bold text-pink-800">스티커 #${idx + 1}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1 text-[11px] cursor-pointer">
+                <input type="checkbox" ${st.diecut ? 'checked' : ''} onchange="updateStickerProp('${st.id}', 'diecut', this.checked)" class="accent-pink-500" />
+                <span>흰 테두리</span>
+              </label>
+              <button type="button" onclick="deleteSticker('${st.id}')" class="btn-retro text-[11px]">삭제</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+            <div>
+              <span class="text-pink-600 block">가로 X (${st.x}%)</span>
+              <input type="range" min="-5" max="105" step="0.5" value="${st.x}" oninput="updateStickerProp('${st.id}', 'x', Number(this.value))" class="w-full accent-pink-500" />
+            </div>
+            <div>
+              <span class="text-pink-600 block">세로 Y (${st.y}%)</span>
+              <input type="range" min="-5" max="105" step="0.5" value="${st.y}" oninput="updateStickerProp('${st.id}', 'y', Number(this.value))" class="w-full accent-pink-500" />
+            </div>
+            <div>
+              <span class="text-pink-600 block">크기 (${st.size}px)</span>
+              <input type="range" min="30" max="240" step="2" value="${st.size}" oninput="updateStickerProp('${st.id}', 'size', Number(this.value))" class="w-full accent-pink-500" />
+            </div>
+            <div>
+              <span class="text-pink-600 block">회전 (${st.rotate || 0}°)</span>
+              <input type="range" min="-45" max="45" step="1" value="${st.rotate || 0}" oninput="updateStickerProp('${st.id}', 'rotate', Number(this.value))" class="w-full accent-pink-500" />
+            </div>
+          </div>
         </div>
       `).join('');
     }
