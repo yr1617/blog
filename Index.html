@@ -995,12 +995,14 @@
         <input type="hidden" id="diaryEditId" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div>
-            <label class="text-[11px] font-bold block mb-0.5">날짜 *</label>
-            <input id="diaryDateInput" type="date" required class="field-input text-xs" />
+            <label class="text-[11px] font-bold block mb-0.5">날씨</label>
+            <div id="diaryWeatherPicker" class="flex flex-wrap gap-1.5 p-1.5 rounded-lg bg-pink-50 border border-pink-200"></div>
+            <input type="hidden" id="diaryWeatherInput" value="sunny" />
           </div>
           <div>
-            <label class="text-[11px] font-bold block mb-0.5">카테고리 분류</label>
-            <select id="diaryCategoryInput" class="field-select text-xs"></select>
+            <label class="text-[11px] font-bold block mb-0.5">기분</label>
+            <div id="diaryMoodPicker" class="flex flex-wrap gap-1.5 p-1.5 rounded-lg bg-pink-50 border border-pink-200"></div>
+            <input type="hidden" id="diaryMoodInput" value="good" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1237,8 +1239,8 @@
           date: '2026-12-06',
           category: '기록·취미',
           title: '나만의 개인 홈페이지를 새로 단장한 날',
-          weather: '☀️ 맑음',
-          mood: '♡ 설렘',
+          weather: 'sunny',
+          mood: 'good',
           image: 'https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=800&q=80',
           content:
             '오래전부터 꿈꿔왔던 아기자기한 개인 홈페이지를 드디어 완성했다.\n차분한 파스텔 핑크 톤에 깔끔한 창 프레임을 더하고, 좋아하는 오르골 선율까지 담아내니 나만의 비밀 아지트가 생긴 기분이다.\n앞으로 이곳에 소중한 사진들과 일상을 천천히 채워나가야지.'
@@ -1248,8 +1250,8 @@
           date: '2026-12-02',
           category: '카페·디저트',
           title: '오후 햇살과 딸기 쇼트케이크',
-          weather: '⛅ 구름조금',
-          mood: '🍵 평온',
+          weather: 'cloudy',
+          mood: 'good',
           image: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=800&q=80',
           content:
             '동네 조용한 카페 창가 자리에 앉아 생크림 딸기 케이크와 홍차를 마셨다. 달콤한 디저트와 잔잔한 음악 덕분에 하루의 피로가 부드럽게 풀렸다.'
@@ -1358,25 +1360,58 @@
     let pendingMediaCoverData = '';
     let pendingStickerData = '';
 
-    const DIARY_WEATHER_OPTIONS = [
-      '☀️ 맑음',
-      '⛅ 구름조금',
-      '☁️ 흐림',
-      '🌧️ 비',
-      '❄️ 눈',
-      '🌙 밤하늘',
-      '🌸 봄바람'
-    ];
+    const DIARY_WEATHER_ICONS = {
+      sunny: {
+        label: '맑음',
+        svg: `<svg viewBox="0 0 20 20" class="w-4 h-4 inline-block" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="3.6" fill="#ffd966" stroke="currentColor"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"/></svg>`
+      },
+      cloudy: {
+        label: '흐림',
+        svg: `<svg viewBox="0 0 20 20" class="w-4 h-4 inline-block" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5.5 15h8.8a3.2 3.2 0 0 0 .3-6.4A4.5 4.5 0 0 0 6 7.5a3.7 3.7 0 0 0-.5 7.5Z" fill="#ffffff" stroke="currentColor"/></svg>`
+      },
+      rainy: {
+        label: '비',
+        svg: `<svg viewBox="0 0 20 20" class="w-4 h-4 inline-block" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.2h8.8a3 3 0 0 0 .3-6A4.3 4.3 0 0 0 6.2 5.2a3.5 3.5 0 0 0-.7 7Z" fill="#ffffff" stroke="currentColor"/><path d="M7 14.5l-1 2.5M10.5 14.5l-1 2.5M14 14.5l-1 2.5"/></svg>`
+      },
+      snowy: {
+        label: '눈',
+        svg: `<svg viewBox="0 0 20 20" class="w-4 h-4 inline-block" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 3v14M3.9 6.5l12.2 7M16.1 6.5L3.9 13.5"/><circle cx="10" cy="10" r="1.4" fill="currentColor"/></svg>`
+      }
+    };
 
-    const DIARY_MOOD_OPTIONS = [
-      '♡ 설렘',
-      '☺ 행복',
-      '🍵 평온',
-      '☁️ 차분',
-      '✨ 영감',
-      '😴 나른',
-      '💧 센치'
-    ];
+    const DIARY_MOOD_ICONS = {
+      good: {
+        label: '좋음',
+        svg: `<svg viewBox="0 0 20 20" class="w-4 h-4 inline-block" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7" fill="#fff0f6" stroke="currentColor"/><circle cx="7.6" cy="8.6" r="0.9" fill="currentColor" stroke="none"/><circle cx="12.4" cy="8.6" r="0.9" fill="currentColor" stroke="none"/><path d="M7.2 11.8c.7 1.3 1.7 1.9 2.8 1.9s2.1-.6 2.8-1.9"/></svg>`
+      },
+      neutral: {
+        label: '보통',
+        svg: `<svg viewBox="0 0 20 20" class="w-4 h-4 inline-block" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7" fill="#fff9fc" stroke="currentColor"/><circle cx="7.6" cy="8.6" r="0.9" fill="currentColor" stroke="none"/><circle cx="12.4" cy="8.6" r="0.9" fill="currentColor" stroke="none"/><path d="M7.5 12.6h5"/></svg>`
+      },
+      bad: {
+        label: '나쁨',
+        svg: `<svg viewBox="0 0 20 20" class="w-4 h-4 inline-block" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7" fill="#f3e8ff" stroke="currentColor"/><circle cx="7.6" cy="8.6" r="0.9" fill="currentColor" stroke="none"/><circle cx="12.4" cy="8.6" r="0.9" fill="currentColor" stroke="none"/><path d="M7.3 13.4c.7-1.1 1.7-1.6 2.7-1.6s2 .5 2.7 1.6"/></svg>`
+      },
+      unknown: {
+        label: '모름',
+        svg: `<svg viewBox="0 0 20 20" class="w-4 h-4 inline-block" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7" fill="#ffffff" stroke="currentColor"/><path d="M8.4 8.1a1.7 1.7 0 1 1 2.7 1.4c-.7.5-1.1.9-1.1 1.7"/><circle cx="10" cy="13.8" r="0.8" fill="currentColor" stroke="none"/></svg>`
+      }
+    };
+
+    function getWeatherIconSvg(key) {
+      if (DIARY_WEATHER_ICONS[key]) return DIARY_WEATHER_ICONS[key].svg;
+      if (String(key).includes('흐림') || String(key).includes('구름')) return DIARY_WEATHER_ICONS.cloudy.svg;
+      if (String(key).includes('비')) return DIARY_WEATHER_ICONS.rainy.svg;
+      if (String(key).includes('눈')) return DIARY_WEATHER_ICONS.snowy.svg;
+      return DIARY_WEATHER_ICONS.sunny.svg;
+    }
+
+    function getMoodIconSvg(key) {
+      if (DIARY_MOOD_ICONS[key]) return DIARY_MOOD_ICONS[key].svg;
+      if (String(key).includes('차분') || String(key).includes('나른')) return DIARY_MOOD_ICONS.neutral.svg;
+      if (String(key).includes('센치')) return DIARY_MOOD_ICONS.bad.svg;
+      return DIARY_MOOD_ICONS.good.svg;
+    }
 
     function loadBlogData() {
       try {
@@ -2110,17 +2145,19 @@
     function renderDiaryIconPickers(selectedWeather, selectedMood) {
       const weatherContainer = document.getElementById('diaryWeatherPicker');
       const moodContainer = document.getElementById('diaryMoodPicker');
-      document.getElementById('diaryWeatherInput').value = selectedWeather;
-      document.getElementById('diaryMoodInput').value = selectedMood;
+      const wKey = DIARY_WEATHER_ICONS[selectedWeather] ? selectedWeather : 'sunny';
+      const mKey = DIARY_MOOD_ICONS[selectedMood] ? selectedMood : 'good';
+      document.getElementById('diaryWeatherInput').value = wKey;
+      document.getElementById('diaryMoodInput').value = mKey;
 
-      weatherContainer.innerHTML = DIARY_WEATHER_OPTIONS.map((w) => {
-        const active = w === selectedWeather;
-        return `<button type="button" onclick="selectDiaryWeather('${escapeHtml(w)}')" class="px-2 py-0.5 rounded-full text-[11px] border cursor-pointer transition ${active ? 'bg-pink-500 text-white border-pink-500 font-bold' : 'bg-white text-pink-800 border-pink-200 hover:bg-pink-100'}">${escapeHtml(w)}</button>`;
+      weatherContainer.innerHTML = Object.entries(DIARY_WEATHER_ICONS).map(([key, item]) => {
+        const active = key === wKey;
+        return `<button type="button" title="${item.label}" aria-label="${item.label}" onclick="selectDiaryWeather('${key}')" class="w-8 h-8 rounded-full flex items-center justify-center border cursor-pointer transition ${active ? 'bg-pink-400 text-white border-pink-500 shadow-xs' : 'bg-white text-pink-700 border-pink-200 hover:bg-pink-100'}">${item.svg}</button>`;
       }).join('');
 
-      moodContainer.innerHTML = DIARY_MOOD_OPTIONS.map((m) => {
-        const active = m === selectedMood;
-        return `<button type="button" onclick="selectDiaryMood('${escapeHtml(m)}')" class="px-2 py-0.5 rounded-full text-[11px] border cursor-pointer transition ${active ? 'bg-pink-500 text-white border-pink-500 font-bold' : 'bg-white text-pink-800 border-pink-200 hover:bg-pink-100'}">${escapeHtml(m)}</button>`;
+      moodContainer.innerHTML = Object.entries(DIARY_MOOD_ICONS).map(([key, item]) => {
+        const active = key === mKey;
+        return `<button type="button" title="${item.label}" aria-label="${item.label}" onclick="selectDiaryMood('${key}')" class="w-8 h-8 rounded-full flex items-center justify-center border cursor-pointer transition ${active ? 'bg-pink-400 text-white border-pink-500 shadow-xs' : 'bg-white text-pink-700 border-pink-200 hover:bg-pink-100'}">${item.svg}</button>`;
       }).join('');
     }
 
@@ -2148,14 +2185,15 @@
       }
 
       container.innerHTML = list.map((d) => {
-        const metaBadges = [d.weather, d.mood].filter(Boolean).join(' · ');
+        const wSvg = d.weather ? getWeatherIconSvg(d.weather) : '';
+        const mSvg = d.mood ? getMoodIconSvg(d.mood) : '';
         return `
         <article class="retro-win">
           <div class="retro-win-bar">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span>${escapeHtml(d.date)}</span>
               ${d.category ? `<span class="px-2 py-0.2 rounded-full bg-white border border-pink-300 text-pink-600 text-[10.5px]">${escapeHtml(d.category)}</span>` : ''}
-              ${metaBadges ? `<span class="font-normal text-pink-700">· ${escapeHtml(metaBadges)}</span>` : ''}
+              ${(wSvg || mSvg) ? `<span class="inline-flex items-center gap-1 text-pink-600 ml-0.5">${wSvg}${mSvg}</span>` : ''}
             </div>
             <div class="win-dots">
               ${isAdmin ? `
@@ -2197,7 +2235,7 @@
           catSelect.innerHTML += `<option value="${escapeHtml(entry.category)}">${escapeHtml(entry.category)}</option>`;
         }
         catSelect.value = entry.category || cats[0];
-        renderDiaryIconPickers(entry.weather || DIARY_WEATHER_OPTIONS[0], entry.mood || DIARY_MOOD_OPTIONS[0]);
+        renderDiaryIconPickers(entry.weather || 'sunny', entry.mood || 'good');
         document.getElementById('diaryTitleInput').value = entry.title;
         document.getElementById('diaryImageUrlInput').value = entry.image && !entry.image.startsWith('data:') ? entry.image : '';
         document.getElementById('diaryContentInput').value = entry.content;
@@ -2212,7 +2250,7 @@
         document.getElementById('diaryModalTitle').textContent = '새 일기 쓰기';
         document.getElementById('diaryDateInput').value = '2026-12-06';
         catSelect.value = cats[0];
-        renderDiaryIconPickers(DIARY_WEATHER_OPTIONS[0], DIARY_MOOD_OPTIONS[0]);
+        renderDiaryIconPickers('sunny', 'good');
         document.getElementById('diaryTitleInput').value = '';
         document.getElementById('diaryImageUrlInput').value = '';
         document.getElementById('diaryContentInput').value = '';
