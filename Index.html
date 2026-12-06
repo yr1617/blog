@@ -670,16 +670,17 @@
             </div>
             <div class="p-3">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                <p class="text-xs text-pink-800">책, 영화, 음악의 표지와 감상 기록을 남기는 페이지입니다.</p>
+                <p class="text-xs text-pink-800">책, 영화, 음악, 게임의 표지와 감상 기록을 남기는 페이지입니다.</p>
                 <button onclick="openMediaModal()" class="admin-only hidden btn-retro btn-retro-primary">
                   + 새 감상 추가
                 </button>
               </div>
               <div class="flex flex-wrap gap-1.5 pt-2 border-t border-dashed border-pink-200">
-                <button onclick="filterMediaCategory('all')" data-media-cat="all" class="media-cat-btn btn-retro btn-retro-primary">전체</button>
-                <button onclick="filterMediaCategory('book')" data-media-cat="book" class="media-cat-btn btn-retro">책 (Book)</button>
-                <button onclick="filterMediaCategory('movie')" data-media-cat="movie" class="media-cat-btn btn-retro">영화 (Movie)</button>
-                <button onclick="filterMediaCategory('music')" data-media-cat="music" class="media-cat-btn btn-retro">음악 (Music)</button>
+                <button onclick="filterMediaCategory('all')" data-media-cat="all" class="media-cat-btn btn-retro btn-retro-primary font-epixel">All</button>
+                <button onclick="filterMediaCategory('book')" data-media-cat="book" class="media-cat-btn btn-retro font-epixel">Book</button>
+                <button onclick="filterMediaCategory('movie')" data-media-cat="movie" class="media-cat-btn btn-retro font-epixel">Movie</button>
+                <button onclick="filterMediaCategory('music')" data-media-cat="music" class="media-cat-btn btn-retro font-epixel">Music</button>
+                <button onclick="filterMediaCategory('game')" data-media-cat="game" class="media-cat-btn btn-retro font-epixel">Game</button>
               </div>
             </div>
           </div>
@@ -937,10 +938,11 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
           <div>
             <label class="text-[11px] font-bold block mb-0.5">분류 *</label>
-            <select id="mediaCategoryInput" class="field-select text-xs">
-              <option value="book">책 (Book)</option>
-              <option value="movie">영화 (Movie)</option>
-              <option value="music">음악 (Music)</option>
+            <select id="mediaCategoryInput" class="field-select text-xs font-epixel">
+              <option value="book">Book</option>
+              <option value="movie">Movie</option>
+              <option value="music">Music</option>
+              <option value="game">Game</option>
             </select>
           </div>
           <div>
@@ -964,12 +966,12 @@
             <input id="mediaTitleInput" type="text" required placeholder="예: 시간을 달리는 소녀" class="field-input text-xs" />
           </div>
           <div>
-            <label class="text-[11px] font-bold block mb-0.5">작가 / 감독 / 아티스트 *</label>
-            <input id="mediaCreatorInput" type="text" required placeholder="예: 호소다 마모루" class="field-input text-xs" />
+            <label class="text-[11px] font-bold block mb-0.5">작가 / 감독 / 아티스트 / 개발사 *</label>
+            <input id="mediaCreatorInput" type="text" required placeholder="예: 호소다 마모루 / 닌텐도" class="field-input text-xs" />
           </div>
         </div>
         <div>
-          <label class="text-[11px] font-bold block mb-0.5">표지 / 포스터 / 앨범 커버 등록 (파일 업로드 또는 URL)</label>
+          <label class="text-[11px] font-bold block mb-0.5">표지 / 포스터 / 앨범·게임 커버 등록 (파일 업로드 또는 URL)</label>
           <div class="flex flex-col sm:flex-row gap-2">
             <input type="file" accept="image/*" onchange="handleMediaCoverUpload(event)" class="field-input text-xs py-1" />
             <input id="mediaCoverUrlInput" type="text" placeholder="또는 표지 이미지 URL 입력" class="field-input text-xs" oninput="previewMediaCoverFromUrl(this.value)" />
@@ -1125,6 +1127,16 @@
           date: '2026-11-28',
           cover: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=400&q=80',
           review: '조용한 밤에 틀어두면 작은 카페에 앉아 있는 것처럼 마음이 차분해지는 재즈 피아노 앨범.'
+        },
+        {
+          id: 'med4',
+          category: 'game',
+          title: '모여봐요 동물의 숲',
+          creator: 'Nintendo',
+          rating: 5,
+          date: '2026-11-24',
+          cover: 'https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=400&q=80',
+          review: '계절이 바뀔 때마다 섬을 꾸미고 주민들과 소소하게 대화를 나누는 시간이 큰 힐링이 된다.'
         }
       ],
       guestbooks: [
@@ -1816,7 +1828,7 @@
         return;
       }
 
-      const catLabels = { book: 'BOOK', movie: 'MOVIE', music: 'MUSIC' };
+      const catLabels = { book: 'BOOK', movie: 'MOVIE', music: 'MUSIC', game: 'GAME' };
 
       container.innerHTML = list.map((item) => {
         const stars = '★'.repeat(Number(item.rating) || 5) + '☆'.repeat(5 - (Number(item.rating) || 5));
@@ -2271,11 +2283,9 @@
       `;
       form.onsubmit = (e) => {
         e.preventDefault();
-        blogData.updates.unshift({
-          id: 'u' + Date.now(),
-          date: document.getElementById('editUpdDate').value.trim(),
-          text: document.getElementById('editUpdText').value.trim()
-        });
+        const date = document.getElementById('editUpdDate').value.trim();
+        const text = document.getElementById('editUpdText').value.trim();
+        blogData.updates.unshift({ id: 'u' + Date.now(), date, text });
         saveBlogData();
         closeModal('genericEditModal');
         renderHome();
@@ -2291,9 +2301,10 @@
       document.getElementById('genericModalTitle').textContent = `${target.name}님 방명록 답글`;
       const form = document.getElementById('genericModalForm');
       form.innerHTML = `
+        <div class="p-2.5 rounded-lg bg-pink-50 border border-pink-200 text-xs">${escapeHtml(target.message)}</div>
         <div>
-          <label class="text-[11px] font-bold block mb-0.5">주인장 답글 내용 (비워두면 답글 삭제)</label>
-          <textarea id="editGbReply" rows="3" class="field-textarea text-xs">${escapeHtml(target.reply || '')}</textarea>
+          <label class="text-[11px] font-bold block mb-0.5">주인장 답글 (비우면 삭제)</label>
+          <textarea id="editGbReply" rows="3" class="field-textarea text-xs" placeholder="답글을 입력하세요...">${escapeHtml(target.reply || '')}</textarea>
         </div>
         <div class="flex justify-end gap-2 pt-1">
           <button type="button" onclick="closeModal('genericEditModal')" class="btn-retro">취소</button>
@@ -2310,6 +2321,7 @@
       };
       openModal('genericEditModal');
     }
+
     /* ==========================================================================
        JSON 백업 / 복원
        ========================================================================== */
@@ -2319,8 +2331,10 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `homepage_backup_20261206.json`;
+      a.download = `strawberry-castle-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast('JSON 백업 파일이 다운로드되었습니다.');
     }
@@ -2331,97 +2345,186 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
-          const imported = JSON.parse(e.target.result);
-          blogData = { ...DEFAULT_BLOG_DATA, ...imported };
-          saveBlogData();
-          renderAll();
-          showToast('데이터 복원이 완료되었습니다.');
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && typeof parsed === 'object') {
+            blogData = { ...DEFAULT_BLOG_DATA, ...parsed };
+            saveBlogData();
+            renderAll();
+            showToast('백업 데이터가 성공적으로 복원되었습니다.');
+          }
         } catch (err) {
-          showToast('올바른 JSON 파일이 아닙니다.');
+          showToast('유효한 JSON 백업 파일이 아닙니다.');
         }
       };
       reader.readAsText(file);
     }
 
     /* ==========================================================================
-       단일 오디오 컨트롤러 기반 Music Box (다채로운 음색/화음 & 중복 재생 원천 차단)
+       단일 오디오 컨트롤러 (MusicBoxController - 음원 중복 재생 원천 차단 & 48~64스텝 확장)
        ========================================================================== */
-    const MusicBoxController = (() => {
+    const MusicBoxController = (function () {
       let audioCtx = null;
       let isPlaying = false;
       let timerId = null;
       let trackIndex = 0;
       let stepIndex = 0;
-      let activeNodes = new Set();
+      const activeNodes = new Set();
 
-      // 트랙별로 파형(wave), 멜로디, 베이스/화음, 박자 길이를 완전히 다르게 설계
+      // 트랙별로 파형(wave), 멜로디, 베이스/화음, 박자 길이를 다르게 설계하고 48~64스텝의 긴 프레이즈로 구성
       const tracks = [
         {
           title: '01. Strawberry Orgel',
-          tempo: 360,
+          tempo: 350,
           wave: 'sine',
           bassWave: 'sine',
-          decay: 0.65,
+          decay: 0.72,
           gainLevel: 0.055,
-          // 맑고 영롱한 오르골 멜로디 + 저음 받침
+          // 64스텝 오르골 (A파트 -> A'변주 -> B파트 고조 -> 엔딩)
           steps: [
+            // Part A
             { m: 659.25, b: 261.63 }, { m: 783.99 }, { m: 1046.50 }, { m: 987.77 },
             { m: 880.00, b: 220.00 }, { m: 659.25 }, { m: 783.99 }, { m: null },
             { m: 698.46, b: 174.61 }, { m: 880.00 }, { m: 1046.50 }, { m: 880.00 },
-            { m: 783.99, b: 196.00 }, { m: 659.25 }, { m: 587.33 }, { m: null }
+            { m: 783.99, b: 196.00 }, { m: 659.25 }, { m: 587.33 }, { m: null },
+            // Part A'
+            { m: 659.25, b: 261.63 }, { m: 783.99 }, { m: 1174.66 }, { m: 1046.50 },
+            { m: 987.77, b: 220.00 }, { m: 880.00 }, { m: 783.99 }, { m: 659.25 },
+            { m: 698.46, b: 174.61 }, { m: 880.00 }, { m: 987.77, b: 196.00 }, { m: 783.99 },
+            { m: 1046.50, b: 261.63 }, { m: null }, { m: 783.99 }, { m: null },
+            // Part B (Bridge)
+            { m: 880.00, b: 174.61 }, { m: 1046.50 }, { m: 1318.51 }, { m: 1174.66 },
+            { m: 1046.50, b: 196.00 }, { m: 987.77 }, { m: 880.00 }, { m: 783.99 },
+            { m: 659.25, b: 220.00 }, { m: 783.99 }, { m: 880.00 }, { m: 1046.50 },
+            { m: 987.77, b: 196.00 }, { m: 880.00 }, { m: 783.99 }, { m: 698.46 },
+            // Part Ending
+            { m: 659.25, b: 261.63 }, { m: 783.99 }, { m: 1046.50 }, { m: 1174.66 },
+            { m: 1318.51, b: 220.00 }, { m: 1046.50 }, { m: 880.00 }, { m: 783.99 },
+            { m: 698.46, b: 174.61 }, { m: 783.99, b: 196.00 }, { m: 659.25 }, { m: 587.33 },
+            { m: 523.25, b: 130.81 }, { m: null }, { m: null }, { m: null }
           ]
         },
         {
           title: '02. Retro Game Town',
-          tempo: 210,
+          tempo: 205,
           wave: 'triangle',
           bassWave: 'square',
-          decay: 0.24,
+          decay: 0.25,
           gainLevel: 0.045,
-          // 경쾌하게 통통 튀는 레트로 칩튠 마을 브금
+          // 64스텝 8비트 마을 테마 (경쾌한 테마 -> 서브 멜로디 -> 마무리)
           steps: [
+            // Theme A
             { m: 523.25, b: 130.81 }, { m: null }, { m: 659.25, b: 196.00 }, { m: 783.99 },
             { m: 1046.50, b: 130.81 }, { m: 783.99 }, { m: 659.25, b: 196.00 }, { m: null },
             { m: 587.33, b: 146.83 }, { m: 698.46 }, { m: 880.00, b: 220.00 }, { m: 987.77 },
-            { m: 783.99, b: 196.00 }, { m: null }, { m: 587.33, b: 196.00 }, { m: null }
+            { m: 783.99, b: 196.00 }, { m: null }, { m: 587.33, b: 196.00 }, { m: null },
+            // Theme A'
+            { m: 523.25, b: 130.81 }, { m: 659.25 }, { m: 783.99, b: 196.00 }, { m: 1046.50 },
+            { m: 1174.66, b: 174.61 }, { m: 1046.50 }, { m: 880.00, b: 174.61 }, { m: 698.46 },
+            { m: 659.25, b: 130.81 }, { m: 783.99 }, { m: 587.33, b: 196.00 }, { m: 659.25 },
+            { m: 523.25, b: 130.81 }, { m: null }, { m: null }, { m: null },
+            // Theme B (Adventure)
+            { m: 440.00, b: 110.00 }, { m: 523.25 }, { m: 659.25, b: 164.81 }, { m: 880.00 },
+            { m: 783.99, b: 130.81 }, { m: 659.25 }, { m: 523.25, b: 196.00 }, { m: null },
+            { m: 349.23, b: 174.61 }, { m: 440.00 }, { m: 523.25, b: 174.61 }, { m: 698.46 },
+            { m: 659.25, b: 164.81 }, { m: 587.33 }, { m: 493.88, b: 196.00 }, { m: null },
+            // Theme B' -> Loop back
+            { m: 440.00, b: 110.00 }, { m: 523.25 }, { m: 659.25, b: 164.81 }, { m: 880.00 },
+            { m: 987.77, b: 196.00 }, { m: 880.00 }, { m: 783.99, b: 196.00 }, { m: 659.25 },
+            { m: 587.33, b: 146.83 }, { m: 659.25 }, { m: 698.46, b: 196.00 }, { m: 783.99 },
+            { m: 523.25, b: 130.81 }, { m: null }, { m: 392.00, b: 196.00 }, { m: null }
           ]
         },
         {
           title: '03. Rainy Lo-Fi Rhodes',
-          tempo: 480,
+          tempo: 460,
           wave: 'sine',
           bassWave: 'triangle',
-          decay: 1.15,
+          decay: 1.25,
           gainLevel: 0.045,
-          // 나른하고 재지한 로파이 코드(화음) 진행
+          // 48스텝 재지 로파이 일렉트릭 피아노 진행
           steps: [
+            // Verse 1
             { chord: [261.63, 329.63, 392.00, 493.88], m: 659.25 },
             { m: 587.33 },
             { m: 493.88 },
-            { m: null },
+            { m: 523.25 },
             { chord: [220.00, 261.63, 329.63, 392.00], m: 523.25 },
             { m: 493.88 },
             { m: 440.00 },
             { m: 392.00 },
             { chord: [174.61, 220.00, 261.63, 329.63], m: 440.00 },
             { m: 523.25 },
+            { m: 659.25 },
+            { m: 587.33 },
             { chord: [196.00, 246.94, 293.66, 349.23], m: 493.88 },
-            { m: 392.00 }
+            { m: 440.00 },
+            { m: 392.00 },
+            { m: null },
+            // Verse 2 (Higher voicing)
+            { chord: [261.63, 329.63, 392.00, 493.88], m: 783.99 },
+            { m: 880.00 },
+            { m: 783.99 },
+            { m: 659.25 },
+            { chord: [220.00, 261.63, 329.63, 392.00], m: 659.25 },
+            { m: 587.33 },
+            { m: 523.25 },
+            { m: 493.88 },
+            { chord: [174.61, 220.00, 261.63, 329.63], m: 523.25 },
+            { m: 659.25 },
+            { m: 783.99 },
+            { m: 659.25 },
+            { chord: [196.00, 246.94, 293.66, 349.23], m: 587.33 },
+            { m: 493.88 },
+            { m: 523.25 },
+            { m: null },
+            // Bridge & Outro
+            { chord: [164.81, 196.00, 246.94, 293.66], m: 587.33 },
+            { m: 659.25 },
+            { chord: [220.00, 261.63, 329.63, 392.00], m: 698.46 },
+            { m: 659.25 },
+            { chord: [146.83, 174.61, 220.00, 261.63], m: 523.25 },
+            { m: 493.88 },
+            { m: 440.00 },
+            { m: 392.00 },
+            { chord: [196.00, 246.94, 293.66, 349.23], m: 440.00 },
+            { m: 493.88 },
+            { m: 587.33 },
+            { m: 493.88 },
+            { chord: [261.63, 329.63, 392.00, 493.88], m: 523.25 },
+            { m: null },
+            { m: null },
+            { m: null }
           ]
         },
         {
           title: '04. Midnight Dream Waltz',
-          tempo: 340,
+          tempo: 330,
           wave: 'sine',
           bassWave: 'triangle',
-          decay: 0.85,
+          decay: 0.9,
           gainLevel: 0.05,
-          // 3/4박자(쿵-짝-짝) 몽환적인 밤의 왈츠
+          // 48스텝 (16마디) 3/4박자 밤의 왈츠
           steps: [
+            // 마디 1~4
             { m: 587.33, b: 146.83 }, { chord: [293.66, 349.23] }, { chord: [293.66, 349.23] },
             { m: 698.46, b: 146.83 }, { chord: [293.66, 349.23] }, { m: 880.00 },
             { m: 783.99, b: 130.81 }, { chord: [261.63, 329.63] }, { chord: [261.63, 329.63] },
-            { m: 659.25, b: 196.00 }, { chord: [246.94, 293.66] }, { m: 587.33 }
+            { m: 659.25, b: 196.00 }, { chord: [246.94, 293.66] }, { m: 587.33 },
+            // 마디 5~8
+            { m: 523.25, b: 220.00 }, { chord: [261.63, 329.63] }, { chord: [261.63, 329.63] },
+            { m: 659.25, b: 220.00 }, { chord: [261.63, 329.63] }, { m: 783.99 },
+            { m: 698.46, b: 174.61 }, { chord: [220.00, 261.63] }, { m: 659.25 },
+            { m: 587.33, b: 196.00 }, { chord: [246.94, 293.66] }, { m: null },
+            // 마디 9~12 (클라이맥스)
+            { m: 880.00, b: 174.61 }, { chord: [261.63, 349.23] }, { m: 1046.50 },
+            { m: 987.77, b: 196.00 }, { chord: [293.66, 392.00] }, { m: 880.00 },
+            { m: 783.99, b: 164.81 }, { chord: [246.94, 329.63] }, { m: 880.00 },
+            { m: 659.25, b: 220.00 }, { chord: [261.63, 329.63] }, { m: null },
+            // 마디 13~16 (마무리)
+            { m: 698.46, b: 146.83 }, { chord: [220.00, 293.66] }, { m: 783.99 },
+            { m: 659.25, b: 196.00 }, { chord: [246.94, 293.66] }, { m: 523.25 },
+            { m: 587.33, b: 146.83 }, { chord: [220.00, 293.66] }, { chord: [220.00, 293.66] },
+            { m: null, b: 146.83 }, { m: null }, { m: null }
           ]
         }
       ];
