@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Strawberry Castle</title>
-  <link id="siteFaviconLink" rel="icon" href="" />
+  <link id="siteFaviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 29C9 29 5 21 6 14c1-5 5-7 10-7s9 2 10 7c1 7-3 15-10 15z' fill='%23ff7eb3'/%3E%3Cpath d='M16 9c-3-4-7-4-9-2 3 1 5 2 6 4 1-2 2-2 3-2s2 0 3 2c1-2 3-3 6-4-2-2-6-2-9 2z' fill='%2373b567'/%3E%3Ccircle cx='12' cy='17' r='1.2' fill='%23fff5f9'/%3E%3Ccircle cx='20' cy='17' r='1.2' fill='%23fff5f9'/%3E%3Ccircle cx='16' cy='22' r='1.2' fill='%23fff5f9'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Pixelify+Sans:wght@500;600;700&family=VT323&display=swap" rel="stylesheet" />
@@ -300,14 +300,16 @@
     /* 다이컷 스티커 오버레이 스타일 */
     .sticker-wrapper {
       position: absolute;
-      z-index: 30;
+      z-index: 45;
       user-select: none;
       transform-origin: center center;
+      pointer-events: auto;
     }
     .sticker-item {
       display: block;
       width: 100%;
       height: auto;
+      min-height: 24px;
       background: transparent !important;
       border: none !important;
       transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -687,7 +689,7 @@
     </svg>
 
     <!-- 스티커 데코 오버레이 레이어 -->
-    <div id="stickerOverlayLayer" class="pointer-events-none absolute inset-0 z-30 overflow-visible"></div>
+    <div id="stickerOverlayLayer" class="pointer-events-none absolute top-0 left-0 w-full h-full z-40 overflow-visible"></div>
 
     <!-- 상단 미니 티커 바 & 테마 스위처 -->
     <div class="flex items-center justify-between gap-2 mb-2.5 px-3 py-1 rounded-full bg-pink-50 border border-pink-200 text-xs">
@@ -2981,9 +2983,14 @@
           const animClass = s.floatAnim && s.floatAnim !== 'none' ? `anim-${s.floatAnim}` : '';
           const hoverClass = s.hoverAnim && s.hoverAnim !== 'none' ? `hover-${s.hoverAnim}` : '';
           const filterClass = s.diecut ? 'sticker-diecut-svg' : 'sticker-shadow-soft';
+          const xVal = typeof s.x === 'number' && !Number.isNaN(s.x) ? s.x : 75;
+          const yVal = typeof s.y === 'number' && !Number.isNaN(s.y) ? s.y : 8;
+          const sizeVal = typeof s.size === 'number' && !Number.isNaN(s.size) ? s.size : 84;
+          const rotVal = typeof s.rotate === 'number' && !Number.isNaN(s.rotate) ? s.rotate : 0;
+
           return `
-            <div class="sticker-wrapper ${hoverClass} pointer-events-auto ${isAdmin ? 'admin-sticker-draggable' : ''}"
-                 style="left:${s.x ?? 80}%; top:${s.y ?? 10}%; width:${s.size ?? 80}px; transform: rotate(${s.rotate ?? 0}deg);"
+            <div class="sticker-wrapper ${hoverClass} ${isAdmin ? 'admin-sticker-draggable' : ''}"
+                 style="left:${xVal}%; top:${yVal}%; width:${sizeVal}px; transform: rotate(${rotVal}deg);"
                  data-sticker-id="${s.id}">
               <img src="${escapeHtml(s.url)}" alt="Sticker" class="sticker-item ${animClass} ${filterClass}" draggable="false" />
             </div>`;
@@ -3482,13 +3489,31 @@
         encodeURIComponent(
           '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 29C9 29 5 21 6 14c1-5 5-7 10-7s9 2 10 7c1 7-3 15-10 15z" fill="#ff7eb3"/><path d="M16 9c-3-4-7-4-9-2 3 1 5 2 6 4 1-2 2-2 3-2s2 0 3 2c1-2 3-3 6-4-2-2-6-2-9 2z" fill="#73b567"/><circle cx="12" cy="17" r="1.2" fill="#fff5f9"/><circle cx="20" cy="17" r="1.2" fill="#fff5f9"/><circle cx="16" cy="22" r="1.2" fill="#fff5f9"/></svg>'
         );
-      const href = url && url.trim() ? url.trim() : defaultStrawberrySvg;
+      let href = url && url.trim() ? url.trim() : defaultStrawberrySvg;
+      if (href.startsWith('http://') || href.startsWith('https://')) {
+        const sep = href.includes('?') ? '&' : '?';
+        href = `${href}${sep}_fav=${Date.now()}`;
+      }
+
       document.querySelectorAll("link[rel*='icon']").forEach((el) => el.remove());
+
       const link = document.createElement('link');
       link.id = 'siteFaviconLink';
       link.rel = 'icon';
+      if (href.startsWith('data:image/svg+xml')) {
+        link.type = 'image/svg+xml';
+      } else if (href.startsWith('data:image/png')) {
+        link.type = 'image/png';
+      } else if (href.startsWith('data:image/gif')) {
+        link.type = 'image/gif';
+      }
       link.href = href;
       document.head.appendChild(link);
+
+      const shortcutLink = document.createElement('link');
+      shortcutLink.rel = 'shortcut icon';
+      shortcutLink.href = href;
+      document.head.appendChild(shortcutLink);
     }
 
     function handleFaviconUpload(event) {
@@ -3496,9 +3521,12 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
+        const dataUrl = e.target.result;
         const input = document.getElementById('editFaviconUrl');
-        if (input) input.value = e.target.result;
-        showToast('브라우저 아이콘 이미지가 준비되었습니다. [저장]을 눌러주세요.');
+        if (input) input.value = dataUrl;
+        blogData.faviconUrl = dataUrl;
+        updateSiteFavicon(dataUrl);
+        showToast('브라우저 아이콘이 반영되었습니다. [저장]을 눌러 확정해주세요.');
       };
       reader.readAsDataURL(file);
     }
