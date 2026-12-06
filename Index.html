@@ -890,7 +890,7 @@
               </div>
             </div>
             <div class="p-3">
-              <div id="wishlistGridContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+              <div id="wishlistGridContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
             </div>
           </div>
         </section>
@@ -1382,7 +1382,14 @@
           <input id="wishlistTitleInput" type="text" required placeholder="예: 빈티지 폴라로이드 카메라" class="field-input text-xs" />
         </div>
         <div>
-          <label class="text-[11px] font-bold block mb-0.5">이미지 첨부 (파일 업로드 또는 URL)</label>
+          <label class="text-[11px] font-bold block mb-0.5">상태</label>
+          <select id="wishlistStatusInput" class="field-select text-xs">
+            <option value="want">♡ 갖고 싶어요</option>
+            <option value="bought">★ 구매 완료</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">이미지 첨부 (선택: 파일 업로드 또는 URL)</label>
           <div class="flex flex-col sm:flex-row gap-2">
             <input type="file" accept="image/*" onchange="handleWishlistFileUpload(event)" class="field-input text-xs py-1" />
             <input id="wishlistImageUrlInput" type="text" placeholder="https://..." class="field-input text-xs" oninput="previewWishlistFromUrl(this.value)" />
@@ -1393,7 +1400,7 @@
           </div>
         </div>
         <div>
-          <label class="text-[11px] font-bold block mb-0.5">참고 / 구매 링크 (선택)</label>
+          <label class="text-[11px] font-bold block mb-0.5">구매처 / 참고 링크 (선택)</label>
           <input id="wishlistLinkInput" type="url" placeholder="https://..." class="field-input text-xs" />
         </div>
         <div class="flex justify-end gap-2 pt-1">
@@ -1439,17 +1446,17 @@
                 <option value="sway">살랑살랑 (좌우 흔들)</option>
                 <option value="pulse">두근두근 (박동)</option>
                 <option value="blink">반짝반짝 (은은함)</option>
-              </select>
+          <!-- 홈 하단 Wishlist 윈도우 -->
+          <div class="retro-win">
+            <div class="retro-win-bar">
+              <span class="font-epixel">Wishlist</span>
+              <div class="win-dots">
+                <button onclick="openWishlistModal()" class="admin-only hidden text-[11px] underline mr-1 cursor-pointer">+추가</button>
+                <span class="win-dot"><svg viewBox="0 0 10 10"><path d="M5 1.3l1.1 2.3 2.5.4-1.8 1.8.4 2.5L5 7.1 2.8 8.3l.4-2.5-1.8-1.8 2.5-.4L5 1.3Z" fill="currentColor"/></svg></span>
+              </div>
             </div>
-            <div>
-              <label class="text-[11px] font-bold block mb-0.5">마우스 호버 효과</label>
-              <select id="newStickerHoverSelect" class="field-select text-xs py-1">
-                <option value="none">없음</option>
-                <option value="tilt-right" selected>오른쪽으로 기울기</option>
-                <option value="tilt-left">왼쪽으로 기울기</option>
-                <option value="hop">통통 위로 튀기</option>
-                <option value="pop">살짝 커지기</option>
-              </select>
+            <div class="p-3">
+              <div id="wishlistGridContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
             </div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -1657,6 +1664,7 @@
         {
           id: 'w1',
           title: '미니 필름 토이 카메라',
+          price: '48,000원',
           image: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=400&q=80',
           link: '',
           bought: false
@@ -1664,6 +1672,7 @@
         {
           id: 'w2',
           title: '파스텔 핑크 세라믹 티팟 세트',
+          price: '35,000원',
           image: 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=400&q=80',
           link: '',
           bought: true
@@ -1671,7 +1680,16 @@
         {
           id: 'w3',
           title: '도트 레이스 다이어리 커버',
+          price: '22,000원',
           image: 'https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=400&q=80',
+          link: '',
+          bought: false
+        },
+        {
+          id: 'w4',
+          title: '빈티지 우드 오르골 보석함',
+          price: '64,000원',
+          image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=400&q=80',
           link: '',
           bought: false
         }
@@ -2895,35 +2913,35 @@
 
       grid.innerHTML = items.map((item) => {
         const hasLink = item.link && item.link.trim() !== '';
-        const imgContent = item.image
-          ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" />`
-          : `<div class="w-full h-full flex items-center justify-center text-pink-300 font-epixel text-lg">♡</div>`;
+        const thumbHtml = item.image
+          ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover" onerror="this.style.display='none'" />`
+          : `<div class="w-full h-full flex items-center justify-center text-pink-300 font-epixel text-2xl">${item.bought ? '★' : '♡'}</div>`;
 
         return `
-          <div class="group rounded-lg border border-pink-200 bg-white overflow-hidden flex flex-col">
-            <div class="relative aspect-square w-full bg-pink-50 overflow-hidden">
-              ${hasLink ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="block w-full h-full">${imgContent}</a>` : imgContent}
-              ${item.bought ? `<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-pink-500/90 text-white font-epixel text-[10px]">GOT IT ♡</span>` : ''}
-              ${isAdmin ? `
-                <div class="absolute top-1.5 right-1.5 flex items-center gap-1 bg-white/95 border border-pink-200 rounded-full px-1.5 py-0.5 text-[10px] shadow-2xs">
-                  <button type="button" onclick="toggleWishlistBought('${item.id}')" class="text-pink-600 hover:underline cursor-pointer">${item.bought ? '취소' : '완료'}</button>
-                  <span class="text-pink-200">|</span>
-                  <button type="button" onclick="openWishlistModal('${item.id}')" class="text-pink-700 hover:underline cursor-pointer">수정</button>
-                  <span class="text-pink-200">|</span>
-                  <button type="button" onclick="deleteWishlistItem('${item.id}')" class="text-rose-600 hover:underline cursor-pointer">삭제</button>
-                </div>
+          <div class="group relative rounded-xl border ${item.bought ? 'border-pink-200 bg-pink-50/50' : 'border-pink-200 bg-white'} overflow-hidden transition hover:border-pink-400">
+            <div class="relative aspect-square w-full bg-pink-50 overflow-hidden border-b border-pink-100">
+              ${hasLink
+                ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="block w-full h-full">${thumbHtml}</a>`
+                : thumbHtml}
+              ${item.bought ? `
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-pink-500 text-white font-epixel font-bold text-[10px] shadow-xs">
+                  GOT IT ♡
+                </span>
               ` : ''}
             </div>
-            <div class="px-2 py-1.5 border-t border-pink-100 text-center">
-              ${hasLink ? `
-                <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="block text-xs font-bold text-pink-900 hover:text-pink-600 truncate ${item.bought ? 'line-through text-pink-400' : ''}" title="${escapeHtml(item.title)}">
-                  ${escapeHtml(item.title)}
-                </a>
-              ` : `
-                <div class="text-xs font-bold text-pink-900 truncate ${item.bought ? 'line-through text-pink-400' : ''}" title="${escapeHtml(item.title)}">
-                  ${escapeHtml(item.title)}
+            <div class="px-2.5 py-2 text-center">
+              ${hasLink
+                ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="block text-xs font-bold text-pink-900 hover:text-pink-600 truncate ${item.bought ? 'line-through text-pink-400' : ''}" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</a>`
+                : `<div class="text-xs font-bold text-pink-900 truncate ${item.bought ? 'line-through text-pink-400' : ''}" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div>`}
+              ${isAdmin ? `
+                <div class="flex items-center justify-center gap-2 mt-1.5 pt-1 border-t border-dashed border-pink-100 text-[10.5px]">
+                  <button type="button" onclick="toggleWishlistBought('${item.id}')" class="text-pink-600 underline cursor-pointer">
+                    ${item.bought ? '취소' : '완료'}
+                  </button>
+                  <button type="button" onclick="openWishlistModal('${item.id}')" class="text-pink-700 underline cursor-pointer">수정</button>
+                  <button type="button" onclick="deleteWishlistItem('${item.id}')" class="text-rose-600 underline cursor-pointer">삭제</button>
                 </div>
-              `}
+              ` : ''}
             </div>
           </div>
         `;
@@ -2941,6 +2959,7 @@
         if (!item) return;
         document.getElementById('wishlistModalTitle').textContent = '위시리스트 항목 수정';
         document.getElementById('wishlistTitleInput').value = item.title;
+        document.getElementById('wishlistStatusInput').value = item.bought ? 'bought' : 'want';
         document.getElementById('wishlistImageUrlInput').value = item.image && !item.image.startsWith('data:') ? item.image : '';
         document.getElementById('wishlistLinkInput').value = item.link || '';
         if (item.image) {
@@ -2953,6 +2972,7 @@
       } else {
         document.getElementById('wishlistModalTitle').textContent = '위시리스트 항목 추가';
         document.getElementById('wishlistTitleInput').value = '';
+        document.getElementById('wishlistStatusInput').value = 'want';
         document.getElementById('wishlistImageUrlInput').value = '';
         document.getElementById('wishlistLinkInput').value = '';
         previewBox.classList.add('hidden');
@@ -2991,6 +3011,7 @@
       event.preventDefault();
       const editId = document.getElementById('wishlistEditId').value;
       const title = document.getElementById('wishlistTitleInput').value.trim();
+      const bought = document.getElementById('wishlistStatusInput').value === 'bought';
       const link = document.getElementById('wishlistLinkInput').value.trim();
       const urlVal = document.getElementById('wishlistImageUrlInput').value.trim();
       const image = pendingWishlistImageData || urlVal;
@@ -3002,15 +3023,15 @@
       if (editId) {
         const idx = blogData.wishlists.findIndex((w) => w.id === editId);
         if (idx !== -1) {
-          blogData.wishlists[idx] = { ...blogData.wishlists[idx], title, image, link };
+          blogData.wishlists[idx] = { ...blogData.wishlists[idx], title, bought, image, link };
         }
       } else {
         blogData.wishlists.unshift({
           id: 'w' + Date.now(),
           title,
+          bought,
           image,
-          link,
-          bought: false
+          link
         });
       }
 
