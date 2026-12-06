@@ -842,7 +842,7 @@
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-dashed border-pink-200">
                 <button onclick="switchTab('diary')" class="btn-retro justify-center py-1.5">사진 일기장</button>
                 <button onclick="switchTab('microblog')" class="btn-retro justify-center py-1.5">짧은 한마디</button>
-                <button onclick="switchTab('media')" class="btn-retro justify-center py-1.5">문화 기록장</button>
+                <button onclick="switchTab('media')" class="btn-retro justify-center py-1.5">취향 기록장</button>
                 <button onclick="switchTab('guestbook')" class="btn-retro justify-center py-1.5">방명록 쓰기</button>
               </div>
             </div>
@@ -877,6 +877,20 @@
                   <button onclick="switchTab('microblog')" class="text-xs text-pink-600 font-bold hover:underline cursor-pointer">마이크로블로그 »</button>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <!-- 홈 하단 Moodboard 윈도우 -->
+          <div class="retro-win">
+            <div class="retro-win-bar">
+              <span class="font-epixel">Moodboard</span>
+              <div class="win-dots">
+                <button onclick="openMoodboardModal()" class="admin-only hidden text-[11px] underline mr-1 cursor-pointer">+추가</button>
+                <span class="win-dot"><svg viewBox="0 0 10 10"><path d="M5 8.2C2.2 6.4 1.5 4.9 1.5 3.6 1.5 2.5 2.4 1.8 3.3 1.8c.7 0 1.3.4 1.7 1 .4-.6 1-.1 1.7-1 .9 0 1.8.7 1.8 1.8 0 1.3-.7 2.8-3.5 4.6Z" fill="currentColor"/></svg></span>
+              </div>
+            </div>
+            <div class="p-3">
+              <div id="moodboardGridContainer" class="columns-2 sm:columns-3 gap-2 space-y-2"></div>
             </div>
           </div>
         </section>
@@ -1354,6 +1368,45 @@
     </div>
   </div>
 
+  <!-- 무드보드 이미지 추가 모달 -->
+  <div id="moodboardModal" class="fixed inset-0 z-50 hidden bg-pink-950/35 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="retro-win w-full max-w-md shadow-xl my-auto">
+      <div class="retro-win-bar">
+        <span>무드보드 이미지 추가</span>
+        <button onclick="closeModal('moodboardModal')" class="win-dot cursor-pointer"><svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+      </div>
+      <form onsubmit="saveMoodboardItem(event)" class="p-4 space-y-2.5">
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">이미지 첨부 (로컬 파일 또는 URL) *</label>
+          <div class="flex flex-col gap-2">
+            <input type="file" accept="image/*" onchange="handleMoodboardFileUpload(event)" class="field-input text-xs py-1" />
+            <input id="moodboardUrlInput" type="text" placeholder="또는 이미지 URL 입력 (https://...)" class="field-input text-xs" oninput="previewMoodboardFromUrl(this.value)" />
+          </div>
+          <div id="moodboardPreviewBox" class="hidden mt-2 p-2 rounded-lg border border-pink-200 bg-pink-50 inline-block">
+            <img id="moodboardPreviewImg" src="" alt="Moodboard Preview" class="max-h-40 rounded object-contain" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('moodboardModal')" class="btn-retro">취소</button>
+          <button type="submit" class="btn-retro btn-retro-primary">붙이기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 무드보드 크게 보기 라이트박스 모달 -->
+  <div id="moodboardLightboxModal" onclick="if(event.target===this) closeModal('moodboardLightboxModal')" class="fixed inset-0 z-50 hidden bg-pink-950/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="retro-win max-w-xl w-full shadow-2xl overflow-hidden">
+      <div class="retro-win-bar">
+        <span class="font-epixel">Moodboard</span>
+        <button onclick="closeModal('moodboardLightboxModal')" class="win-dot cursor-pointer"><svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="p-3 bg-white flex flex-col items-center">
+        <img id="lightboxFullImg" src="" alt="Moodboard Detail" class="max-h-[75vh] w-auto rounded-lg border border-pink-200 object-contain" />
+      </div>
+    </div>
+  </div>
+
   <!-- 범용 수정 모달 -->
   <div id="genericEditModal" class="fixed inset-0 z-50 hidden bg-pink-950/35 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="retro-win w-full max-w-md shadow-xl my-auto">
@@ -1603,6 +1656,44 @@
           review: ''
         }
       ],
+      moodboards: [
+        {
+          id: 'mb1',
+          image: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=600&q=80',
+          caption: '밤하늘과 별빛 무드',
+          tag: '색감'
+        },
+        {
+          id: 'mb2',
+          image: 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=600&q=80',
+          caption: '파스텔 컵케이크와 티타임',
+          tag: '디저트'
+        },
+        {
+          id: 'mb3',
+          image: 'https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=600&q=80',
+          caption: '아기자기한 책상 위 소품들',
+          tag: '소품'
+        },
+        {
+          id: 'mb4',
+          image: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=600&q=80',
+          caption: '햇살 가득한 꽃다발',
+          tag: '분위기'
+        },
+        {
+          id: 'mb5',
+          image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=600&q=80',
+          caption: '조용한 오후의 레코드 선율',
+          tag: '소품'
+        },
+        {
+          id: 'mb6',
+          image: 'https://images.unsplash.com/photo-1528459801416-a9e53bbf4e17?auto=format&fit=crop&w=600&q=80',
+          caption: '부드러운 파스텔 텍스처',
+          tag: '색감'
+        }
+      ],
       guestbooks: [
         {
           id: 'g1',
@@ -1637,6 +1728,7 @@
     let pendingDiaryImageData = '';
     let pendingMediaCoverData = '';
     let pendingStickerData = '';
+    let pendingMoodboardImageData = '';
 
     const DIARY_WEATHER_ICONS = {
       sunny: {
@@ -1708,7 +1800,10 @@
               : [...DEFAULT_BLOG_DATA.customMoods],
             diaryCategories: Array.isArray(parsed.diaryCategories) && parsed.diaryCategories.length > 0
               ? parsed.diaryCategories
-              : [...DEFAULT_BLOG_DATA.diaryCategories]
+              : [...DEFAULT_BLOG_DATA.diaryCategories],
+            moodboards: Array.isArray(parsed.moodboards)
+              ? parsed.moodboards
+              : [...DEFAULT_BLOG_DATA.moodboards]
           };
         }
       } catch (e) {
@@ -1748,6 +1843,7 @@
       renderCustomMoodOptions();
       renderMicroblog();
       renderMediaLog();
+      renderMoodboard();
       renderGuestbook();
       renderStickers();
     }
@@ -3066,6 +3162,102 @@
       saveBlogData();
       renderAll();
       showToast('감상 기록이 삭제되었습니다.');
+    }
+
+    /* ==========================================================================
+       MOODBOARD (좋아하는 이미지 콜라주 스크랩 보드)
+       ========================================================================== */
+    function renderMoodboard() {
+      const grid = document.getElementById('moodboardGridContainer');
+      if (!grid) return;
+
+      const items = blogData.moodboards || [];
+
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-pink-500">아직 붙여둔 무드보드 이미지가 없습니다.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map((item) => `
+        <div class="break-inside-avoid mb-2 group relative rounded-lg overflow-hidden border border-pink-200 bg-pink-50/70 transition hover:border-pink-400">
+          <img
+            src="${escapeHtml(item.image)}"
+            alt="Moodboard"
+            onclick="openMoodboardLightbox('${item.id}')"
+            class="w-full h-auto block object-cover cursor-pointer transition-transform duration-200 group-hover:scale-[1.03]"
+            onerror="this.src='https://placehold.co/400x400/ffe6f0/a63a67?text=MOOD'"
+          />
+          ${isAdmin ? `
+            <button
+              type="button"
+              onclick="deleteMoodboardItem('${item.id}')"
+              class="opacity-0 group-hover:opacity-100 transition-opacity absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-white/90 border border-pink-300 text-[10px] text-rose-600 shadow-2xs hover:bg-rose-500 hover:text-white cursor-pointer"
+            >삭제</button>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function openMoodboardModal() {
+      pendingMoodboardImageData = '';
+      document.getElementById('moodboardUrlInput').value = '';
+      document.getElementById('moodboardPreviewBox').classList.add('hidden');
+      openModal('moodboardModal');
+    }
+
+    function handleMoodboardFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        pendingMoodboardImageData = e.target.result;
+        document.getElementById('moodboardPreviewImg').src = pendingMoodboardImageData;
+        document.getElementById('moodboardPreviewBox').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewMoodboardFromUrl(url) {
+      const trimmed = url.trim();
+      if (trimmed) {
+        pendingMoodboardImageData = trimmed;
+        document.getElementById('moodboardPreviewImg').src = trimmed;
+        document.getElementById('moodboardPreviewBox').classList.remove('hidden');
+      }
+    }
+
+    function saveMoodboardItem(event) {
+      event.preventDefault();
+      const urlVal = document.getElementById('moodboardUrlInput').value.trim();
+      const image = pendingMoodboardImageData || urlVal;
+      if (!image) {
+        showToast('이미지 파일을 선택하거나 URL을 입력해주세요.');
+        return;
+      }
+
+      blogData.moodboards.unshift({
+        id: 'mb' + Date.now(),
+        image
+      });
+
+      saveBlogData();
+      closeModal('moodboardModal');
+      renderMoodboard();
+      showToast('무드보드에 이미지가 추가되었습니다.');
+    }
+
+    function deleteMoodboardItem(id) {
+      blogData.moodboards = blogData.moodboards.filter((item) => item.id !== id);
+      saveBlogData();
+      renderMoodboard();
+      showToast('무드보드 이미지가 삭제되었습니다.');
+    }
+
+    function openMoodboardLightbox(id) {
+      const item = (blogData.moodboards || []).find((m) => m.id === id);
+      if (!item) return;
+      document.getElementById('lightboxFullImg').src = item.image;
+      openModal('moodboardLightboxModal');
     }
 
     /* ==========================================================================
