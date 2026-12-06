@@ -925,7 +925,7 @@
             <div class="flex items-center justify-between">
               <span class="font-epixel text-pink-600">Total Hits:</span>
               <span class="px-2.5 py-0.5 rounded-full bg-pink-50 border border-pink-300 text-pink-600 font-mono font-bold text-xs tracking-widest">
-                <span id="hitCounterDisplay">039600</span>
+                <span id="hitCounterDisplay">000000</span>
               </span>
             </div>
             <div class="flex items-center justify-between pt-1 border-t border-dashed border-pink-200 text-[11px] text-pink-600">
@@ -1211,7 +1211,7 @@
       sidebarGraphicTitle: 'Goodies',
       sidebarGraphicUrl: '',
       stickers: [],
-      hitCounter: 39600,
+      hitCounter: 0,
       welcomeHeading: 'WELCOME TO STRAWBERRY CASTLE',
       welcomeBody:
         '안녕하세요. 좋아하는 것들과 소소한 일상을 차곡차곡 기록하는 공간입니다.\n\n왼쪽 달력에서 표시된 날짜를 누르면 그날 작성한 일기와 메모를 바로 모아볼 수 있습니다.\n책과 영화, 음악 감상부터 사진 일기까지 천천히 둘러보시고 방명록에도 인사 남겨주세요 ♡',
@@ -1464,7 +1464,11 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      blogData.hitCounter = (blogData.hitCounter || 39600) + 1;
+      if (!blogData.hitCounterResetV1) {
+        blogData.hitCounter = 0;
+        blogData.hitCounterResetV1 = true;
+      }
+      blogData.hitCounter = (Number(blogData.hitCounter) || 0) + 1;
       saveBlogData();
       updateAdminUI();
       renderAll();
