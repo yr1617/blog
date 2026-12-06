@@ -7,10 +7,17 @@
   <link id="siteFaviconLink" rel="icon" href="" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Pixelify+Sans:wght@500;600;700&family=VT323&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Pixelify+Sans:wght@500;600;700&family=VT323&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    @font-face {
+      font-family: 'OwnglyphMeetme';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2402_1@1.0/Ownglyph_meetme-Rg.woff2') format('woff2');
+      font-weight: normal;
+      font-style: normal;
+    }
+
     :root {
       --bg-base: #fff3f8;
       --bg-dot: #f7cde0;
@@ -41,7 +48,7 @@
       background-size: 18px 18px;
       background-position: 0 0, 9px 9px;
       color: var(--text-main);
-      font-family: 'Noto Sans KR', 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      font-family: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
       font-size: 13.5px;
       line-height: 1.65;
       letter-spacing: -0.02em;
@@ -50,13 +57,33 @@
     }
 
     .font-kpixel {
-      font-family: 'Galmuri11', 'Noto Sans KR', sans-serif;
+      font-family: 'Galmuri11', 'IBM Plex Sans KR', sans-serif;
       letter-spacing: -0.02em;
     }
 
     .font-epixel {
       font-family: 'Pixelify Sans', 'VT323', monospace;
       letter-spacing: 0.02em;
+    }
+
+    .font-cute-badge {
+      font-family: 'Fredoka', 'IBM Plex Sans KR', sans-serif;
+      letter-spacing: 0.04em;
+    }
+
+    .font-kpixel {
+      font-family: 'Galmuri11', 'OwnglyphMeetme', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .font-epixel {
+      font-family: 'Pixelify Sans', 'VT323', monospace;
+      letter-spacing: 0.02em;
+    }
+
+    .font-cute-banner {
+      font-family: 'Fredoka', 'Noto Sans KR', sans-serif;
+      letter-spacing: 0.03em;
     }
 
     ::-webkit-scrollbar {
@@ -250,7 +277,7 @@
       border: 1px solid rgba(255, 255, 255, 0.65);
       border-radius: 999px;
       padding: 3px 13px;
-      font-family: 'Pixelify Sans', 'Galmuri11', 'Noto Sans KR', sans-serif;
+      font-family: 'Pixelify Sans', 'Galmuri11', 'IBM Plex Sans KR', sans-serif;
       font-size: 13px;
       font-weight: 600;
       letter-spacing: 0.01em;
@@ -322,7 +349,7 @@
       width: 100%;
       border-collapse: separate;
       border-spacing: 2px;
-      font-family: 'Pixelify Sans', monospace;
+      font-family: 'Fredoka', 'Galmuri11', sans-serif;
       font-size: 11px;
       text-align: center;
     }
@@ -383,7 +410,7 @@
       border: 1px solid var(--border-line);
       border-radius: 8px;
       padding: 6px 9px;
-      font-family: 'Noto Sans KR', 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      font-family: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
       font-size: 13px;
       letter-spacing: -0.02em;
       outline: none;
@@ -558,8 +585,6 @@
           </div>
         </div>
 
-        <!-- 3. Link Me 위젯 (배너 버튼 2개만 유지) -->
-        <div class="retro-win">
         <!-- 3. Link Me 위젯 -->
         <div class="retro-win">
           <div class="retro-win-bar">
@@ -572,7 +597,7 @@
           </div>
           <div class="p-2.5 flex items-center gap-2">
             <div id="linkMeBannerBox" class="w-[88px] h-[31px] gingham-pattern border border-pink-400 rounded flex items-center justify-center shrink-0 overflow-hidden">
-              <span id="linkMeDefaultBadge" class="font-epixel text-[10px] font-bold text-pink-600 bg-white/90 px-1.5 rounded">CASTLE</span>
+              <span id="linkMeDefaultBadge" class="font-cute-badge text-[10px] font-bold text-pink-600 bg-white/95 border border-pink-200 px-2 py-0.5 rounded-full shadow-2xs">♡ CASTLE</span>
               <img id="linkMeCustomImg" src="" alt="88x31 Banner" class="hidden w-[88px] h-[31px] object-cover" />
             </div>
             <textarea id="linkMeCodeTextarea" readonly rows="2" onclick="this.select()" class="flex-1 min-w-0 h-[31px] resize-none text-[10px] leading-tight p-1 rounded border border-pink-300 bg-pink-50 text-pink-800 font-mono focus:outline-none">&lt;a href="https://example.netlify.app"&gt;&lt;img src="banner.gif"&gt;&lt;/a&gt;</textarea>
