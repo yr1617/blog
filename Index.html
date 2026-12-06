@@ -1614,7 +1614,7 @@
     }
 
     /* ==========================================================================
-       스티커 데코 오버레이 렌더링 & 마우스 드래그 이동
+       스티커 데코 오버레이 렌더링 & 마우스 드래그 이동 (세로 좌표 px 고정으로 탭 전환 시 위치 고정)
        ========================================================================== */
     function renderStickers() {
       const layer = document.getElementById('stickerOverlayLayer');
@@ -1625,7 +1625,15 @@
         return;
       }
 
+      const container = document.getElementById('mainContainer');
+      const containerHeight = container ? container.offsetHeight : 900;
+
       layer.innerHTML = blogData.stickers.map((st) => {
+        // 기존 % 저장 데이터 호환 처리: yPx가 없으면 초기 높이를 기준으로 px 환산 저장
+        if (typeof st.yPx !== 'number' || Number.isNaN(st.yPx)) {
+          st.yPx = Math.round(((Number(st.y) || 16) / 100) * containerHeight);
+        }
+
         const pointerClass = isAdmin ? 'pointer-events-auto admin-sticker-draggable' : 'pointer-events-none';
         const diecutClass = st.diecut ? 'sticker-diecut' : '';
         return `
@@ -1638,7 +1646,7 @@
             class="sticker-item ${pointerClass} ${diecutClass}"
             style="
               left: ${Number(st.x)}%;
-              top: ${Number(st.y)}%;
+              top: ${Number(st.yPx)}px;
               width: ${Number(st.size)}px;
               transform: translate(-50%, -50%) rotate(${Number(st.rotate || 0)}deg);
             "
@@ -1663,18 +1671,18 @@
         const clientY = moveEvent.touches ? moveEvent.touches[0].clientY : moveEvent.clientY;
 
         let xPct = ((clientX - rect.left) / rect.width) * 100;
-        let yPct = ((clientY - rect.top) / rect.height) * 100;
+        let yPx = Math.round(clientY - rect.top);
         xPct = Math.max(-5, Math.min(105, Math.round(xPct * 10) / 10));
-        yPct = Math.max(-5, Math.min(105, Math.round(yPct * 10) / 10));
+        yPx = Math.max(-30, Math.min(Math.max(rect.height + 30, 1200), yPx));
 
         const target = blogData.stickers.find((s) => s.id === draggingStickerId);
         if (target) {
           target.x = xPct;
-          target.y = yPct;
+          target.yPx = yPx;
           const imgEl = document.querySelector(`[data-sticker-id="${draggingStickerId}"]`);
           if (imgEl) {
             imgEl.style.left = `${xPct}%`;
-            imgEl.style.top = `${yPct}%`;
+            imgEl.style.top = `${yPx}px`;
           }
         }
       };
@@ -1731,7 +1739,7 @@
         id: 'st' + Date.now(),
         src,
         x: 78,
-        y: 16,
+        yPx: 195,
         size: 95,
         rotate: 0,
         diecut
@@ -1770,7 +1778,9 @@
         return;
       }
 
-      container.innerHTML = blogData.stickers.map((st, idx) => `
+      container.innerHTML = blogData.stickers.map((st, idx) => {
+        const yPxVal = typeof st.yPx === 'number' ? st.yPx : 195;
+        return `
         <div class="p-2.5 rounded-lg bg-white border border-pink-200 space-y-2 text-xs">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -1791,8 +1801,8 @@
               <input type="range" min="-5" max="105" step="0.5" value="${st.x}" oninput="updateStickerProp('${st.id}', 'x', Number(this.value))" class="w-full accent-pink-500" />
             </div>
             <div>
-              <span class="text-pink-600 block">세로 Y (${st.y}%)</span>
-              <input type="range" min="-5" max="105" step="0.5" value="${st.y}" oninput="updateStickerProp('${st.id}', 'y', Number(this.value))" class="w-full accent-pink-500" />
+              <span class="text-pink-600 block">세로 Y (${yPxVal}px)</span>
+              <input type="range" min="-20" max="1400" step="2" value="${yPxVal}" oninput="updateStickerProp('${st.id}', 'yPx', Number(this.value))" class="w-full accent-pink-500" />
             </div>
             <div>
               <span class="text-pink-600 block">크기 (${st.size}px)</span>
@@ -1804,7 +1814,8 @@
             </div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function renderAbout() {
