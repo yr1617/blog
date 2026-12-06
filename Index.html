@@ -1,0 +1,2389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strawberry Castle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Pixelify+Sans:wght@500;600;700&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @font-face {
+      font-family: 'NeoDunggeunmo';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.3/NeoDunggeunmo.woff') format('woff');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg-base: #fff3f8;
+      --bg-dot: #f7cde0;
+      --surface: #ffffff;
+      --surface-soft: #fff9fc;
+      --pink-100: #ffe6f0;
+      --pink-200: #ffcce0;
+      --pink-300: #f6a6c7;
+      --pink-400: #e87ea9;
+      --pink-500: #cf5687;
+      --pink-600: #a63a67;
+      --text-main: #593344;
+      --text-sub: #8f6075;
+      --border-line: #eab1c9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px),
+        radial-gradient(var(--bg-dot) 1.5px, var(--bg-base) 1.5px);
+      background-size: 18px 18px;
+      background-position: 0 0, 9px 9px;
+      color: var(--text-main);
+      font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.65;
+      letter-spacing: -0.02em;
+      word-break: keep-all;
+      overflow-x: hidden;
+    }
+
+    .font-kpixel {
+      font-family: 'NeoDunggeunmo', 'Pretendard', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .font-epixel {
+      font-family: 'Pixelify Sans', 'VT323', monospace;
+      letter-spacing: 0.02em;
+    }
+
+    ::-webkit-scrollbar {
+      width: 9px;
+      height: 9px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #fff5f9;
+      border-left: 1px solid var(--border-line);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--pink-300);
+      border: 2px solid #fff5f9;
+      border-radius: 999px;
+    }
+
+    /* 상하단 프릴 레이스 보더 */
+    .lace-top {
+      width: 100%;
+      height: 18px;
+      background-image:
+        radial-gradient(circle at 10px 0px, transparent 8px, #ffffff 9px, #ffffff 13px, var(--border-line) 14px, transparent 15px);
+      background-size: 20px 18px;
+      background-repeat: repeat-x;
+    }
+    .lace-bottom {
+      width: 100%;
+      height: 18px;
+      background-image:
+        radial-gradient(circle at 10px 18px, transparent 8px, #ffffff 9px, #ffffff 13px, var(--border-line) 14px, transparent 15px);
+      background-size: 20px 18px;
+      background-repeat: repeat-x;
+    }
+
+    /* 메인 프레임 */
+    .main-container {
+      max-width: 1050px;
+      margin: 12px auto 32px auto;
+      background: rgba(255, 252, 254, 0.96);
+      border: 2px solid #ffffff;
+      outline: 1px solid var(--border-line);
+      border-radius: 16px;
+      box-shadow: 0 6px 24px rgba(207, 86, 135, 0.12);
+      padding: 14px;
+    }
+
+    /* 파스텔 핑크 깅엄 체크 패턴 */
+    .gingham-pattern {
+      background-color: #ffdce9;
+      background-image:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.65) 50%, transparent 50%),
+        linear-gradient(rgba(255, 255, 255, 0.65) 50%, transparent 50%);
+      background-size: 22px 22px;
+    }
+
+    /* 레트로 OS 윈도우 박스 */
+    .retro-win {
+      background: var(--surface);
+      border: 1px solid var(--border-line);
+      border-radius: 10px;
+      box-shadow: 2px 2px 0px rgba(234, 177, 201, 0.45);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .retro-win-bar {
+      background: linear-gradient(90deg, #ffd6e7 0%, #ffeaf3 100%);
+      border-bottom: 1px solid var(--border-line);
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--pink-600);
+    }
+
+    .win-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .win-dot {
+      width: 13px;
+      height: 13px;
+      background: #ffffff;
+      border: 1px solid var(--border-line);
+      border-radius: 3px;
+      font-size: 9px;
+      line-height: 11px;
+      text-align: center;
+      color: var(--pink-500);
+      font-family: 'VT323', monospace;
+      user-select: none;
+    }
+
+    /* 알약 내비게이션 바 */
+    .nav-pill-strip {
+      background: linear-gradient(180deg, #f79dc2 0%, #ea7ba9 100%);
+      border: 1px solid #ffffff;
+      outline: 1px solid var(--border-line);
+      border-radius: 999px;
+      padding: 4px 8px;
+      margin: 10px 0 14px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 2px 0 rgba(207, 86, 135, 0.35);
+    }
+
+    .nav-pill {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 999px;
+      padding: 3px 13px;
+      font-family: 'Pixelify Sans', 'NeoDunggeunmo', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .nav-pill:hover {
+      background: #ffffff;
+      color: var(--pink-600);
+    }
+    .nav-pill.active {
+      background: #ffffff;
+      color: var(--pink-600);
+      border-color: #ffffff;
+      box-shadow: 0 1px 0 rgba(166, 58, 103, 0.35);
+      font-weight: 700;
+    }
+
+    /* 레트로 버튼 */
+    .btn-retro {
+      background: linear-gradient(180deg, #ffffff 0%, #ffeaf3 100%);
+      color: var(--pink-600);
+      border: 1px solid var(--border-line);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 1px 0 rgba(234, 177, 201, 0.6);
+    }
+    .btn-retro:hover {
+      background: var(--pink-400);
+      color: #ffffff;
+      border-color: var(--pink-400);
+    }
+    .btn-retro-primary {
+      background: linear-gradient(180deg, #f48fb8 0%, #e46e9e 100%);
+      color: #ffffff;
+      border-color: #d45b8c;
+      font-weight: 600;
+    }
+    .btn-retro-primary:hover {
+      filter: brightness(1.04);
+    }
+
+    /* 3단 그리드 */
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr) 225px;
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .layout-grid {
+        grid-template-columns: 1fr;
+      }
+      .side-left { order: 2; }
+      .main-center { order: 1; }
+      .side-right { order: 3; }
+    }
+
+    /* 캘린더 */
+    .cal-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 2px;
+      font-family: 'Pixelify Sans', monospace;
+      font-size: 11px;
+      text-align: center;
+    }
+    .cal-table th {
+      background: var(--pink-100);
+      color: var(--pink-600);
+      border-radius: 4px;
+      padding: 2px 0;
+      font-weight: 600;
+    }
+    .cal-table td {
+      background: var(--surface-soft);
+      border: 1px solid #f7d6e4;
+      border-radius: 4px;
+      padding: 2px 0;
+      color: var(--text-main);
+    }
+    .cal-table td.has-post {
+      background: var(--pink-200);
+      border-color: var(--pink-400);
+      color: var(--pink-600);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cal-table td.has-post:hover {
+      background: var(--pink-400);
+      color: #ffffff;
+    }
+    .cal-table td.is-today {
+      background: var(--pink-500);
+      color: #ffffff;
+      border-color: var(--pink-500);
+      font-weight: 700;
+    }
+
+    /* 이퀄라이저 애니메이션 */
+    @keyframes barBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 15px; }
+    }
+    .eq-bar {
+      width: 3px;
+      height: 4px;
+      background: var(--pink-400);
+      border-radius: 2px;
+    }
+    .playing .eq-bar:nth-child(1) { animation: barBounce 0.55s infinite ease-in-out; }
+    .playing .eq-bar:nth-child(2) { animation: barBounce 0.42s infinite ease-in-out 0.1s; }
+    .playing .eq-bar:nth-child(3) { animation: barBounce 0.65s infinite ease-in-out 0.2s; }
+    .playing .eq-bar:nth-child(4) { animation: barBounce 0.48s infinite ease-in-out 0.15s; }
+    .playing .eq-bar:nth-child(5) { animation: barBounce 0.58s infinite ease-in-out 0.25s; }
+
+    /* 입력 필드 */
+    .field-input, .field-textarea, .field-select {
+      width: 100%;
+      background: var(--surface-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border-line);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      font-size: 13px;
+      letter-spacing: -0.02em;
+      outline: none;
+    }
+    .field-input:focus, .field-textarea:focus, .field-select:focus {
+      background: #ffffff;
+      border-color: var(--pink-400);
+      box-shadow: 0 0 0 2px rgba(232, 126, 169, 0.16);
+    }
+
+    .divider-line {
+      text-align: center;
+      color: var(--pink-300);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      margin: 10px 0;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="lace-top"></div>
+
+  <!-- 관리자 툴바 (인증 후 노출) -->
+  <div id="adminToolbar" class="hidden sticky top-0 z-40 border-b border-pink-300 bg-pink-50/95 backdrop-blur px-3 py-1.5">
+    <div class="max-w-[1050px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-full bg-pink-500 text-white font-epixel font-bold text-[11px]">OWNER MODE</span>
+        <span class="text-pink-900">관리자 인증 상태입니다. 각 영역에서 내용을 직접 수정할 수 있습니다.</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="openSiteSettingsModal()" class="btn-retro">배너 및 기본 설정</button>
+        <button onclick="exportSiteData()" class="btn-retro">JSON 백업</button>
+        <label class="btn-retro cursor-pointer">
+          복원
+          <input type="file" accept=".json" class="hidden" onchange="importSiteData(event)" />
+        </label>
+        <button onclick="logoutAdmin()" class="btn-retro">로그아웃</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 알림 메시지 박스 -->
+  <div id="toastBox" class="fixed bottom-4 right-4 z-50 hidden max-w-xs border border-pink-400 bg-white text-pink-900 rounded-xl px-3.5 py-2.5 shadow-md text-xs">
+    <div class="flex items-center justify-between gap-3">
+      <span id="toastMessage">알림</span>
+      <button onclick="hideToast()" class="font-bold text-pink-500 cursor-pointer">×</button>
+    </div>
+  </div>
+
+  <div class="main-container">
+
+    <!-- 상단 미니 티커 바 -->
+    <div class="flex items-center justify-between gap-2 mb-2.5 px-3 py-1 rounded-full bg-pink-50 border border-pink-200 text-xs">
+      <span class="px-2 py-0.5 rounded-full bg-white border border-pink-200 text-pink-500 font-epixel font-bold text-[10px] shrink-0">ONLINE</span>
+      <marquee behavior="scroll" direction="left" scrollamount="3" class="text-pink-800">
+        작은 기록과 취향을 모아두는 비밀 아카이브입니다. 천천히 둘러보시고 방명록에 발자취를 남겨주세요 ♡
+      </marquee>
+      <span class="text-pink-400 font-epixel text-xs shrink-0 hidden sm:inline">2026</span>
+    </div>
+
+    <!-- 상단 헤더 배너 -->
+    <header class="relative w-full h-36 sm:h-44 rounded-xl border border-pink-300 overflow-hidden gingham-pattern flex items-center justify-center">
+      <div class="absolute inset-2 rounded-lg border border-dashed border-white/90 pointer-events-none"></div>
+
+      <!-- 사용자 커스텀 배너 이미지 -->
+      <img id="bannerCustomImg" src="" alt="Header Banner" class="hidden absolute inset-0 w-full h-full object-cover" />
+
+      <!-- 중앙 타이틀 카드 -->
+      <div class="relative z-10 px-6 py-3 rounded-xl bg-white/85 backdrop-blur-xs border border-pink-300 text-center shadow-xs max-w-[90%]">
+        <div class="text-[11px] text-pink-400 font-epixel mb-0.5">♡ ── ★ ── ♡</div>
+        <h1 id="siteMainTitle" class="font-epixel text-2xl sm:text-4xl font-bold text-pink-600 tracking-normal">
+          Strawberry Castle
+        </h1>
+        <p id="siteSubTitle" class="text-xs sm:text-[13px] text-pink-800 mt-1">
+          작은 기록과 취향을 모아두는 비밀 아카이브
+        </p>
+      </div>
+
+      <button onclick="openSiteSettingsModal()" class="admin-only hidden absolute top-3 right-3 z-20 btn-retro shadow-xs">
+        배너 수정
+      </button>
+    </header>
+
+    <!-- 상단 알약 내비게이션 바 -->
+    <nav class="nav-pill-strip" aria-label="Main Navigation">
+      <button onclick="switchTab('home')" data-tab="home" class="nav-pill active">Home</button>
+      <button onclick="switchTab('about')" data-tab="about" class="nav-pill">About</button>
+      <button onclick="switchTab('diary')" data-tab="diary" class="nav-pill">Diary</button>
+      <button onclick="switchTab('microblog')" data-tab="microblog" class="nav-pill">Microblog</button>
+      <button onclick="switchTab('media')" data-tab="media" class="nav-pill">Media Log</button>
+      <button onclick="switchTab('updates')" data-tab="updates" class="nav-pill">Updates</button>
+      <button onclick="switchTab('guestbook')" data-tab="guestbook" class="nav-pill">Guestbook</button>
+      <button onclick="handleAdminButtonClick()" id="adminNavBtn" class="nav-pill">Admin</button>
+    </nav>
+
+    <!-- 3단 본문 레이아웃 -->
+    <div class="layout-grid">
+
+      <!-- [좌측 사이드바] -->
+      <aside class="side-left">
+        <!-- 1. Webmaster 프로필 위젯 -->
+        <div class="retro-win">
+          <div class="retro-win-bar">
+            <span class="font-epixel">Webmaster</span>
+            <div class="win-dots">
+              <button onclick="openEditProfileModal()" class="admin-only hidden text-[11px] underline mr-1 cursor-pointer">edit</button>
+              <span class="win-dot">_</span>
+              <span class="win-dot">♡</span>
+            </div>
+          </div>
+          <div class="p-3 text-center">
+            <div class="w-28 h-28 mx-auto rounded-lg border border-pink-300 bg-pink-50 overflow-hidden flex items-center justify-center mb-2">
+              <div id="profilePlaceholderBox" class="w-full h-full gingham-pattern flex flex-col items-center justify-center p-2">
+                <span class="font-epixel text-lg text-pink-600 font-bold">♡</span>
+                <span class="font-epixel text-[10px] text-pink-500 mt-0.5">AVATAR</span>
+              </div>
+              <img id="profileCustomImg" src="" alt="Profile" class="hidden w-full h-full object-cover" />
+            </div>
+            <div id="profileDisplayName" class="font-bold text-sm text-pink-900">성주</div>
+            <div id="profileTagline" class="text-[11.5px] text-pink-700 bg-pink-50 rounded-full py-0.5 px-2.5 border border-pink-200 mt-1">
+              she/her · 20s · seoul
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 인터랙티브 캘린더 위젯 -->
+        <div class="retro-win">
+          <div class="retro-win-bar">
+            <span class="font-epixel" id="calendarHeaderLabel">DEC 2026</span>
+            <div class="win-dots">
+              <span class="win-dot">_</span>
+              <span class="win-dot">×</span>
+            </div>
+          </div>
+          <div class="p-2">
+            <div id="calendarGridContainer"></div>
+            <div class="flex items-center justify-between mt-2 pt-1.5 border-t border-dashed border-pink-200 text-[11.5px]">
+              <button onclick="changeCalendarMonth(-1)" class="text-pink-600 hover:underline cursor-pointer">« 이전달</button>
+              <button onclick="resetCalendarFilter()" id="calFilterResetBtn" class="hidden text-rose-600 font-bold underline cursor-pointer">전체보기</button>
+              <button onclick="changeCalendarMonth(1)" class="text-pink-600 hover:underline cursor-pointer">다음달 »</button>
+            </div>
+            <p class="text-[11px] text-center text-pink-400 mt-1">
+              표시된 날짜를 누르면 해당 기록이 열립니다
+            </p>
+          </div>
+        </div>
+
+        <!-- 3. Link Me 위젯 (배너 버튼 2개만 유지) -->
+        <div class="retro-win">
+          <div class="retro-win-bar">
+            <span class="font-epixel">Link Me</span>
+            <div class="win-dots">
+              <span class="win-dot">_</span>
+              <span class="win-dot">×</span>
+            </div>
+          </div>
+          <div class="p-2.5 flex items-center justify-center gap-2">
+            <div class="w-[88px] h-[31px] gingham-pattern border border-pink-400 rounded flex items-center justify-center shrink-0">
+              <span class="font-epixel text-[10px] font-bold text-pink-600 bg-white/90 px-1.5 rounded">CASTLE</span>
+            </div>
+            <div class="w-[88px] h-[31px] bg-pink-50 border border-pink-400 rounded flex items-center justify-center shrink-0">
+              <span class="font-epixel text-[10px] font-bold text-pink-500">♡ 2026 ♡</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- [중앙 본문 영역] -->
+      <main class="main-center min-w-0">
+
+        <!-- 날짜 필터 배너 -->
+        <div id="dateFilterBanner" class="hidden retro-win p-2.5 flex items-center justify-between bg-pink-50">
+          <span class="text-xs font-bold text-pink-800">선택한 날짜 기록 보기: <span id="selectedDateLabel"></span></span>
+          <button onclick="resetCalendarFilter()" class="btn-retro">필터 해제</button>
+        </div>
+
+        <!-- [TAB: HOME] -->
+        <section id="tab-home" class="tab-panel space-y-3">
+          <div class="retro-win">
+            <div class="retro-win-bar">
+              <span class="font-epixel">Welcome</span>
+              <div class="win-dots">
+                <button onclick="openEditWelcomeModal()" class="admin-only hidden text-[11px] underline mr-1 cursor-pointer">수정</button>
+                <span class="win-dot">_</span>
+                <span class="win-dot">□</span>
+                <span class="win-dot">×</span>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5">
+              <div class="py-1.5 px-3 rounded-full bg-gradient-to-r from-pink-300 via-pink-400 to-pink-300 text-white text-center font-epixel font-bold text-sm sm:text-base mb-3">
+                <span id="welcomeHeading">WELCOME TO STRAWBERRY CASTLE</span>
+              </div>
+              <div class="divider-line">♡ ────── ★ ────── ♡</div>
+              <div id="welcomeBodyText" class="text-[13.5px] leading-relaxed whitespace-pre-line text-center px-2"></div>
+              <div class="divider-line mt-3">· · · ♡ · · ·</div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-dashed border-pink-200">
+                <button onclick="switchTab('diary')" class="btn-retro justify-center py-1.5">사진 일기장</button>
+                <button onclick="switchTab('microblog')" class="btn-retro justify-center py-1.5">짧은 한마디</button>
+                <button onclick="switchTab('media')" class="btn-retro justify-center py-1.5">문화 기록장</button>
+                <button onclick="switchTab('guestbook')" class="btn-retro justify-center py-1.5">방명록 쓰기</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="retro-win mb-0">
+              <div class="retro-win-bar">
+                <span class="font-epixel">Recent Updates</span>
+                <div class="win-dots">
+                  <button onclick="openAddUpdateModal()" class="admin-only hidden text-[11px] underline mr-1 cursor-pointer">+추가</button>
+                  <span class="win-dot">♡</span>
+                </div>
+              </div>
+              <div class="p-3">
+                <div id="homeUpdatesList" class="max-h-44 overflow-y-auto pr-1 space-y-2 text-xs"></div>
+                <div class="text-right mt-2 pt-1.5 border-t border-pink-100">
+                  <button onclick="switchTab('updates')" class="text-xs text-pink-600 font-bold hover:underline cursor-pointer">전체 내역 보기 »</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="retro-win mb-0">
+              <div class="retro-win-bar">
+                <span class="font-epixel">Latest Entries</span>
+                <div class="win-dots"><span class="win-dot">★</span></div>
+              </div>
+              <div class="p-3">
+                <div id="homeRecentPostsPreview" class="space-y-2 text-xs"></div>
+                <div class="flex justify-between mt-2 pt-1.5 border-t border-pink-100">
+                  <button onclick="switchTab('diary')" class="text-xs text-pink-600 font-bold hover:underline cursor-pointer">다이어리 »</button>
+                  <button onclick="switchTab('microblog')" class="text-xs text-pink-600 font-bold hover:underline cursor-pointer">마이크로블로그 »</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- [TAB: ABOUT] -->
+        <section id="tab-about" class="tab-panel hidden space-y-3">
+          <div class="retro-win">
+            <div class="retro-win-bar">
+              <span class="font-epixel">About Me</span>
+              <div class="win-dots">
+                <button onclick="openEditAboutModal()" class="admin-only hidden text-[11px] underline mr-1 cursor-pointer">소개 수정</button>
+                <span class="win-dot">_</span>
+                <span class="win-dot">×</span>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 space-y-3.5">
+              <div class="p-3.5 rounded-lg bg-pink-50/80 border border-dashed border-pink-300">
+                <h2 class="text-base font-bold text-pink-800 mb-1.5">♡ 소개글</h2>
+                <p id="aboutMainIntro" class="text-[13.5px] leading-relaxed whitespace-pre-line"></p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-lg bg-white border border-pink-200">
+                  <div class="font-bold text-pink-700 text-xs mb-1.5">LIKES · 좋아하는 것들</div>
+                  <p id="aboutLikesText" class="text-xs leading-relaxed whitespace-pre-line"></p>
+                </div>
+                <div class="p-3.5 rounded-lg bg-white border border-pink-200">
+                  <div class="font-bold text-pink-700 text-xs mb-1.5">DISLIKES · 싫어하는 것들</div>
+                  <p id="aboutDislikesText" class="text-xs leading-relaxed whitespace-pre-line"></p>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-lg bg-pink-50/50 border border-pink-200">
+                <div class="font-bold text-pink-800 text-xs mb-1.5">Q&amp;A · 소소한 문답</div>
+                <p id="aboutQnaText" class="text-xs leading-relaxed whitespace-pre-line"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- [TAB: DIARY] -->
+        <section id="tab-diary" class="tab-panel hidden space-y-3">
+          <div class="retro-win">
+            <div class="retro-win-bar">
+              <span class="font-epixel">Photo Diary</span>
+              <div class="win-dots"><span class="win-dot">♡</span></div>
+            </div>
+            <div class="p-3 flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs text-pink-800">일상의 사진과 소소한 기록을 남기는 다이어리입니다.</p>
+              <button onclick="openDiaryModal()" class="admin-only hidden btn-retro btn-retro-primary">
+                + 새 일기 쓰기
+              </button>
+            </div>
+          </div>
+          <div id="diaryListContainer" class="space-y-3"></div>
+        </section>
+
+        <!-- [TAB: MICROBLOG] -->
+        <section id="tab-microblog" class="tab-panel hidden space-y-3">
+          <div class="retro-win">
+            <div class="retro-win-bar">
+              <span class="font-epixel">Microblog</span>
+              <div class="win-dots"><span class="win-dot">★</span></div>
+            </div>
+            <div class="p-3">
+              <p class="text-xs text-pink-800">짧은 생각과 그날의 상태를 기록하는 한마디 타임라인입니다.</p>
+
+              <!-- 관리자 전용 마이크로블로그 작성 & 커스텀 상태 관리 -->
+              <div id="microblogComposer" class="admin-only hidden mt-3 p-3 rounded-lg bg-pink-50 border border-pink-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-pink-800">짧은 한마디 남기기</span>
+                  <button type="button" onclick="toggleCustomMoodManager()" class="text-[11px] text-pink-600 underline cursor-pointer">
+                    상태 목록 추가·삭제 관리
+                  </button>
+                </div>
+
+                <!-- 커스텀 상태 추가/삭제 패널 -->
+                <div id="customMoodManagerPanel" class="hidden p-2.5 rounded-lg bg-white border border-dashed border-pink-300 space-y-2">
+                  <div class="text-[11px] font-bold text-pink-700">현재 등록된 상태 목록 (클릭 시 삭제)</div>
+                  <div id="customMoodTagsList" class="flex flex-wrap gap-1.5"></div>
+                  <div class="flex items-center gap-1.5 pt-1">
+                    <input id="newCustomMoodInput" type="text" maxlength="20" placeholder="새 상태 이름 (예: 독서 중, 산책 완료)" class="field-input text-xs py-1" onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomMood();}" />
+                    <button type="button" onclick="addCustomMood()" class="btn-retro btn-retro-primary shrink-0">추가</button>
+                  </div>
+                </div>
+
+                <textarea id="microInput" rows="2" maxlength="280" placeholder="지금 떠오른 생각을 적어보세요..." class="field-textarea"></textarea>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <select id="microMoodSelect" class="field-select text-xs py-1 w-auto"></select>
+                    <input id="microTagInput" type="text" placeholder="#태그" class="field-input text-xs py-1 w-28" />
+                  </div>
+                  <button type="button" onclick="submitMicroblogPost()" class="btn-retro btn-retro-primary">올리기</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="microblogListContainer" class="space-y-2.5"></div>
+        </section>
+
+        <!-- [TAB: MEDIA LOG] -->
+        <section id="tab-media" class="tab-panel hidden space-y-3">
+          <div class="retro-win">
+            <div class="retro-win-bar">
+              <span class="font-epixel">Media Log</span>
+              <div class="win-dots"><span class="win-dot">♪</span></div>
+            </div>
+            <div class="p-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <p class="text-xs text-pink-800">책, 영화, 음악의 표지와 감상 기록을 남기는 페이지입니다.</p>
+                <button onclick="openMediaModal()" class="admin-only hidden btn-retro btn-retro-primary">
+                  + 새 감상 추가
+                </button>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-2 border-t border-dashed border-pink-200">
+                <button onclick="filterMediaCategory('all')" data-media-cat="all" class="media-cat-btn btn-retro btn-retro-primary">전체</button>
+                <button onclick="filterMediaCategory('book')" data-media-cat="book" class="media-cat-btn btn-retro">책 (Book)</button>
+                <button onclick="filterMediaCategory('movie')" data-media-cat="movie" class="media-cat-btn btn-retro">영화 (Movie)</button>
+                <button onclick="filterMediaCategory('music')" data-media-cat="music" class="media-cat-btn btn-retro">음악 (Music)</button>
+              </div>
+            </div>
+          </div>
+          <div id="mediaListContainer" class="space-y-3"></div>
+        </section>
+
+        <!-- [TAB: UPDATES] -->
+        <section id="tab-updates" class="tab-panel hidden space-y-3">
+          <div class="retro-win">
+            <div class="retro-win-bar">
+              <span class="font-epixel">Site Updates</span>
+              <div class="win-dots">
+                <button onclick="openAddUpdateModal()" class="admin-only hidden text-[11px] underline mr-1 cursor-pointer">+새기록</button>
+                <span class="win-dot">★</span>
+              </div>
+            </div>
+            <div class="p-4">
+              <div id="fullUpdatesList" class="space-y-2 text-xs sm:text-[13px]"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- [TAB: GUESTBOOK] -->
+        <section id="tab-guestbook" class="tab-panel hidden space-y-3">
+          <div class="retro-win">
+            <div class="retro-win-bar">
+              <span class="font-epixel">Guestbook</span>
+              <div class="win-dots"><span class="win-dot">♡</span></div>
+            </div>
+            <div class="p-4">
+              <p class="text-xs text-pink-800 mb-3">방문해 주셔서 감사합니다. 방명록에 따뜻한 인사를 남겨주세요.</p>
+              <form onsubmit="submitGuestbook(event)" class="p-3.5 rounded-lg bg-pink-50 border border-pink-200 space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <div>
+                    <label class="text-[11px] font-bold block mb-0.5">닉네임 *</label>
+                    <input id="gbName" type="text" required placeholder="이름 또는 닉네임" class="field-input text-xs" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-bold block mb-0.5">홈페이지 주소</label>
+                    <input id="gbUrl" type="text" placeholder="https://..." class="field-input text-xs" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-bold block mb-0.5">말머리 기호</label>
+                    <select id="gbIcon" class="field-select text-xs">
+                      <option value="♡">♡ 하트</option>
+                      <option value="★">★ 별</option>
+                      <option value="✿">✿ 꽃</option>
+                      <option value="♪">♪ 음표</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-[11px] font-bold block mb-0.5">남길 메시지 *</label>
+                  <textarea id="gbMessage" rows="2" required placeholder="방명록 내용을 입력해주세요..." class="field-textarea text-xs"></textarea>
+                </div>
+                <div class="text-right">
+                  <button type="submit" class="btn-retro btn-retro-primary">방명록 등록</button>
+                </div>
+              </form>
+            </div>
+          </div>
+          <div id="guestbookListContainer" class="space-y-2.5"></div>
+        </section>
+
+      </main>
+
+      <!-- [우측 사이드바] -->
+      <aside class="side-right">
+        <!-- 1. Music Box (단일 오디오 컨트롤러 BGM 플레이어) -->
+        <div id="bgmPlayerBox" class="retro-win">
+          <div class="retro-win-bar">
+            <span class="font-epixel">Music Box</span>
+            <div class="win-dots"><span class="win-dot">♪</span></div>
+          </div>
+          <div class="p-3 text-center">
+            <div class="flex items-end justify-center gap-1 h-4 mb-1.5">
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+            </div>
+            <div id="bgmTrackTitle" class="font-epixel text-xs font-bold text-pink-800 truncate px-1">
+              01. Strawberry Orgel
+            </div>
+            <div id="bgmStatusLabel" class="font-epixel text-[11px] text-pink-400 mb-2">
+              stopped
+            </div>
+            <div class="flex items-center justify-center gap-1">
+              <button type="button" onclick="MusicBoxController.prev()" class="btn-retro px-2 py-0.5 font-epixel text-[11px]" title="이전 곡">PREV</button>
+              <button type="button" onclick="MusicBoxController.toggle()" id="bgmPlayBtn" class="btn-retro btn-retro-primary px-3 py-0.5 font-epixel text-[11px]">
+                PLAY
+              </button>
+              <button type="button" onclick="MusicBoxController.next()" class="btn-retro px-2 py-0.5 font-epixel text-[11px]" title="다음 곡">NEXT</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Currently... 현재 상태/기분 위젯 -->
+        <div class="retro-win">
+          <div class="retro-win-bar">
+            <span class="font-epixel">Currently...</span>
+            <div class="win-dots">
+              <button onclick="openEditStatusModal()" class="admin-only hidden text-[11px] underline mr-1 cursor-pointer">edit</button>
+              <span class="win-dot">♡</span>
+            </div>
+          </div>
+          <div class="p-3 text-xs space-y-1.5">
+            <div class="flex items-center justify-between border-b border-dashed border-pink-200 pb-1">
+              <span class="text-pink-500 font-epixel">feeling:</span>
+              <span id="statusFeeling" class="font-bold text-pink-800">cozy &amp; calm</span>
+            </div>
+            <p id="statusText" class="leading-relaxed bg-pink-50 p-2 rounded-lg border border-pink-200">
+              딸기 라떼 마시면서 개인 홈페이지 단장하는 중 ♡
+            </p>
+            <div class="text-right text-[11px] text-pink-400" id="statusUpdatedTime">오늘 23:55</div>
+          </div>
+        </div>
+
+        <!-- 3. 히트 카운터 & 사이트 통계 위젯 -->
+        <div class="retro-win">
+          <div class="retro-win-bar">
+            <span class="font-epixel">Statistics</span>
+            <div class="win-dots"><span class="win-dot">•</span></div>
+          </div>
+          <div class="p-3 text-xs space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-epixel text-pink-600">Since:</span>
+              <span class="font-epixel text-pink-800">2026.12.06</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-epixel text-pink-600">Total Hits:</span>
+              <span class="px-2 py-0.5 rounded-full bg-pink-50 border border-pink-300 text-pink-600 font-epixel font-bold text-xs">
+                <span id="hitCounterDisplay">039600</span>
+              </span>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-dashed border-pink-200 text-[11px] text-pink-600">
+              <span>기록 수</span>
+              <span id="totalArchiveCount">0 entries</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 푸터 -->
+    <footer class="mt-4 pt-3 border-t border-dashed border-pink-300 text-center text-xs text-pink-500">
+      <div>♡ ── ★ ── ♡</div>
+      <div class="mt-1">© 2026 <span id="footerSiteName" class="font-bold">Strawberry Castle</span>. All rights reserved.</div>
+      <div class="mt-0.5 text-[11px]">
+        <button onclick="handleAdminButtonClick()" class="underline hover:text-pink-700 cursor-pointer">관리자 인증</button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="lace-bottom"></div>
+
+  <!-- ==========================================================================
+       모달 다이얼로그 영역
+       ========================================================================== -->
+
+  <!-- 관리자 인증 모달 -->
+  <div id="adminAuthModal" class="fixed inset-0 z-50 hidden bg-pink-950/35 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="retro-win w-full max-w-sm shadow-xl">
+      <div class="retro-win-bar">
+        <span class="font-epixel">Owner Login</span>
+        <button onclick="closeModal('adminAuthModal')" class="win-dot cursor-pointer">×</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p class="text-xs leading-relaxed">
+          홈페이지 소유자 인증을 진행합니다.<br/>
+          <span class="inline-block mt-1 px-2 py-0.5 rounded bg-pink-100 text-pink-800 font-bold">초기 비밀번호: castle1234</span>
+        </p>
+        <div>
+          <label class="text-xs font-bold block mb-1">비밀번호</label>
+          <input id="adminPasswordInput" type="password" placeholder="비밀번호 입력" class="field-input" onkeydown="if(event.key==='Enter') verifyAdminPassword()" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeModal('adminAuthModal')" class="btn-retro">취소</button>
+          <button onclick="verifyAdminPassword()" class="btn-retro btn-retro-primary">인증하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 사진 다이어리 작성/수정 모달 -->
+  <div id="diaryModal" class="fixed inset-0 z-50 hidden bg-pink-950/35 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="retro-win w-full max-w-lg shadow-xl my-auto">
+      <div class="retro-win-bar">
+        <span id="diaryModalTitle">새 일기 쓰기</span>
+        <button onclick="closeModal('diaryModal')" class="win-dot cursor-pointer">×</button>
+      </div>
+      <form onsubmit="saveDiaryEntry(event)" class="p-4 space-y-2.5">
+        <input type="hidden" id="diaryEditId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] font-bold block mb-0.5">날짜 *</label>
+            <input id="diaryDateInput" type="date" required class="field-input text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold block mb-0.5">기분 / 날씨</label>
+            <input id="diaryMoodInput" type="text" placeholder="예: 맑음 · 평온함" class="field-input text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">제목 *</label>
+          <input id="diaryTitleInput" type="text" required placeholder="일기 제목을 입력하세요" class="field-input text-xs" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">사진 첨부 (로컬 파일 선택 또는 이미지 URL)</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="file" accept="image/*" onchange="handleDiaryImageUpload(event)" class="field-input text-xs py-1" />
+            <input id="diaryImageUrlInput" type="text" placeholder="또는 이미지 URL 입력" class="field-input text-xs" oninput="previewDiaryImageFromUrl(this.value)" />
+          </div>
+          <div id="diaryImagePreviewBox" class="hidden mt-2 p-2 rounded-lg border border-pink-200 bg-pink-50 inline-block">
+            <img id="diaryImagePreview" src="" alt="Preview" class="max-h-36 rounded object-contain" />
+            <button type="button" onclick="clearDiaryImage()" class="btn-retro text-[11px] mt-1.5">사진 제거</button>
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">본문 *</label>
+          <textarea id="diaryContentInput" rows="5" required placeholder="오늘의 기록을 남겨보세요..." class="field-textarea text-xs"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('diaryModal')" class="btn-retro">취소</button>
+          <button type="submit" class="btn-retro btn-retro-primary">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 미디어 로그 작성/수정 모달 (책 표지 / 영화 포스터 / 앨범 커버 등록 지원) -->
+  <div id="mediaModal" class="fixed inset-0 z-50 hidden bg-pink-950/35 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="retro-win w-full max-w-lg shadow-xl my-auto">
+      <div class="retro-win-bar">
+        <span id="mediaModalTitle">새 감상 기록 추가</span>
+        <button onclick="closeModal('mediaModal')" class="win-dot cursor-pointer">×</button>
+      </div>
+      <form onsubmit="saveMediaEntry(event)" class="p-4 space-y-2.5">
+        <input type="hidden" id="mediaEditId" />
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div>
+            <label class="text-[11px] font-bold block mb-0.5">분류 *</label>
+            <select id="mediaCategoryInput" class="field-select text-xs">
+              <option value="book">책 (Book)</option>
+              <option value="movie">영화 (Movie)</option>
+              <option value="music">음악 (Music)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold block mb-0.5">별점</label>
+            <select id="mediaRatingInput" class="field-select text-xs">
+              <option value="5">★★★★★ (5점)</option>
+              <option value="4">★★★★☆ (4점)</option>
+              <option value="3">★★★☆☆ (3점)</option>
+              <option value="2">★★☆☆☆ (2점)</option>
+              <option value="1">★☆☆☆☆ (1점)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold block mb-0.5">기록 날짜</label>
+            <input id="mediaDateInput" type="date" class="field-input text-xs" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] font-bold block mb-0.5">작품 제목 *</label>
+            <input id="mediaTitleInput" type="text" required placeholder="예: 시간을 달리는 소녀" class="field-input text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold block mb-0.5">작가 / 감독 / 아티스트 *</label>
+            <input id="mediaCreatorInput" type="text" required placeholder="예: 호소다 마모루" class="field-input text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">표지 / 포스터 / 앨범 커버 등록 (파일 업로드 또는 URL)</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="file" accept="image/*" onchange="handleMediaCoverUpload(event)" class="field-input text-xs py-1" />
+            <input id="mediaCoverUrlInput" type="text" placeholder="또는 표지 이미지 URL 입력" class="field-input text-xs" oninput="previewMediaCoverFromUrl(this.value)" />
+          </div>
+          <div id="mediaCoverPreviewBox" class="hidden mt-2 p-2 rounded-lg border border-pink-200 bg-pink-50 inline-flex items-center gap-3">
+            <img id="mediaCoverPreview" src="" alt="Cover Preview" class="h-24 w-auto rounded object-contain border border-pink-200 bg-white" />
+            <button type="button" onclick="clearMediaCover()" class="btn-retro text-[11px]">표지 제거</button>
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">감상 메모 *</label>
+          <textarea id="mediaReviewInput" rows="4" required placeholder="감상평을 자유롭게 남겨보세요..." class="field-textarea text-xs"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('mediaModal')" class="btn-retro">취소</button>
+          <button type="submit" class="btn-retro btn-retro-primary">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 범용 수정 모달 -->
+  <div id="genericEditModal" class="fixed inset-0 z-50 hidden bg-pink-950/35 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="retro-win w-full max-w-md shadow-xl my-auto">
+      <div class="retro-win-bar">
+        <span id="genericModalTitle">수정</span>
+        <button onclick="closeModal('genericEditModal')" class="win-dot cursor-pointer">×</button>
+      </div>
+      <form id="genericModalForm" class="p-4 space-y-2.5"></form>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_BLOG_DATA = {
+      password: 'castle1234',
+      siteTitle: 'Strawberry Castle',
+      siteSubTitle: '작은 기록과 취향을 모아두는 비밀 아카이브',
+      bannerUrl: '',
+      hitCounter: 39600,
+      welcomeHeading: 'WELCOME TO STRAWBERRY CASTLE',
+      welcomeBody:
+        '안녕하세요. 좋아하는 것들과 소소한 일상을 차곡차곡 기록하는 공간입니다.\n\n왼쪽 달력에서 표시된 날짜를 누르면 그날 작성한 일기와 메모를 바로 모아볼 수 있습니다.\n책과 영화, 음악 감상부터 사진 일기까지 천천히 둘러보시고 방명록에도 인사 남겨주세요 ♡',
+      about: {
+        intro:
+          '조용한 밤에 음악을 들으며 글을 쓰고, 마음에 드는 순간들을 사진으로 남기는 것을 좋아합니다.\n이곳은 개인적인 취향과 기록을 편하게 보관하기 위해 만든 온라인 공간입니다.',
+        likes: '• 포근한 조명 아래서 듣는 오르골 연주곡\n• 딸기 쇼트케이크와 따뜻한 밀크티\n• 여운이 오래 남는 소설과 애니메이션\n• 정성스럽게 꾸민 개인 웹사이트 구경하기',
+        dislikes: '• 너무 정신없고 복잡한 화면\n• 이른 아침의 알람 소리\n• 급하게 서두르는 분위기',
+        qna: 'Q. 가장 좋아하는 계절은?\nA. 맑고 선선한 바람이 부는 초겨울과 봄 사이를 좋아합니다.\n\nQ. 이 공간에는 주로 무엇이 올라오나요?\nA. 일상 사진 일기, 짧은 생각 메모, 그리고 책·영화·음악 감상 기록이 올라옵니다.'
+      },
+      profile: {
+        name: '성주',
+        tagline: 'she/her · 20s · seoul',
+        imageUrl: ''
+      },
+      status: {
+        feeling: 'cozy & calm',
+        text: '딸기 라떼 마시면서 개인 홈페이지 단장하는 중 ♡',
+        updatedAt: '오늘 23:55'
+      },
+      customMoods: [
+        '기분 좋음',
+        '티타임 중',
+        '음악 감상',
+        '새벽 감성',
+        '홈페이지 정비'
+      ],
+      updates: [
+        { id: 'u1', date: '2026.12.06', text: '홈페이지 레이아웃과 파스텔 핑크 테마를 새롭게 정비했습니다.' },
+        { id: 'u2', date: '2026.12.03', text: '우측 사이드바에 오르골 멜로디 Music Box를 추가했습니다.' },
+        { id: 'u3', date: '2026.11.29', text: '사진 다이어리, 마이크로블로그, 미디어 기록 페이지를 개설했습니다.' }
+      ],
+      diaries: [
+        {
+          id: 'd1',
+          date: '2026-12-06',
+          title: '나만의 개인 홈페이지를 새로 단장한 날',
+          mood: '맑음 · 설렘',
+          image: 'https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=800&q=80',
+          content:
+            '오래전부터 꿈꿔왔던 아기자기한 개인 홈페이지를 드디어 완성했다.\n차분한 파스텔 핑크 톤에 깔끔한 창 프레임을 더하고, 좋아하는 오르골 선율까지 담아내니 나만의 비밀 아지트가 생긴 기분이다.\n앞으로 이곳에 소중한 사진들과 일상을 천천히 채워나가야지.'
+        },
+        {
+          id: 'd2',
+          date: '2026-12-02',
+          title: '오후 햇살과 딸기 쇼트케이크',
+          mood: '포근함 · 휴식',
+          image: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=800&q=80',
+          content:
+            '동네 조용한 카페 창가 자리에 앉아 생크림 딸기 케이크와 홍차를 마셨다. 달콤한 디저트와 잔잔한 음악 덕분에 하루의 피로가 부드럽게 풀렸다.'
+        }
+      ],
+      microblogs: [
+        {
+          id: 'm1',
+          date: '2026-12-06',
+          time: '23:45',
+          mood: '홈페이지 정비',
+          tag: '#기록',
+          content: '우측 Music Box의 PLAY 버튼을 누르면 잔잔한 오르골 멜로디가 재생됩니다 ♪'
+        },
+        {
+          id: 'm2',
+          date: '2026-12-05',
+          time: '19:20',
+          mood: '티타임 중',
+          tag: '#일상메모',
+          content: '따뜻한 밀크티 한 잔을 옆에 두고 좋아하는 소설을 읽는 저녁 시간이 가장 평온하다.'
+        },
+        {
+          id: 'm3',
+          date: '2026-12-02',
+          time: '15:10',
+          mood: '기분 좋음',
+          tag: '#디저트',
+          content: '겨울에는 역시 제철 딸기가 올라간 생크림 케이크가 제일 맛있다.'
+        }
+      ],
+      mediaLogs: [
+        {
+          id: 'med1',
+          category: 'book',
+          title: '키친',
+          creator: '요시모토 바나나',
+          rating: 5,
+          date: '2026-12-05',
+          cover: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80',
+          review: '상실의 아픔 속에서도 따뜻한 부엌의 온기와 사람들의 다정함으로 다시 살아가는 이야기가 마음을 포근하게 감싸준다.'
+        },
+        {
+          id: 'med2',
+          category: 'movie',
+          title: '시간을 달리는 소녀',
+          creator: '호소다 마모루',
+          rating: 5,
+          date: '2026-12-01',
+          cover: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=400&q=80',
+          review: '여름 하늘의 뭉게구름과 투명한 색감, 그리고 청춘의 풋풋한 설렘이 고스란히 담긴 작품. 다시 볼 때마다 새로운 여운이 남는다.'
+        },
+        {
+          id: 'med3',
+          category: 'music',
+          title: 'Waltz for Debby',
+          creator: 'Bill Evans Trio',
+          rating: 5,
+          date: '2026-11-28',
+          cover: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=400&q=80',
+          review: '조용한 밤에 틀어두면 작은 카페에 앉아 있는 것처럼 마음이 차분해지는 재즈 피아노 앨범.'
+        }
+      ],
+      guestbooks: [
+        {
+          id: 'g1',
+          name: '체리블라썸',
+          url: '',
+          icon: '✿',
+          date: '2026.12.06 22:10',
+          message: '홈페이지 색감이 정말 차분하고 사랑스러워요. 음악 틀어놓고 글 구경하니 마음이 편안해집니다 ♡',
+          reply: '체리블라썸님 방문해주셔서 감사합니다. 편안하게 둘러보시다 가세요!'
+        },
+        {
+          id: 'g2',
+          name: '흰토끼',
+          url: '',
+          icon: '♡',
+          date: '2026.12.04 17:30',
+          message: '예전 개인 홈페이지 감성이 잘 살아있어서 좋네요. 사진 일기와 책 추천 글 잘 읽고 갑니다.',
+          reply: ''
+        }
+      ]
+    };
+
+    const STORAGE_KEY = 'pastel_personal_site_v4';
+    let blogData = loadBlogData();
+    let isAdmin = sessionStorage.getItem('pastel_site_admin_v4') === 'true';
+    let activeTab = 'home';
+    let calYear = 2026;
+    let calMonth = 11; // 12월
+    let selectedDateFilter = null;
+    let activeMediaCategory = 'all';
+    let pendingDiaryImageData = '';
+    let pendingMediaCoverData = '';
+
+    function loadBlogData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...DEFAULT_BLOG_DATA,
+            ...parsed,
+            about: { ...DEFAULT_BLOG_DATA.about, ...(parsed.about || {}) },
+            profile: { ...DEFAULT_BLOG_DATA.profile, ...(parsed.profile || {}) },
+            status: { ...DEFAULT_BLOG_DATA.status, ...(parsed.status || {}) },
+            customMoods: Array.isArray(parsed.customMoods) && parsed.customMoods.length > 0
+              ? parsed.customMoods
+              : [...DEFAULT_BLOG_DATA.customMoods]
+          };
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_BLOG_DATA));
+    }
+
+    function saveBlogData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(blogData));
+      } catch (e) {
+        showToast('저장 공간이 부족합니다. 업로드 이미지 크기를 줄여주세요.');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      blogData.hitCounter = (blogData.hitCounter || 39600) + 1;
+      saveBlogData();
+      updateAdminUI();
+      renderAll();
+    });
+
+    function renderAll() {
+      renderHeaderAndSidebars();
+      renderCalendar();
+      renderHome();
+      renderAbout();
+      renderDiary();
+      renderCustomMoodOptions();
+      renderMicroblog();
+      renderMediaLog();
+      renderUpdates();
+      renderGuestbook();
+    }
+
+    /* ==========================================================================
+       관리자 인증 및 권한 상태
+       ========================================================================== */
+    function handleAdminButtonClick() {
+      if (isAdmin) {
+        showToast('이미 관리자 모드로 인증되어 있습니다.');
+        return;
+      }
+      document.getElementById('adminPasswordInput').value = '';
+      openModal('adminAuthModal');
+      setTimeout(() => document.getElementById('adminPasswordInput').focus(), 60);
+    }
+
+    function verifyAdminPassword() {
+      const input = document.getElementById('adminPasswordInput').value.trim();
+      if (input === blogData.password) {
+        isAdmin = true;
+        sessionStorage.setItem('pastel_site_admin_v4', 'true');
+        closeModal('adminAuthModal');
+        updateAdminUI();
+        renderAll();
+        showToast('소유자 인증이 완료되었습니다.');
+      } else {
+        showToast('비밀번호가 일치하지 않습니다.');
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      sessionStorage.removeItem('pastel_site_admin_v4');
+      updateAdminUI();
+      renderAll();
+      showToast('관리자 모드에서 로그아웃되었습니다.');
+    }
+
+    function updateAdminUI() {
+      const toolbar = document.getElementById('adminToolbar');
+      const adminBtn = document.getElementById('adminNavBtn');
+      const adminElements = document.querySelectorAll('.admin-only');
+
+      if (isAdmin) {
+        toolbar.classList.remove('hidden');
+        adminBtn.textContent = 'Owner';
+        adminElements.forEach((el) => el.classList.remove('hidden'));
+      } else {
+        toolbar.classList.add('hidden');
+        adminBtn.textContent = 'Admin';
+        adminElements.forEach((el) => el.classList.add('hidden'));
+      }
+    }
+
+    /* ==========================================================================
+       탭 전환
+       ========================================================================== */
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.add('hidden');
+      });
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-pill[data-tab]').forEach((btn) => {
+        if (btn.getAttribute('data-tab') === tabName) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+    }
+
+    /* ==========================================================================
+       헤더 & 사이드바 렌더링
+       ========================================================================== */
+    function renderHeaderAndSidebars() {
+      document.title = blogData.siteTitle;
+      document.getElementById('siteMainTitle').textContent = blogData.siteTitle;
+      document.getElementById('siteSubTitle').textContent = blogData.siteSubTitle;
+      document.getElementById('footerSiteName').textContent = blogData.siteTitle;
+
+      const bannerImg = document.getElementById('bannerCustomImg');
+      if (blogData.bannerUrl && blogData.bannerUrl.trim() !== '') {
+        bannerImg.src = blogData.bannerUrl;
+        bannerImg.classList.remove('hidden');
+      } else {
+        bannerImg.classList.add('hidden');
+      }
+
+      document.getElementById('profileDisplayName').textContent = blogData.profile.name;
+      document.getElementById('profileTagline').textContent = blogData.profile.tagline;
+
+      const profileImg = document.getElementById('profileCustomImg');
+      const profilePlaceholder = document.getElementById('profilePlaceholderBox');
+      if (blogData.profile.imageUrl && blogData.profile.imageUrl.trim() !== '') {
+        profileImg.src = blogData.profile.imageUrl;
+        profileImg.classList.remove('hidden');
+        profilePlaceholder.classList.add('hidden');
+      } else {
+        profileImg.classList.add('hidden');
+        profilePlaceholder.classList.remove('hidden');
+      }
+
+      document.getElementById('statusFeeling').textContent = blogData.status.feeling;
+      document.getElementById('statusText').textContent = blogData.status.text;
+      document.getElementById('statusUpdatedTime').textContent = blogData.status.updatedAt;
+
+      document.getElementById('hitCounterDisplay').textContent = String(blogData.hitCounter).padStart(6, '0');
+      const totalCount = blogData.diaries.length + blogData.microblogs.length + blogData.mediaLogs.length;
+      document.getElementById('totalArchiveCount').textContent = `${totalCount} entries`;
+    }
+
+    /* ==========================================================================
+       인터랙티브 캘린더
+       ========================================================================== */
+    function getDatesWithPosts() {
+      const set = new Set();
+      blogData.diaries.forEach((d) => { if (d.date) set.add(d.date); });
+      blogData.microblogs.forEach((m) => { if (m.date) set.add(m.date); });
+      blogData.mediaLogs.forEach((med) => { if (med.date) set.add(med.date); });
+      return set;
+    }
+
+    function renderCalendar() {
+      const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      document.getElementById('calendarHeaderLabel').textContent = `${monthNames[calMonth]} ${calYear}`;
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const postDates = getDatesWithPosts();
+
+      let html = `<table class="cal-table"><thead><tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr></thead><tbody><tr>`;
+
+      for (let i = 0; i < firstDay; i++) {
+        html += `<td class="opacity-30">.</td>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const currentWeekDay = (firstDay + day - 1) % 7;
+        if (day > 1 && currentWeekDay === 0) {
+          html += `</tr><tr>`;
+        }
+        const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const hasPost = postDates.has(dateStr);
+        const isSelected = selectedDateFilter === dateStr;
+        const isDefaultToday = dateStr === '2026-12-06' && !selectedDateFilter;
+
+        let cls = '';
+        if (isSelected || isDefaultToday) cls = 'is-today';
+        else if (hasPost) cls = 'has-post';
+
+        html += `<td class="${cls}" ${hasPost || isSelected ? `onclick="filterByCalendarDate('${dateStr}')" title="${dateStr} 기록 보기"` : ''}>${day}</td>`;
+      }
+
+      const lastWeekDay = (firstDay + daysInMonth - 1) % 7;
+      for (let i = lastWeekDay + 1; i < 7; i++) {
+        html += `<td class="opacity-30">.</td>`;
+      }
+
+      html += `</tr></tbody></table>`;
+      document.getElementById('calendarGridContainer').innerHTML = html;
+    }
+
+    function changeCalendarMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) {
+        calMonth = 11;
+        calYear--;
+      } else if (calMonth > 11) {
+        calMonth = 0;
+        calYear++;
+      }
+      renderCalendar();
+    }
+
+    function filterByCalendarDate(dateStr) {
+      selectedDateFilter = dateStr;
+      document.getElementById('dateFilterBanner').classList.remove('hidden');
+      document.getElementById('selectedDateLabel').textContent = dateStr;
+      document.getElementById('calFilterResetBtn').classList.remove('hidden');
+      renderCalendar();
+      renderDiary();
+      renderMicroblog();
+      renderMediaLog();
+
+      const hasDiary = blogData.diaries.some((d) => d.date === dateStr);
+      const hasMicro = blogData.microblogs.some((m) => m.date === dateStr);
+      if (hasDiary) switchTab('diary');
+      else if (hasMicro) switchTab('microblog');
+      else switchTab('media');
+    }
+
+    function resetCalendarFilter() {
+      selectedDateFilter = null;
+      document.getElementById('dateFilterBanner').classList.add('hidden');
+      document.getElementById('calFilterResetBtn').classList.add('hidden');
+      renderCalendar();
+      renderDiary();
+      renderMicroblog();
+      renderMediaLog();
+    }
+
+    /* ==========================================================================
+       HOME / ABOUT / UPDATES 렌더링
+       ========================================================================== */
+    function renderHome() {
+      document.getElementById('welcomeHeading').textContent = blogData.welcomeHeading;
+      document.getElementById('welcomeBodyText').textContent = blogData.welcomeBody;
+
+      const homeUpd = document.getElementById('homeUpdatesList');
+      homeUpd.innerHTML = blogData.updates.slice(0, 4).map((u) => `
+        <div class="pb-1.5 border-b border-dashed border-pink-100">
+          <span class="font-epixel text-pink-500 font-bold mr-1">${escapeHtml(u.date)}</span>
+          <span>${escapeHtml(u.text)}</span>
+        </div>
+      `).join('');
+
+      const previewBox = document.getElementById('homeRecentPostsPreview');
+      const items = [
+        ...blogData.diaries.slice(0, 2).map((d) => ({ type: 'Diary', date: d.date, title: d.title, tab: 'diary' })),
+        ...blogData.microblogs.slice(0, 2).map((m) => ({ type: 'Micro', date: m.date, title: m.content.slice(0, 32) + (m.content.length > 32 ? '...' : ''), tab: 'microblog' }))
+      ].slice(0, 4);
+
+      previewBox.innerHTML = items.map((item) => `
+        <div onclick="switchTab('${item.tab}')" class="pb-1.5 border-b border-dashed border-pink-100 cursor-pointer hover:text-pink-600">
+          <span class="px-1.5 py-0.2 rounded bg-pink-100 text-pink-700 font-epixel text-[10px] mr-1">${item.type}</span>
+          <span>${escapeHtml(item.title)}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderAbout() {
+      document.getElementById('aboutMainIntro').textContent = blogData.about.intro;
+      document.getElementById('aboutLikesText').textContent = blogData.about.likes;
+      document.getElementById('aboutDislikesText').textContent = blogData.about.dislikes;
+      document.getElementById('aboutQnaText').textContent = blogData.about.qna;
+    }
+
+    function renderUpdates() {
+      const container = document.getElementById('fullUpdatesList');
+      container.innerHTML = blogData.updates.map((u) => `
+        <div class="p-2.5 rounded-lg bg-pink-50/60 border border-pink-200 flex items-center justify-between gap-2">
+          <div>
+            <span class="font-epixel font-bold text-pink-600 mr-2">${escapeHtml(u.date)}</span>
+            <span>${escapeHtml(u.text)}</span>
+          </div>
+          ${isAdmin ? `<button onclick="deleteUpdate('${u.id}')" class="btn-retro text-[11px] shrink-0">삭제</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function deleteUpdate(id) {
+      blogData.updates = blogData.updates.filter((u) => u.id !== id);
+      saveBlogData();
+      renderHome();
+      renderUpdates();
+      showToast('업데이트 내역이 삭제되었습니다.');
+    }
+
+    /* ==========================================================================
+       PHOTO DIARY
+       ========================================================================== */
+    function renderDiary() {
+      const container = document.getElementById('diaryListContainer');
+      const list = selectedDateFilter
+        ? blogData.diaries.filter((d) => d.date === selectedDateFilter)
+        : blogData.diaries;
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="retro-win p-6 text-center text-xs text-pink-500">등록된 일기가 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((d) => `
+        <article class="retro-win">
+          <div class="retro-win-bar">
+            <span>${escapeHtml(d.date)} ${d.mood ? `· ${escapeHtml(d.mood)}` : ''}</span>
+            <div class="win-dots">
+              ${isAdmin ? `
+                <button onclick="openDiaryModal('${d.id}')" class="text-[11px] underline mr-1 cursor-pointer">수정</button>
+                <button onclick="deleteDiary('${d.id}')" class="text-[11px] underline mr-1 cursor-pointer">삭제</button>
+              ` : ''}
+              <span class="win-dot">♡</span>
+            </div>
+          </div>
+          <div class="p-4 space-y-3">
+            <h3 class="text-base font-bold text-pink-900">${escapeHtml(d.title)}</h3>
+            ${d.image ? `
+              <div class="rounded-lg overflow-hidden border border-pink-200 bg-pink-50/50">
+                <img src="${escapeHtml(d.image)}" alt="${escapeHtml(d.title)}" class="w-full max-h-96 object-cover" onerror="this.style.display='none'" />
+              </div>
+            ` : ''}
+            <p class="text-[13.5px] leading-relaxed whitespace-pre-line">${escapeHtml(d.content)}</p>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openDiaryModal(editId = null) {
+      pendingDiaryImageData = '';
+      document.getElementById('diaryEditId').value = editId || '';
+      const previewBox = document.getElementById('diaryImagePreviewBox');
+      const previewImg = document.getElementById('diaryImagePreview');
+
+      if (editId) {
+        const entry = blogData.diaries.find((d) => d.id === editId);
+        if (!entry) return;
+        document.getElementById('diaryModalTitle').textContent = '일기 수정하기';
+        document.getElementById('diaryDateInput').value = entry.date;
+        document.getElementById('diaryMoodInput').value = entry.mood || '';
+        document.getElementById('diaryTitleInput').value = entry.title;
+        document.getElementById('diaryImageUrlInput').value = entry.image && !entry.image.startsWith('data:') ? entry.image : '';
+        document.getElementById('diaryContentInput').value = entry.content;
+        if (entry.image) {
+          pendingDiaryImageData = entry.image;
+          previewImg.src = entry.image;
+          previewBox.classList.remove('hidden');
+        } else {
+          previewBox.classList.add('hidden');
+        }
+      } else {
+        document.getElementById('diaryModalTitle').textContent = '새 일기 쓰기';
+        document.getElementById('diaryDateInput').value = '2026-12-06';
+        document.getElementById('diaryMoodInput').value = '';
+        document.getElementById('diaryTitleInput').value = '';
+        document.getElementById('diaryImageUrlInput').value = '';
+        document.getElementById('diaryContentInput').value = '';
+        previewBox.classList.add('hidden');
+      }
+      openModal('diaryModal');
+    }
+
+    function handleDiaryImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        pendingDiaryImageData = e.target.result;
+        document.getElementById('diaryImagePreview').src = pendingDiaryImageData;
+        document.getElementById('diaryImagePreviewBox').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewDiaryImageFromUrl(url) {
+      const trimmed = url.trim();
+      if (trimmed) {
+        pendingDiaryImageData = trimmed;
+        document.getElementById('diaryImagePreview').src = trimmed;
+        document.getElementById('diaryImagePreviewBox').classList.remove('hidden');
+      }
+    }
+
+    function clearDiaryImage() {
+      pendingDiaryImageData = '';
+      document.getElementById('diaryImageUrlInput').value = '';
+      document.getElementById('diaryImagePreviewBox').classList.add('hidden');
+    }
+
+    function saveDiaryEntry(event) {
+      event.preventDefault();
+      const editId = document.getElementById('diaryEditId').value;
+      const date = document.getElementById('diaryDateInput').value;
+      const mood = document.getElementById('diaryMoodInput').value.trim();
+      const title = document.getElementById('diaryTitleInput').value.trim();
+      const content = document.getElementById('diaryContentInput').value.trim();
+
+      if (editId) {
+        const idx = blogData.diaries.findIndex((d) => d.id === editId);
+        if (idx !== -1) {
+          blogData.diaries[idx] = { ...blogData.diaries[idx], date, mood, title, image: pendingDiaryImageData, content };
+        }
+      } else {
+        blogData.diaries.unshift({
+          id: 'd' + Date.now(),
+          date,
+          mood,
+          title,
+          image: pendingDiaryImageData,
+          content
+        });
+      }
+
+      saveBlogData();
+      closeModal('diaryModal');
+      renderAll();
+      showToast('다이어리가 저장되었습니다.');
+    }
+
+    function deleteDiary(id) {
+      blogData.diaries = blogData.diaries.filter((d) => d.id !== id);
+      saveBlogData();
+      renderAll();
+      showToast('다이어리가 삭제되었습니다.');
+    }
+
+    /* ==========================================================================
+       MICROBLOG & 커스텀 상태 추가/삭제
+       ========================================================================== */
+    function renderCustomMoodOptions() {
+      const select = document.getElementById('microMoodSelect');
+      const tagsContainer = document.getElementById('customMoodTagsList');
+      if (!select) return;
+
+      select.innerHTML = blogData.customMoods.map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+
+      if (tagsContainer) {
+        tagsContainer.innerHTML = blogData.customMoods.map((m, idx) => `
+          <button type="button" onclick="removeCustomMood(${idx})" class="px-2 py-0.5 rounded-full bg-pink-100 border border-pink-300 text-pink-800 text-[11px] hover:bg-rose-200 cursor-pointer" title="클릭하여 삭제">
+            ${escapeHtml(m)} ×
+          </button>
+        `).join('');
+      }
+    }
+
+    function toggleCustomMoodManager() {
+      const panel = document.getElementById('customMoodManagerPanel');
+      panel.classList.toggle('hidden');
+      renderCustomMoodOptions();
+    }
+
+    function addCustomMood() {
+      const input = document.getElementById('newCustomMoodInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (blogData.customMoods.includes(val)) {
+        showToast('이미 등록된 상태입니다.');
+        return;
+      }
+      blogData.customMoods.push(val);
+      input.value = '';
+      saveBlogData();
+      renderCustomMoodOptions();
+      document.getElementById('microMoodSelect').value = val;
+      showToast(`"${val}" 상태가 추가되었습니다.`);
+    }
+
+    function removeCustomMood(index) {
+      if (blogData.customMoods.length <= 1) {
+        showToast('최소 1개 이상의 상태가 필요합니다.');
+        return;
+      }
+      blogData.customMoods.splice(index, 1);
+      saveBlogData();
+      renderCustomMoodOptions();
+      showToast('상태가 삭제되었습니다.');
+    }
+
+    function submitMicroblogPost() {
+      const content = document.getElementById('microInput').value.trim();
+      if (!content) {
+        showToast('내용을 입력해주세요.');
+        return;
+      }
+      const mood = document.getElementById('microMoodSelect').value;
+      const tag = document.getElementById('microTagInput').value.trim();
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      blogData.microblogs.unshift({
+        id: 'm' + Date.now(),
+        date: '2026-12-06',
+        time: timeStr,
+        mood,
+        tag,
+        content
+      });
+
+      document.getElementById('microInput').value = '';
+      document.getElementById('microTagInput').value = '';
+      saveBlogData();
+      renderAll();
+      showToast('마이크로블로그에 등록되었습니다.');
+    }
+
+    function renderMicroblog() {
+      const container = document.getElementById('microblogListContainer');
+      const list = selectedDateFilter
+        ? blogData.microblogs.filter((m) => m.date === selectedDateFilter)
+        : blogData.microblogs;
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="retro-win p-6 text-center text-xs text-pink-500">등록된 한마디가 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((m) => `
+        <div class="retro-win p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5 text-xs">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-full bg-pink-100 border border-pink-300 text-pink-800 font-bold text-[11px]">${escapeHtml(m.mood)}</span>
+              ${m.tag ? `<span class="text-pink-500 font-bold">${escapeHtml(m.tag)}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-2 text-pink-400 font-epixel">
+              <span>${escapeHtml(m.date)} ${escapeHtml(m.time)}</span>
+              ${isAdmin ? `<button onclick="deleteMicroblog('${m.id}')" class="text-[11px] text-rose-500 underline cursor-pointer">삭제</button>` : ''}
+            </div>
+          </div>
+          <p class="text-[13.5px] leading-relaxed whitespace-pre-line">${escapeHtml(m.content)}</p>
+        </div>
+      `).join('');
+    }
+
+    function deleteMicroblog(id) {
+      blogData.microblogs = blogData.microblogs.filter((m) => m.id !== id);
+      saveBlogData();
+      renderAll();
+      showToast('삭제되었습니다.');
+    }
+
+    /* ==========================================================================
+       MEDIA LOG (책 표지 / 영화 포스터 / 앨범 커버)
+       ========================================================================== */
+    function filterMediaCategory(cat) {
+      activeMediaCategory = cat;
+      document.querySelectorAll('.media-cat-btn').forEach((btn) => {
+        if (btn.getAttribute('data-media-cat') === cat) {
+          btn.classList.add('btn-retro-primary');
+        } else {
+          btn.classList.remove('btn-retro-primary');
+        }
+      });
+      renderMediaLog();
+    }
+
+    function renderMediaLog() {
+      const container = document.getElementById('mediaListContainer');
+      let list = blogData.mediaLogs;
+      if (activeMediaCategory !== 'all') {
+        list = list.filter((item) => item.category === activeMediaCategory);
+      }
+      if (selectedDateFilter) {
+        list = list.filter((item) => item.date === selectedDateFilter);
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="retro-win p-6 text-center text-xs text-pink-500">해당 분류의 감상 기록이 없습니다.</div>`;
+        return;
+      }
+
+      const catLabels = { book: 'BOOK', movie: 'MOVIE', music: 'MUSIC' };
+
+      container.innerHTML = list.map((item) => {
+        const stars = '★'.repeat(Number(item.rating) || 5) + '☆'.repeat(5 - (Number(item.rating) || 5));
+        return `
+          <article class="retro-win">
+            <div class="retro-win-bar">
+              <span class="font-epixel">${catLabels[item.category] || 'MEDIA'} · ${escapeHtml(item.date || '')}</span>
+              <div class="win-dots">
+                ${isAdmin ? `
+                  <button onclick="openMediaModal('${item.id}')" class="text-[11px] underline mr-1 cursor-pointer">수정</button>
+                  <button onclick="deleteMediaEntry('${item.id}')" class="text-[11px] underline mr-1 cursor-pointer">삭제</button>
+                ` : ''}
+                <span class="win-dot">♪</span>
+              </div>
+            </div>
+            <div class="p-3.5 flex flex-col sm:flex-row gap-3.5">
+              ${item.cover ? `
+                <div class="w-24 sm:w-28 shrink-0 rounded-lg overflow-hidden border border-pink-200 bg-pink-50 self-start">
+                  <img src="${escapeHtml(item.cover)}" alt="${escapeHtml(item.title)}" class="w-full h-32 sm:h-36 object-cover" onerror="this.parentElement.style.display='none'" />
+                </div>
+              ` : ''}
+              <div class="flex-1 min-w-0 space-y-1.5">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 class="text-base font-bold text-pink-900">${escapeHtml(item.title)}</h3>
+                  <span class="text-xs text-pink-500 tracking-wider">${stars}</span>
+                </div>
+                <div class="text-xs text-pink-600 font-medium">${escapeHtml(item.creator)}</div>
+                <p class="text-[13px] leading-relaxed whitespace-pre-line pt-1 border-t border-dashed border-pink-100">${escapeHtml(item.review)}</p>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openMediaModal(editId = null) {
+      pendingMediaCoverData = '';
+      document.getElementById('mediaEditId').value = editId || '';
+      const previewBox = document.getElementById('mediaCoverPreviewBox');
+      const previewImg = document.getElementById('mediaCoverPreview');
+
+      if (editId) {
+        const item = blogData.mediaLogs.find((m) => m.id === editId);
+        if (!item) return;
+        document.getElementById('mediaModalTitle').textContent = '감상 기록 수정';
+        document.getElementById('mediaCategoryInput').value = item.category;
+        document.getElementById('mediaRatingInput').value = String(item.rating || 5);
+        document.getElementById('mediaDateInput').value = item.date || '2026-12-06';
+        document.getElementById('mediaTitleInput').value = item.title;
+        document.getElementById('mediaCreatorInput').value = item.creator;
+        document.getElementById('mediaCoverUrlInput').value = item.cover && !item.cover.startsWith('data:') ? item.cover : '';
+        document.getElementById('mediaReviewInput').value = item.review;
+        if (item.cover) {
+          pendingMediaCoverData = item.cover;
+          previewImg.src = item.cover;
+          previewBox.classList.remove('hidden');
+        } else {
+          previewBox.classList.add('hidden');
+        }
+      } else {
+        document.getElementById('mediaModalTitle').textContent = '새 감상 기록 추가';
+        document.getElementById('mediaCategoryInput').value = 'book';
+        document.getElementById('mediaRatingInput').value = '5';
+        document.getElementById('mediaDateInput').value = '2026-12-06';
+        document.getElementById('mediaTitleInput').value = '';
+        document.getElementById('mediaCreatorInput').value = '';
+        document.getElementById('mediaCoverUrlInput').value = '';
+        document.getElementById('mediaReviewInput').value = '';
+        previewBox.classList.add('hidden');
+      }
+      openModal('mediaModal');
+    }
+
+    function handleMediaCoverUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        pendingMediaCoverData = e.target.result;
+        document.getElementById('mediaCoverPreview').src = pendingMediaCoverData;
+        document.getElementById('mediaCoverPreviewBox').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewMediaCoverFromUrl(url) {
+      const trimmed = url.trim();
+      if (trimmed) {
+        pendingMediaCoverData = trimmed;
+        document.getElementById('mediaCoverPreview').src = trimmed;
+        document.getElementById('mediaCoverPreviewBox').classList.remove('hidden');
+      }
+    }
+
+    function clearMediaCover() {
+      pendingMediaCoverData = '';
+      document.getElementById('mediaCoverUrlInput').value = '';
+      document.getElementById('mediaCoverPreviewBox').classList.add('hidden');
+    }
+
+    function saveMediaEntry(event) {
+      event.preventDefault();
+      const editId = document.getElementById('mediaEditId').value;
+      const category = document.getElementById('mediaCategoryInput').value;
+      const rating = Number(document.getElementById('mediaRatingInput').value);
+      const date = document.getElementById('mediaDateInput').value;
+      const title = document.getElementById('mediaTitleInput').value.trim();
+      const creator = document.getElementById('mediaCreatorInput').value.trim();
+      const review = document.getElementById('mediaReviewInput').value.trim();
+
+      if (editId) {
+        const idx = blogData.mediaLogs.findIndex((m) => m.id === editId);
+        if (idx !== -1) {
+          blogData.mediaLogs[idx] = { ...blogData.mediaLogs[idx], category, rating, date, title, creator, cover: pendingMediaCoverData, review };
+        }
+      } else {
+        blogData.mediaLogs.unshift({
+          id: 'med' + Date.now(),
+          category,
+          rating,
+          date,
+          title,
+          creator,
+          cover: pendingMediaCoverData,
+          review
+        });
+      }
+
+      saveBlogData();
+      closeModal('mediaModal');
+      renderAll();
+      showToast('감상 기록이 저장되었습니다.');
+    }
+
+    function deleteMediaEntry(id) {
+      blogData.mediaLogs = blogData.mediaLogs.filter((m) => m.id !== id);
+      saveBlogData();
+      renderAll();
+      showToast('감상 기록이 삭제되었습니다.');
+    }
+
+    /* ==========================================================================
+       GUESTBOOK
+       ========================================================================== */
+    function submitGuestbook(event) {
+      event.preventDefault();
+      const name = document.getElementById('gbName').value.trim();
+      const url = document.getElementById('gbUrl').value.trim();
+      const icon = document.getElementById('gbIcon').value;
+      const message = document.getElementById('gbMessage').value.trim();
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      blogData.guestbooks.unshift({
+        id: 'g' + Date.now(),
+        name,
+        url,
+        icon,
+        date: `2026.12.06 ${timeStr}`,
+        message,
+        reply: ''
+      });
+
+      document.getElementById('gbName').value = '';
+      document.getElementById('gbUrl').value = '';
+      document.getElementById('gbMessage').value = '';
+      saveBlogData();
+      renderGuestbook();
+      showToast('방명록이 등록되었습니다.');
+    }
+
+    function renderGuestbook() {
+      const container = document.getElementById('guestbookListContainer');
+      if (blogData.guestbooks.length === 0) {
+        container.innerHTML = `<div class="retro-win p-6 text-center text-xs text-pink-500">첫 번째 방명록을 남겨주세요 ♡</div>`;
+        return;
+      }
+
+      container.innerHTML = blogData.guestbooks.map((g) => `
+        <div class="retro-win p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2 border-b border-dashed border-pink-100 pb-1.5 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="text-pink-500 font-bold">${escapeHtml(g.icon)}</span>
+              <span class="font-bold text-pink-900">${escapeHtml(g.name)}</span>
+              ${g.url ? `<a href="${escapeHtml(g.url)}" target="_blank" rel="noopener" class="text-[11px] text-pink-500 underline">[home]</a>` : ''}
+            </div>
+            <div class="flex items-center gap-2 text-pink-400 font-epixel">
+              <span>${escapeHtml(g.date)}</span>
+              ${isAdmin ? `
+                <button onclick="openGuestbookReplyModal('${g.id}')" class="text-[11px] text-pink-600 underline cursor-pointer">답글</button>
+                <button onclick="deleteGuestbook('${g.id}')" class="text-[11px] text-rose-500 underline cursor-pointer">삭제</button>
+              ` : ''}
+            </div>
+          </div>
+          <p class="text-[13px] leading-relaxed whitespace-pre-line">${escapeHtml(g.message)}</p>
+          ${g.reply ? `
+            <div class="p-2.5 rounded-lg bg-pink-50 border border-pink-200 text-xs text-pink-900">
+              <span class="font-bold text-pink-600 mr-1">↳ 주인장 답글:</span>${escapeHtml(g.reply)}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function deleteGuestbook(id) {
+      blogData.guestbooks = blogData.guestbooks.filter((g) => g.id !== id);
+      saveBlogData();
+      renderGuestbook();
+      showToast('방명록이 삭제되었습니다.');
+    }
+
+    /* ==========================================================================
+       범용 수정 모달 (배너, 환영글, 프로필, 상태, 소개글, 업데이트, 방명록 답글)
+       ========================================================================== */
+    function openSiteSettingsModal() {
+      document.getElementById('genericModalTitle').textContent = '배너 및 기본 설정';
+      const form = document.getElementById('genericModalForm');
+      form.innerHTML = `
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">사이트 메인 타이틀</label>
+          <input id="editSiteTitle" type="text" value="${escapeHtml(blogData.siteTitle)}" class="field-input text-xs" required />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">서브 타이틀</label>
+          <input id="editSiteSubTitle" type="text" value="${escapeHtml(blogData.siteSubTitle)}" class="field-input text-xs" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">상단 배너 이미지 URL (비워두면 기본 체크 배너)</label>
+          <input id="editBannerUrl" type="text" value="${escapeHtml(blogData.bannerUrl)}" placeholder="https://..." class="field-input text-xs" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">관리자 비밀번호 변경</label>
+          <input id="editAdminPw" type="text" value="${escapeHtml(blogData.password)}" class="field-input text-xs" required />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('genericEditModal')" class="btn-retro">취소</button>
+          <button type="submit" class="btn-retro btn-retro-primary">저장</button>
+        </div>
+      `;
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        blogData.siteTitle = document.getElementById('editSiteTitle').value.trim();
+        blogData.siteSubTitle = document.getElementById('editSiteSubTitle').value.trim();
+        blogData.bannerUrl = document.getElementById('editBannerUrl').value.trim();
+        blogData.password = document.getElementById('editAdminPw').value.trim() || 'castle1234';
+        saveBlogData();
+        closeModal('genericEditModal');
+        renderHeaderAndSidebars();
+        showToast('사이트 기본 설정이 저장되었습니다.');
+      };
+      openModal('genericEditModal');
+    }
+
+    function openEditWelcomeModal() {
+      document.getElementById('genericModalTitle').textContent = '홈 환영 인사 수정';
+      const form = document.getElementById('genericModalForm');
+      form.innerHTML = `
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">상단 환영 문구</label>
+          <input id="editWelcomeHead" type="text" value="${escapeHtml(blogData.welcomeHeading)}" class="field-input text-xs" required />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">본문 안내글</label>
+          <textarea id="editWelcomeBody" rows="6" class="field-textarea text-xs" required>${escapeHtml(blogData.welcomeBody)}</textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('genericEditModal')" class="btn-retro">취소</button>
+          <button type="submit" class="btn-retro btn-retro-primary">저장</button>
+        </div>
+      `;
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        blogData.welcomeHeading = document.getElementById('editWelcomeHead').value.trim();
+        blogData.welcomeBody = document.getElementById('editWelcomeBody').value.trim();
+        saveBlogData();
+        closeModal('genericEditModal');
+        renderHome();
+        showToast('환영 인사가 수정되었습니다.');
+      };
+      openModal('genericEditModal');
+    }
+
+    function openEditProfileModal() {
+      document.getElementById('genericModalTitle').textContent = '프로필 위젯 수정';
+      const form = document.getElementById('genericModalForm');
+      form.innerHTML = `
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">닉네임</label>
+          <input id="editProfName" type="text" value="${escapeHtml(blogData.profile.name)}" class="field-input text-xs" required />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">한 줄 소개 태그</label>
+          <input id="editProfTag" type="text" value="${escapeHtml(blogData.profile.tagline)}" class="field-input text-xs" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">아바타 이미지 URL</label>
+          <input id="editProfImg" type="text" value="${escapeHtml(blogData.profile.imageUrl)}" placeholder="https://..." class="field-input text-xs" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('genericEditModal')" class="btn-retro">취소</button>
+          <button type="submit" class="btn-retro btn-retro-primary">저장</button>
+        </div>
+      `;
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        blogData.profile.name = document.getElementById('editProfName').value.trim();
+        blogData.profile.tagline = document.getElementById('editProfTag').value.trim();
+        blogData.profile.imageUrl = document.getElementById('editProfImg').value.trim();
+        saveBlogData();
+        closeModal('genericEditModal');
+        renderHeaderAndSidebars();
+        showToast('프로필이 수정되었습니다.');
+      };
+      openModal('genericEditModal');
+    }
+
+    function openEditStatusModal() {
+      document.getElementById('genericModalTitle').textContent = '현재 상태(Currently) 수정';
+      const form = document.getElementById('genericModalForm');
+      form.innerHTML = `
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">기분 (Feeling)</label>
+          <input id="editStatFeel" type="text" value="${escapeHtml(blogData.status.feeling)}" class="field-input text-xs" required />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">상태 메시지</label>
+          <textarea id="editStatText" rows="3" class="field-textarea text-xs" required>${escapeHtml(blogData.status.text)}</textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('genericEditModal')" class="btn-retro">취소</button>
+          <button type="submit" class="btn-retro btn-retro-primary">저장</button>
+        </div>
+      `;
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const now = new Date();
+        const timeStr = `오늘 ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        blogData.status.feeling = document.getElementById('editStatFeel').value.trim();
+        blogData.status.text = document.getElementById('editStatText').value.trim();
+        blogData.status.updatedAt = timeStr;
+        saveBlogData();
+        closeModal('genericEditModal');
+        renderHeaderAndSidebars();
+        showToast('현재 상태가 업데이트되었습니다.');
+      };
+      openModal('genericEditModal');
+    }
+
+    function openEditAboutModal() {
+      document.getElementById('genericModalTitle').textContent = 'About 페이지 수정';
+      const form = document.getElementById('genericModalForm');
+      form.innerHTML = `
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">자기소개</label>
+          <textarea id="editAboutIntro" rows="4" class="field-textarea text-xs" required>${escapeHtml(blogData.about.intro)}</textarea>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">좋아하는 것들</label>
+          <textarea id="editAboutLikes" rows="3" class="field-textarea text-xs">${escapeHtml(blogData.about.likes)}</textarea>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">싫어하는 것들</label>
+          <textarea id="editAboutDislikes" rows="3" class="field-textarea text-xs">${escapeHtml(blogData.about.dislikes)}</textarea>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">소소한 문답</label>
+          <textarea id="editAboutQna" rows="4" class="field-textarea text-xs">${escapeHtml(blogData.about.qna)}</textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('genericEditModal')" class="btn-retro">취소</button>
+          <button type="submit" class="btn-retro btn-retro-primary">저장</button>
+        </div>
+      `;
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        blogData.about.intro = document.getElementById('editAboutIntro').value.trim();
+        blogData.about.likes = document.getElementById('editAboutLikes').value.trim();
+        blogData.about.dislikes = document.getElementById('editAboutDislikes').value.trim();
+        blogData.about.qna = document.getElementById('editAboutQna').value.trim();
+        saveBlogData();
+        closeModal('genericEditModal');
+        renderAbout();
+        showToast('소개 페이지가 수정되었습니다.');
+      };
+      openModal('genericEditModal');
+    }
+
+    function openAddUpdateModal() {
+      document.getElementById('genericModalTitle').textContent = '업데이트 내역 추가';
+      const form = document.getElementById('genericModalForm');
+      form.innerHTML = `
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">날짜</label>
+          <input id="editUpdDate" type="text" value="2026.12.06" class="field-input text-xs" required />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">업데이트 내용</label>
+          <input id="editUpdText" type="text" placeholder="예: 다이어리에 새 사진을 올렸습니다." class="field-input text-xs" required />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('genericEditModal')" class="btn-retro">취소</button>
+          <button type="submit" class="btn-retro btn-retro-primary">추가</button>
+        </div>
+      `;
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        blogData.updates.unshift({
+          id: 'u' + Date.now(),
+          date: document.getElementById('editUpdDate').value.trim(),
+          text: document.getElementById('editUpdText').value.trim()
+        });
+        saveBlogData();
+        closeModal('genericEditModal');
+        renderHome();
+        renderUpdates();
+        showToast('업데이트 내역이 추가되었습니다.');
+      };
+      openModal('genericEditModal');
+    }
+
+    function openGuestbookReplyModal(gbId) {
+      const target = blogData.guestbooks.find((g) => g.id === gbId);
+      if (!target) return;
+      document.getElementById('genericModalTitle').textContent = `${target.name}님 방명록 답글`;
+      const form = document.getElementById('genericModalForm');
+      form.innerHTML = `
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">주인장 답글 내용 (비워두면 답글 삭제)</label>
+          <textarea id="editGbReply" rows="3" class="field-textarea text-xs">${escapeHtml(target.reply || '')}</textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('genericEditModal')" class="btn-retro">취소</button>
+          <button type="submit" class="btn-retro btn-retro-primary">저장</button>
+        </div>
+      `;
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        target.reply = document.getElementById('editGbReply').value.trim();
+        saveBlogData();
+        closeModal('genericEditModal');
+        renderGuestbook();
+        showToast('방명록 답글이 저장되었습니다.');
+      };
+      openModal('genericEditModal');
+    }
+    /* ==========================================================================
+       JSON 백업 / 복원
+       ========================================================================== */
+    function exportSiteData() {
+      const dataStr = JSON.stringify(blogData, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `homepage_backup_20261206.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON 백업 파일이 다운로드되었습니다.');
+    }
+
+    function importSiteData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          blogData = { ...DEFAULT_BLOG_DATA, ...imported };
+          saveBlogData();
+          renderAll();
+          showToast('데이터 복원이 완료되었습니다.');
+        } catch (err) {
+          showToast('올바른 JSON 파일이 아닙니다.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* ==========================================================================
+       단일 오디오 컨트롤러 기반 Music Box (음원 중복 재생 원천 차단)
+       ========================================================================== */
+    const MusicBoxController = (() => {
+      let audioCtx = null;
+      let isPlaying = false;
+      let timerId = null;
+      let trackIndex = 0;
+      let stepIndex = 0;
+      let activeNodes = new Set();
+
+      const tracks = [
+        {
+          title: '01. Strawberry Orgel',
+          tempo: 400,
+          notes: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46, 523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 659.25, 587.33]
+        },
+        {
+          title: '02. Sakura Music Box',
+          tempo: 430,
+          notes: [440.0, 493.88, 523.25, 493.88, 440.0, 493.88, 523.25, 659.25, 587.33, 523.25, 493.88, 440.0, 392.0, 440.0, 493.88, 523.25]
+        },
+        {
+          title: '03. Evening Waltz',
+          tempo: 380,
+          notes: [659.25, 783.99, 987.77, 783.99, 659.25, 587.33, 523.25, 587.33, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33, 523.25, 493.88]
+        }
+      ];
+
+      function stopAllSound() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+        activeNodes.forEach((node) => {
+          try {
+            node.osc.stop();
+            node.osc.disconnect();
+            node.gain.disconnect();
+          } catch (e) {}
+        });
+        activeNodes.clear();
+      }
+
+      function playSingleNote(freq) {
+        if (!audioCtx || !isPlaying) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const entry = { osc, gain };
+        activeNodes.add(entry);
+
+        osc.onended = () => {
+          activeNodes.delete(entry);
+          try {
+            osc.disconnect();
+            gain.disconnect();
+          } catch (e) {}
+        };
+
+        osc.start(now);
+        osc.stop(now + 0.56);
+      }
+
+      function updateUI() {
+        const playBtn = document.getElementById('bgmPlayBtn');
+        const box = document.getElementById('bgmPlayerBox');
+        const statusLabel = document.getElementById('bgmStatusLabel');
+        const titleLabel = document.getElementById('bgmTrackTitle');
+
+        titleLabel.textContent = tracks[trackIndex].title;
+        if (isPlaying) {
+          playBtn.textContent = 'PAUSE';
+          box.classList.add('playing');
+          statusLabel.textContent = 'playing ♪';
+        } else {
+          playBtn.textContent = 'PLAY';
+          box.classList.remove('playing');
+          statusLabel.textContent = 'stopped';
+        }
+      }
+
+      function start() {
+        stopAllSound();
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContext();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        isPlaying = true;
+        updateUI();
+
+        const currentTrack = tracks[trackIndex];
+        playSingleNote(currentTrack.notes[stepIndex % currentTrack.notes.length]);
+        stepIndex++;
+
+        timerId = setInterval(() => {
+          if (!isPlaying) return;
+          playSingleNote(currentTrack.notes[stepIndex % currentTrack.notes.length]);
+          stepIndex++;
+        }, currentTrack.tempo);
+      }
+
+      function pause() {
+        isPlaying = false;
+        stopAllSound();
+        updateUI();
+      }
+
+      function toggle() {
+        if (isPlaying) {
+          pause();
+        } else {
+          start();
+        }
+      }
+
+      function prev() {
+        stopAllSound();
+        trackIndex = (trackIndex - 1 + tracks.length) % tracks.length;
+        stepIndex = 0;
+        if (isPlaying) {
+          start();
+        } else {
+          updateUI();
+        }
+      }
+
+      function next() {
+        stopAllSound();
+        trackIndex = (trackIndex + 1) % tracks.length;
+        stepIndex = 0;
+        if (isPlaying) {
+          start();
+        } else {
+          updateUI();
+        }
+      }
+
+      return { toggle, prev, next, pause };
+    })();
+
+    /* ==========================================================================
+       모달 & 유틸리티
+       ========================================================================== */
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMessage').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 3200);
+    }
+
+    function hideToast() {
+      document.getElementById('toastBox').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
