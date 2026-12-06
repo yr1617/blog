@@ -105,13 +105,19 @@
     }
 
     /* 다이컷 스티커 오버레이 스타일 */
-    .sticker-item {
+    .sticker-wrapper {
       position: absolute;
       z-index: 30;
       user-select: none;
       transform-origin: center center;
+    }
+    .sticker-item {
+      display: block;
+      width: 100%;
+      height: auto;
       background: transparent !important;
       border: none !important;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .sticker-shadow-soft {
       filter: drop-shadow(0 3px 5px rgba(166, 58, 103, 0.22));
@@ -127,6 +133,42 @@
     }
     .admin-sticker-draggable:active {
       cursor: grabbing;
+    }
+
+    /* 스티커 플로팅(기본) 애니메이션 */
+    @keyframes stickerFloatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes stickerSwaySlow {
+      0%, 100% { transform: rotate(-5deg); }
+      50% { transform: rotate(5deg); }
+    }
+    @keyframes stickerPulseSlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    @keyframes stickerBlinkSlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+    .anim-float { animation: stickerFloatSlow 3.2s ease-in-out infinite; }
+    .anim-sway { animation: stickerSwaySlow 3.6s ease-in-out infinite; }
+    .anim-pulse { animation: stickerPulseSlow 2.6s ease-in-out infinite; }
+    .anim-blink { animation: stickerBlinkSlow 2.8s ease-in-out infinite; }
+
+    /* 스티커 호버 애니메이션 */
+    .sticker-wrapper.hover-tilt-right:hover .sticker-item {
+      transform: rotate(12deg) scale(1.06);
+    }
+    .sticker-wrapper.hover-tilt-left:hover .sticker-item {
+      transform: rotate(-12deg) scale(1.06);
+    }
+    .sticker-wrapper.hover-pop:hover .sticker-item {
+      transform: scale(1.13);
+    }
+    .sticker-wrapper.hover-hop:hover .sticker-item {
+      transform: translateY(-8px) scale(1.05);
     }
 
     /* 파스텔 핑크 깅엄 체크 패턴 */
@@ -416,9 +458,10 @@
     <!-- 상단 미니 티커 바 -->
     <div class="flex items-center justify-between gap-2 mb-2.5 px-3 py-1 rounded-full bg-pink-50 border border-pink-200 text-xs">
       <span class="px-2 py-0.5 rounded-full bg-white border border-pink-200 text-pink-500 font-epixel font-bold text-[10px] shrink-0">ONLINE</span>
-      <marquee behavior="scroll" direction="left" scrollamount="3" class="text-pink-800">
+      <marquee id="topNoticeMarquee" behavior="scroll" direction="left" scrollamount="3" class="text-pink-800 flex-1 min-w-0">
         작은 기록과 취향을 모아두는 비밀 아카이브입니다. 천천히 둘러보시고 방명록에 발자취를 남겨주세요 ♡
       </marquee>
+      <button onclick="openEditNoticeModal()" class="admin-only hidden text-[11px] text-pink-600 underline shrink-0 cursor-pointer">수정</button>
     </div>
 
     <!-- 상단 헤더 배너 -->
@@ -651,11 +694,29 @@
               <span class="font-epixel">Photo Diary</span>
               <div class="win-dots"><span class="win-dot">♡</span></div>
             </div>
-            <div class="p-3 flex flex-wrap items-center justify-between gap-2">
-              <p class="text-xs text-pink-800">일상의 사진과 소소한 기록을 남기는 다이어리입니다.</p>
-              <button onclick="openDiaryModal()" class="admin-only hidden btn-retro btn-retro-primary">
-                + 새 일기 쓰기
-              </button>
+            <div class="p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-xs text-pink-800">일상의 사진과 소소한 기록을 남기는 다이어리입니다.</p>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="toggleDiaryCategoryManager()" class="admin-only hidden btn-retro">카테고리 관리</button>
+                  <button onclick="openDiaryModal()" class="admin-only hidden btn-retro btn-retro-primary">
+                    + 새 일기 쓰기
+                  </button>
+                </div>
+              </div>
+
+              <!-- 관리자 전용 다이어리 카테고리 추가/삭제 패널 -->
+              <div id="diaryCategoryManagerPanel" class="hidden p-2.5 rounded-lg bg-pink-50 border border-dashed border-pink-300 space-y-2">
+                <div class="text-[11px] font-bold text-pink-700">다이어리 카테고리 관리 (클릭 시 삭제)</div>
+                <div id="diaryCategoryManageTags" class="flex flex-wrap gap-1.5"></div>
+                <div class="flex items-center gap-1.5 pt-1">
+                  <input id="newDiaryCatInput" type="text" maxlength="16" placeholder="새 카테고리 이름 (예: 카페투어, 취미)" class="field-input text-xs py-1" onkeydown="if(event.key==='Enter'){event.preventDefault(); addDiaryCategory();}" />
+                  <button type="button" onclick="addDiaryCategory()" class="btn-retro btn-retro-primary shrink-0">추가</button>
+                </div>
+              </div>
+
+              <!-- 다이어리 카테고리 필터 바 -->
+              <div id="diaryCategoryFilterBar" class="flex flex-wrap gap-1.5 pt-2 border-t border-dashed border-pink-200"></div>
             </div>
           </div>
           <div id="diaryListContainer" class="space-y-3"></div>
@@ -938,8 +999,20 @@
             <input id="diaryDateInput" type="date" required class="field-input text-xs" />
           </div>
           <div>
-            <label class="text-[11px] font-bold block mb-0.5">기분 / 날씨</label>
-            <input id="diaryMoodInput" type="text" placeholder="예: 맑음 · 평온함" class="field-input text-xs" />
+            <label class="text-[11px] font-bold block mb-0.5">카테고리 분류</label>
+            <select id="diaryCategoryInput" class="field-select text-xs"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] font-bold block mb-0.5">날씨 아이콘 선택</label>
+            <div id="diaryWeatherPicker" class="flex flex-wrap gap-1 p-1.5 rounded-lg bg-pink-50 border border-pink-200"></div>
+            <input type="hidden" id="diaryWeatherInput" value="☀️ 맑음" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold block mb-0.5">기분 아이콘 선택</label>
+            <div id="diaryMoodPicker" class="flex flex-wrap gap-1 p-1.5 rounded-lg bg-pink-50 border border-pink-200"></div>
+            <input type="hidden" id="diaryMoodInput" value="♡ 설렘" />
           </div>
         </div>
         <div>
@@ -1062,6 +1135,28 @@
             <input type="file" accept="image/*" onchange="handleStickerFileUpload(event)" class="field-input text-xs py-1" />
             <input id="newStickerUrlInput" type="text" placeholder="또는 GIF/PNG 이미지 URL 입력" class="field-input text-xs" />
           </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <div>
+              <label class="text-[11px] font-bold block mb-0.5">기본 움직임 (플로팅)</label>
+              <select id="newStickerFloatSelect" class="field-select text-xs py-1">
+                <option value="none">없음 (고정)</option>
+                <option value="float" selected>둥실둥실 (위아래)</option>
+                <option value="sway">살랑살랑 (좌우 흔들)</option>
+                <option value="pulse">두근두근 (박동)</option>
+                <option value="blink">반짝반짝 (은은함)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold block mb-0.5">마우스 호버 효과</label>
+              <select id="newStickerHoverSelect" class="field-select text-xs py-1">
+                <option value="none">없음</option>
+                <option value="tilt-right" selected>오른쪽으로 기울기</option>
+                <option value="tilt-left">왼쪽으로 기울기</option>
+                <option value="hop">통통 위로 튀기</option>
+                <option value="pop">살짝 커지기</option>
+              </select>
+            </div>
+          </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <label class="inline-flex items-center gap-1.5 text-xs text-pink-900 cursor-pointer">
               <input id="newStickerDiecutCheck" type="checkbox" checked class="accent-pink-500" />
@@ -1087,6 +1182,7 @@
       siteTitle: 'Strawberry Castle',
       faviconUrl: '',
       siteSubTitle: '작은 기록과 취향을 모아두는 비밀 아카이브',
+      topNotice: '작은 기록과 취향을 모아두는 비밀 아카이브입니다. 천천히 둘러보시고 방명록에 발자취를 남겨주세요 ♡',
       siteUrl: 'https://example.netlify.app',
       bgTileUrl: '',
       bannerUrl: '',
@@ -1125,6 +1221,11 @@
         '새벽 감성',
         '홈페이지 정비'
       ],
+      diaryCategories: [
+        '일상',
+        '카페·디저트',
+        '기록·취미'
+      ],
       updates: [
         { id: 'u1', date: '2026.12.06', text: '홈페이지 레이아웃과 파스텔 핑크 테마를 새롭게 정비했습니다.' },
         { id: 'u2', date: '2026.12.03', text: '우측 사이드바에 오르골 멜로디 Music Box를 추가했습니다.' },
@@ -1134,8 +1235,10 @@
         {
           id: 'd1',
           date: '2026-12-06',
+          category: '기록·취미',
           title: '나만의 개인 홈페이지를 새로 단장한 날',
-          mood: '맑음 · 설렘',
+          weather: '☀️ 맑음',
+          mood: '♡ 설렘',
           image: 'https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=800&q=80',
           content:
             '오래전부터 꿈꿔왔던 아기자기한 개인 홈페이지를 드디어 완성했다.\n차분한 파스텔 핑크 톤에 깔끔한 창 프레임을 더하고, 좋아하는 오르골 선율까지 담아내니 나만의 비밀 아지트가 생긴 기분이다.\n앞으로 이곳에 소중한 사진들과 일상을 천천히 채워나가야지.'
@@ -1143,8 +1246,10 @@
         {
           id: 'd2',
           date: '2026-12-02',
+          category: '카페·디저트',
           title: '오후 햇살과 딸기 쇼트케이크',
-          mood: '포근함 · 휴식',
+          weather: '⛅ 구름조금',
+          mood: '🍵 평온',
           image: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=800&q=80',
           content:
             '동네 조용한 카페 창가 자리에 앉아 생크림 딸기 케이크와 홍차를 마셨다. 달콤한 디저트와 잔잔한 음악 덕분에 하루의 피로가 부드럽게 풀렸다.'
@@ -1248,9 +1353,30 @@
     let calMonth = 11; // 12월
     let selectedDateFilter = null;
     let activeMediaCategory = 'all';
+    let activeDiaryCategory = 'all';
     let pendingDiaryImageData = '';
     let pendingMediaCoverData = '';
     let pendingStickerData = '';
+
+    const DIARY_WEATHER_OPTIONS = [
+      '☀️ 맑음',
+      '⛅ 구름조금',
+      '☁️ 흐림',
+      '🌧️ 비',
+      '❄️ 눈',
+      '🌙 밤하늘',
+      '🌸 봄바람'
+    ];
+
+    const DIARY_MOOD_OPTIONS = [
+      '♡ 설렘',
+      '☺ 행복',
+      '🍵 평온',
+      '☁️ 차분',
+      '✨ 영감',
+      '😴 나른',
+      '💧 센치'
+    ];
 
     function loadBlogData() {
       try {
@@ -1266,7 +1392,10 @@
             stickers: Array.isArray(parsed.stickers) ? parsed.stickers : [],
             customMoods: Array.isArray(parsed.customMoods) && parsed.customMoods.length > 0
               ? parsed.customMoods
-              : [...DEFAULT_BLOG_DATA.customMoods]
+              : [...DEFAULT_BLOG_DATA.customMoods],
+            diaryCategories: Array.isArray(parsed.diaryCategories) && parsed.diaryCategories.length > 0
+              ? parsed.diaryCategories
+              : [...DEFAULT_BLOG_DATA.diaryCategories]
           };
         }
       } catch (e) {
@@ -1296,6 +1425,7 @@
       renderCalendar();
       renderHome();
       renderAbout();
+      renderDiaryCategories();
       renderDiary();
       renderCustomMoodOptions();
       renderMicroblog();
@@ -1400,11 +1530,15 @@
         document.body.style.backgroundImage =
           'radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px), radial-gradient(var(--bg-dot) 1.5px, var(--bg-base) 1.5px)';
         document.body.style.backgroundSize = '18px 18px';
-        document.body.style.backgroundPosition = '0 0, 9px 9px';
+        document.body.style.backgroundRepeat = 'repeat';
       }
 
-      // 상단 타이틀 & 배너
+      // 상단 타이틀 & 배너 & Notice 티커
       document.title = blogData.siteTitle;
+      const noticeEl = document.getElementById('topNoticeMarquee');
+      if (noticeEl) {
+        noticeEl.textContent = blogData.topNotice || DEFAULT_BLOG_DATA.topNotice;
+      }
       document.getElementById('siteMainTitle').textContent = blogData.siteTitle;
       document.getElementById('siteSubTitle').textContent = blogData.siteSubTitle;
       document.getElementById('footerSiteName').textContent = blogData.siteTitle;
@@ -1636,7 +1770,7 @@
     }
 
     /* ==========================================================================
-       스티커 데코 오버레이 렌더링 & 마우스 드래그 이동 (SVG feMorphology 윤곽선 필터)
+       스티커 데코 오버레이 렌더링 & 마우스 드래그 이동 (플로팅 & 호버 애니메이션 지원)
        ========================================================================== */
     function renderStickers() {
       const layer = document.getElementById('stickerOverlayLayer');
@@ -1655,25 +1789,33 @@
           st.yPx = Math.round(((Number(st.y) || 16) / 100) * containerHeight);
         }
 
-        const pointerClass = isAdmin ? 'pointer-events-auto admin-sticker-draggable' : 'pointer-events-none';
+        const pointerClass = isAdmin ? 'pointer-events-auto admin-sticker-draggable' : 'pointer-events-auto';
         const filterClass = st.diecut ? 'sticker-diecut-svg' : 'sticker-shadow-soft';
+        const floatClass = st.floatAnim && st.floatAnim !== 'none' ? `anim-${st.floatAnim}` : '';
+        const hoverClass = st.hoverAnim && st.hoverAnim !== 'none' ? `hover-${st.hoverAnim}` : '';
 
         return `
-          <img
-            src="${escapeHtml(st.src)}"
-            alt="Sticker"
+          <div
             data-sticker-id="${st.id}"
             onmousedown="startStickerDrag(event, '${st.id}')"
             ontouchstart="startStickerDrag(event, '${st.id}')"
-            class="sticker-item ${filterClass} ${pointerClass}"
+            class="sticker-wrapper ${hoverClass} ${pointerClass}"
             style="
               left: ${Number(st.x)}%;
               top: ${Number(st.yPx)}px;
               width: ${Number(st.size)}px;
               transform: translate(-50%, -50%) rotate(${Number(st.rotate || 0)}deg);
             "
-            draggable="false"
-          />
+          >
+            <div class="${floatClass}">
+              <img
+                src="${escapeHtml(st.src)}"
+                alt="Sticker"
+                class="sticker-item ${filterClass}"
+                draggable="false"
+              />
+            </div>
+          </div>
         `;
       }).join('');
     }
@@ -1756,6 +1898,8 @@
         return;
       }
       const diecut = document.getElementById('newStickerDiecutCheck').checked;
+      const floatAnim = document.getElementById('newStickerFloatSelect').value;
+      const hoverAnim = document.getElementById('newStickerHoverSelect').value;
 
       blogData.stickers.push({
         id: 'st' + Date.now(),
@@ -1764,7 +1908,9 @@
         yPx: 195,
         size: 95,
         rotate: 0,
-        diecut
+        diecut,
+        floatAnim,
+        hoverAnim
       });
 
       pendingStickerData = '';
@@ -1802,6 +1948,8 @@
 
       container.innerHTML = blogData.stickers.map((st, idx) => {
         const yPxVal = typeof st.yPx === 'number' ? st.yPx : 195;
+        const floatVal = st.floatAnim || 'none';
+        const hoverVal = st.hoverAnim || 'none';
         return `
         <div class="p-2.5 rounded-lg bg-white border border-pink-200 space-y-2 text-xs">
           <div class="flex items-center justify-between gap-2">
@@ -1815,6 +1963,28 @@
                 <span>흰 테두리</span>
               </label>
               <button type="button" onclick="deleteSticker('${st.id}')" class="btn-retro text-[11px]">삭제</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div>
+              <span class="text-pink-600 block mb-0.5">기본 움직임</span>
+              <select onchange="updateStickerProp('${st.id}', 'floatAnim', this.value)" class="field-select text-[11px] py-1">
+                <option value="none" ${floatVal === 'none' ? 'selected' : ''}>없음 (고정)</option>
+                <option value="float" ${floatVal === 'float' ? 'selected' : ''}>둥실둥실 (위아래)</option>
+                <option value="sway" ${floatVal === 'sway' ? 'selected' : ''}>살랑살랑 (좌우)</option>
+                <option value="pulse" ${floatVal === 'pulse' ? 'selected' : ''}>두근두근 (박동)</option>
+                <option value="blink" ${floatVal === 'blink' ? 'selected' : ''}>반짝반짝 (은은함)</option>
+              </select>
+            </div>
+            <div>
+              <span class="text-pink-600 block mb-0.5">호버 효과</span>
+              <select onchange="updateStickerProp('${st.id}', 'hoverAnim', this.value)" class="field-select text-[11px] py-1">
+                <option value="none" ${hoverVal === 'none' ? 'selected' : ''}>없음</option>
+                <option value="tilt-right" ${hoverVal === 'tilt-right' ? 'selected' : ''}>오른쪽으로 기울기</option>
+                <option value="tilt-left" ${hoverVal === 'tilt-left' ? 'selected' : ''}>왼쪽으로 기울기</option>
+                <option value="hop" ${hoverVal === 'hop' ? 'selected' : ''}>통통 위로 튀기</option>
+                <option value="pop" ${hoverVal === 'pop' ? 'selected' : ''}>살짝 커지기</option>
+              </select>
             </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
@@ -1869,23 +2039,124 @@
     }
 
     /* ==========================================================================
-       PHOTO DIARY
+       PHOTO DIARY (카테고리 분류 & 날씨/기분 아이콘 선택 지원)
        ========================================================================== */
+    function renderDiaryCategories() {
+      const filterBar = document.getElementById('diaryCategoryFilterBar');
+      const manageTags = document.getElementById('diaryCategoryManageTags');
+      const cats = blogData.diaryCategories || [];
+
+      if (filterBar) {
+        const allBtnClass = activeDiaryCategory === 'all' ? 'btn-retro btn-retro-primary' : 'btn-retro';
+        const catBtns = cats.map((cat) => {
+          const isAct = activeDiaryCategory === cat;
+          return `<button onclick="filterDiaryCategory('${escapeHtml(cat)}')" class="btn-retro ${isAct ? 'btn-retro-primary' : ''}">${escapeHtml(cat)}</button>`;
+        }).join('');
+        filterBar.innerHTML = `<button onclick="filterDiaryCategory('all')" class="${allBtnClass}">전체</button>${catBtns}`;
+      }
+
+      if (manageTags) {
+        manageTags.innerHTML = cats.map((cat, idx) => `
+          <button type="button" onclick="removeDiaryCategory(${idx})" class="px-2 py-0.5 rounded-full bg-white border border-pink-300 text-pink-800 text-[11px] hover:bg-rose-100 cursor-pointer" title="클릭하여 삭제">
+            ${escapeHtml(cat)} ×
+          </button>
+        `).join('');
+      }
+    }
+
+    function filterDiaryCategory(cat) {
+      activeDiaryCategory = cat;
+      renderDiaryCategories();
+      renderDiary();
+    }
+
+    function toggleDiaryCategoryManager() {
+      const panel = document.getElementById('diaryCategoryManagerPanel');
+      panel.classList.toggle('hidden');
+      renderDiaryCategories();
+    }
+
+    function addDiaryCategory() {
+      const input = document.getElementById('newDiaryCatInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (blogData.diaryCategories.includes(val)) {
+        showToast('이미 존재하는 카테고리입니다.');
+        return;
+      }
+      blogData.diaryCategories.push(val);
+      input.value = '';
+      saveBlogData();
+      renderDiaryCategories();
+      showToast(`"${val}" 카테고리가 추가되었습니다.`);
+    }
+
+    function removeDiaryCategory(index) {
+      if (blogData.diaryCategories.length <= 1) {
+        showToast('최소 1개 이상의 카테고리가 필요합니다.');
+        return;
+      }
+      const removed = blogData.diaryCategories[index];
+      blogData.diaryCategories.splice(index, 1);
+      if (activeDiaryCategory === removed) {
+        activeDiaryCategory = 'all';
+      }
+      saveBlogData();
+      renderDiaryCategories();
+      renderDiary();
+      showToast('카테고리가 삭제되었습니다.');
+    }
+
+    function renderDiaryIconPickers(selectedWeather, selectedMood) {
+      const weatherContainer = document.getElementById('diaryWeatherPicker');
+      const moodContainer = document.getElementById('diaryMoodPicker');
+      document.getElementById('diaryWeatherInput').value = selectedWeather;
+      document.getElementById('diaryMoodInput').value = selectedMood;
+
+      weatherContainer.innerHTML = DIARY_WEATHER_OPTIONS.map((w) => {
+        const active = w === selectedWeather;
+        return `<button type="button" onclick="selectDiaryWeather('${escapeHtml(w)}')" class="px-2 py-0.5 rounded-full text-[11px] border cursor-pointer transition ${active ? 'bg-pink-500 text-white border-pink-500 font-bold' : 'bg-white text-pink-800 border-pink-200 hover:bg-pink-100'}">${escapeHtml(w)}</button>`;
+      }).join('');
+
+      moodContainer.innerHTML = DIARY_MOOD_OPTIONS.map((m) => {
+        const active = m === selectedMood;
+        return `<button type="button" onclick="selectDiaryMood('${escapeHtml(m)}')" class="px-2 py-0.5 rounded-full text-[11px] border cursor-pointer transition ${active ? 'bg-pink-500 text-white border-pink-500 font-bold' : 'bg-white text-pink-800 border-pink-200 hover:bg-pink-100'}">${escapeHtml(m)}</button>`;
+      }).join('');
+    }
+
+    function selectDiaryWeather(val) {
+      renderDiaryIconPickers(val, document.getElementById('diaryMoodInput').value);
+    }
+
+    function selectDiaryMood(val) {
+      renderDiaryIconPickers(document.getElementById('diaryWeatherInput').value, val);
+    }
+
     function renderDiary() {
       const container = document.getElementById('diaryListContainer');
-      const list = selectedDateFilter
-        ? blogData.diaries.filter((d) => d.date === selectedDateFilter)
-        : blogData.diaries;
+      let list = blogData.diaries;
+      if (activeDiaryCategory !== 'all') {
+        list = list.filter((d) => (d.category || '일상') === activeDiaryCategory);
+      }
+      if (selectedDateFilter) {
+        list = list.filter((d) => d.date === selectedDateFilter);
+      }
 
       if (list.length === 0) {
-        container.innerHTML = `<div class="retro-win p-6 text-center text-xs text-pink-500">등록된 일기가 없습니다.</div>`;
+        container.innerHTML = `<div class="retro-win p-6 text-center text-xs text-pink-500">해당 조건의 일기가 없습니다.</div>`;
         return;
       }
 
-      container.innerHTML = list.map((d) => `
+      container.innerHTML = list.map((d) => {
+        const metaBadges = [d.weather, d.mood].filter(Boolean).join(' · ');
+        return `
         <article class="retro-win">
           <div class="retro-win-bar">
-            <span>${escapeHtml(d.date)} ${d.mood ? `· ${escapeHtml(d.mood)}` : ''}</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span>${escapeHtml(d.date)}</span>
+              ${d.category ? `<span class="px-2 py-0.2 rounded-full bg-white border border-pink-300 text-pink-600 text-[10.5px]">${escapeHtml(d.category)}</span>` : ''}
+              ${metaBadges ? `<span class="font-normal text-pink-700">· ${escapeHtml(metaBadges)}</span>` : ''}
+            </div>
             <div class="win-dots">
               ${isAdmin ? `
                 <button onclick="openDiaryModal('${d.id}')" class="text-[11px] underline mr-1 cursor-pointer">수정</button>
@@ -1904,7 +2175,8 @@
             <p class="text-[13.5px] leading-relaxed whitespace-pre-line">${escapeHtml(d.content)}</p>
           </div>
         </article>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function openDiaryModal(editId = null) {
@@ -1912,13 +2184,20 @@
       document.getElementById('diaryEditId').value = editId || '';
       const previewBox = document.getElementById('diaryImagePreviewBox');
       const previewImg = document.getElementById('diaryImagePreview');
+      const catSelect = document.getElementById('diaryCategoryInput');
+      const cats = blogData.diaryCategories || ['일상'];
+      catSelect.innerHTML = cats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 
       if (editId) {
         const entry = blogData.diaries.find((d) => d.id === editId);
         if (!entry) return;
         document.getElementById('diaryModalTitle').textContent = '일기 수정하기';
         document.getElementById('diaryDateInput').value = entry.date;
-        document.getElementById('diaryMoodInput').value = entry.mood || '';
+        if (entry.category && !cats.includes(entry.category)) {
+          catSelect.innerHTML += `<option value="${escapeHtml(entry.category)}">${escapeHtml(entry.category)}</option>`;
+        }
+        catSelect.value = entry.category || cats[0];
+        renderDiaryIconPickers(entry.weather || DIARY_WEATHER_OPTIONS[0], entry.mood || DIARY_MOOD_OPTIONS[0]);
         document.getElementById('diaryTitleInput').value = entry.title;
         document.getElementById('diaryImageUrlInput').value = entry.image && !entry.image.startsWith('data:') ? entry.image : '';
         document.getElementById('diaryContentInput').value = entry.content;
@@ -1932,7 +2211,8 @@
       } else {
         document.getElementById('diaryModalTitle').textContent = '새 일기 쓰기';
         document.getElementById('diaryDateInput').value = '2026-12-06';
-        document.getElementById('diaryMoodInput').value = '';
+        catSelect.value = cats[0];
+        renderDiaryIconPickers(DIARY_WEATHER_OPTIONS[0], DIARY_MOOD_OPTIONS[0]);
         document.getElementById('diaryTitleInput').value = '';
         document.getElementById('diaryImageUrlInput').value = '';
         document.getElementById('diaryContentInput').value = '';
@@ -1972,19 +2252,23 @@
       event.preventDefault();
       const editId = document.getElementById('diaryEditId').value;
       const date = document.getElementById('diaryDateInput').value;
-      const mood = document.getElementById('diaryMoodInput').value.trim();
+      const category = document.getElementById('diaryCategoryInput').value;
+      const weather = document.getElementById('diaryWeatherInput').value;
+      const mood = document.getElementById('diaryMoodInput').value;
       const title = document.getElementById('diaryTitleInput').value.trim();
       const content = document.getElementById('diaryContentInput').value.trim();
 
       if (editId) {
         const idx = blogData.diaries.findIndex((d) => d.id === editId);
         if (idx !== -1) {
-          blogData.diaries[idx] = { ...blogData.diaries[idx], date, mood, title, image: pendingDiaryImageData, content };
+          blogData.diaries[idx] = { ...blogData.diaries[idx], date, category, weather, mood, title, image: pendingDiaryImageData, content };
         }
       } else {
         blogData.diaries.unshift({
           id: 'd' + Date.now(),
           date,
+          category,
+          weather,
           mood,
           title,
           image: pendingDiaryImageData,
@@ -2384,6 +2668,10 @@
             <input id="editSiteSubTitle" type="text" value="${escapeHtml(blogData.siteSubTitle)}" class="field-input text-xs" />
           </div>
           <div>
+            <label class="text-[11px] font-bold block mb-0.5">상단 공지 티커 문구 (ONLINE 바)</label>
+            <input id="editTopNotice" type="text" value="${escapeHtml(blogData.topNotice || '')}" class="field-input text-xs" />
+          </div>
+          <div>
             <label class="text-[11px] font-bold block mb-0.5">브라우저 탭 아이콘 (Favicon PNG/GIF/ICO URL 또는 파일)</label>
             <div class="flex flex-col sm:flex-row gap-2">
               <input type="file" accept="image/*" onchange="handleFaviconUpload(event)" class="field-input text-xs py-1" />
@@ -2441,6 +2729,7 @@
         blogData.siteTitle = document.getElementById('editSiteTitle').value.trim();
         blogData.siteUrl = document.getElementById('editSiteUrl').value.trim();
         blogData.siteSubTitle = document.getElementById('editSiteSubTitle').value.trim();
+        blogData.topNotice = document.getElementById('editTopNotice').value.trim();
         blogData.faviconUrl = document.getElementById('editFaviconUrl').value.trim();
         blogData.bannerUrl = document.getElementById('editBannerUrl').value.trim();
         blogData.bgTileUrl = document.getElementById('editBgTileUrl').value.trim();
@@ -2455,6 +2744,30 @@
         closeModal('genericEditModal');
         renderHeaderAndSidebars();
         showToast('배너 및 GIF 설정이 저장되었습니다.');
+      };
+      openModal('genericEditModal');
+    }
+
+    function openEditNoticeModal() {
+      document.getElementById('genericModalTitle').textContent = '상단 공지 티커 수정';
+      const form = document.getElementById('genericModalForm');
+      form.innerHTML = `
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">흐르는 안내 문구 (ONLINE 바)</label>
+          <input id="editQuickNotice" type="text" value="${escapeHtml(blogData.topNotice || '')}" class="field-input text-xs" required />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('genericEditModal')" class="btn-retro">취소</button>
+          <button type="submit" class="btn-retro btn-retro-primary">저장</button>
+        </div>
+      `;
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        blogData.topNotice = document.getElementById('editQuickNotice').value.trim();
+        saveBlogData();
+        closeModal('genericEditModal');
+        renderHeaderAndSidebars();
+        showToast('상단 공지 티커가 수정되었습니다.');
       };
       openModal('genericEditModal');
     }
