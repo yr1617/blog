@@ -467,20 +467,22 @@
 
         <!-- 3. Link Me 위젯 (배너 버튼 2개만 유지) -->
         <div class="retro-win">
+        <!-- 3. Link Me 위젯 -->
+        <div class="retro-win">
           <div class="retro-win-bar">
             <span class="font-epixel">Link Me</span>
             <div class="win-dots">
+              <button onclick="openSiteSettingsModal()" class="admin-only hidden text-[11px] underline mr-1 cursor-pointer">edit</button>
               <span class="win-dot">_</span>
               <span class="win-dot">×</span>
             </div>
           </div>
-          <div class="p-2.5 flex items-center justify-center gap-2">
-            <div class="w-[88px] h-[31px] gingham-pattern border border-pink-400 rounded flex items-center justify-center shrink-0">
-              <span class="font-epixel text-[10px] font-bold text-pink-600 bg-white/90 px-1.5 rounded">CASTLE</span>
+          <div class="p-2.5 flex items-center gap-2">
+            <div id="linkMeBannerBox" class="w-[88px] h-[31px] gingham-pattern border border-pink-400 rounded flex items-center justify-center shrink-0 overflow-hidden">
+              <span id="linkMeDefaultBadge" class="font-epixel text-[10px] font-bold text-pink-600 bg-white/90 px-1.5 rounded">CASTLE</span>
+              <img id="linkMeCustomImg" src="" alt="88x31 Banner" class="hidden w-[88px] h-[31px] object-cover" />
             </div>
-            <div class="w-[88px] h-[31px] bg-pink-50 border border-pink-400 rounded flex items-center justify-center shrink-0">
-              <span class="font-epixel text-[10px] font-bold text-pink-500">♡ 2026 ♡</span>
-            </div>
+            <textarea id="linkMeCodeTextarea" readonly rows="2" onclick="this.select()" class="flex-1 min-w-0 h-[31px] resize-none text-[10px] leading-tight p-1 rounded border border-pink-300 bg-pink-50 text-pink-800 font-mono focus:outline-none">&lt;a href="https://example.netlify.app"&gt;&lt;img src="banner.gif"&gt;&lt;/a&gt;</textarea>
           </div>
         </div>
       </aside>
@@ -511,8 +513,15 @@
                 <span id="welcomeHeading">WELCOME TO STRAWBERRY CASTLE</span>
               </div>
               <div class="divider-line">♡ ────── ★ ────── ♡</div>
-              <div id="welcomeBodyText" class="text-[13.5px] leading-relaxed whitespace-pre-line text-center px-2"></div>
-              <div class="divider-line mt-3">· · · ♡ · · ·</div>
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-4 px-2">
+                <img id="welcomeLeftGif" src="" alt="Left Sticker" class="hidden max-w-[110px] max-h-[110px] object-contain shrink-0" />
+                <div id="welcomeBodyText" class="text-[13.5px] leading-relaxed whitespace-pre-line text-center flex-1"></div>
+                <img id="welcomeRightGif" src="" alt="Right Sticker" class="hidden max-w-[110px] max-h-[110px] object-contain shrink-0" />
+              </div>
+              <div id="welcomeDividerBar" class="divider-line mt-3">· · · ♡ · · ·</div>
+              <div id="welcomeDividerGifBox" class="hidden my-2 flex justify-center">
+                <img id="welcomeDividerGif" src="" alt="Divider" class="max-h-10 object-contain" />
+              </div>
 
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-dashed border-pink-200">
                 <button onclick="switchTab('diary')" class="btn-retro justify-center py-1.5">사진 일기장</button>
@@ -813,6 +822,20 @@
             </div>
           </div>
         </div>
+
+        <!-- 4. 사이드바 GIF / 픽셀 장식 위젯 -->
+        <div id="sidebarGraphicWin" class="retro-win hidden">
+          <div class="retro-win-bar">
+            <span class="font-epixel" id="sidebarGraphicTitle">Goodies</span>
+            <div class="win-dots">
+              <button onclick="openSiteSettingsModal()" class="admin-only hidden text-[11px] underline mr-1 cursor-pointer">edit</button>
+              <span class="win-dot">♡</span>
+            </div>
+          </div>
+          <div class="p-2.5 flex flex-col items-center gap-2">
+            <img id="sidebarGraphicImg" src="" alt="Sidebar Graphic" class="max-w-full rounded border border-pink-200 object-contain" />
+          </div>
+        </div>
       </aside>
     </div>
 
@@ -984,7 +1007,15 @@
       password: 'castle1234',
       siteTitle: 'Strawberry Castle',
       siteSubTitle: '작은 기록과 취향을 모아두는 비밀 아카이브',
+      siteUrl: 'https://example.netlify.app',
+      bgTileUrl: '',
       bannerUrl: '',
+      linkBannerUrl: '',
+      welcomeLeftGif: '',
+      welcomeRightGif: '',
+      welcomeDividerGif: '',
+      sidebarGraphicTitle: 'Goodies',
+      sidebarGraphicUrl: '',
       hitCounter: 39600,
       welcomeHeading: 'WELCOME TO STRAWBERRY CASTLE',
       welcomeBody:
@@ -1259,12 +1290,79 @@
       document.getElementById('siteSubTitle').textContent = blogData.siteSubTitle;
       document.getElementById('footerSiteName').textContent = blogData.siteTitle;
 
+      // 배경 패턴 GIF/PNG 적용
+      if (blogData.bgTileUrl && blogData.bgTileUrl.trim() !== '') {
+        document.body.style.backgroundImage = `url('${blogData.bgTileUrl.trim()}')`;
+        document.body.style.backgroundSize = 'auto';
+        document.body.style.backgroundRepeat = 'repeat';
+      } else {
+        document.body.style.backgroundImage = '';
+        document.body.style.backgroundSize = '';
+        document.body.style.backgroundRepeat = '';
+      }
+
       const bannerImg = document.getElementById('bannerCustomImg');
       if (blogData.bannerUrl && blogData.bannerUrl.trim() !== '') {
         bannerImg.src = blogData.bannerUrl;
         bannerImg.classList.remove('hidden');
       } else {
         bannerImg.classList.add('hidden');
+      }
+
+      // Link Me 88x31 배너 & HTML 코드 갱신
+      const siteUrl = (blogData.siteUrl || 'https://example.netlify.app').trim();
+      const linkImg = document.getElementById('linkMeCustomImg');
+      const linkBadge = document.getElementById('linkMeDefaultBadge');
+      const linkTextarea = document.getElementById('linkMeCodeTextarea');
+      if (blogData.linkBannerUrl && blogData.linkBannerUrl.trim() !== '') {
+        linkImg.src = blogData.linkBannerUrl.trim();
+        linkImg.classList.remove('hidden');
+        linkBadge.classList.add('hidden');
+        linkTextarea.value = `<a href="${siteUrl}"><img src="${blogData.linkBannerUrl.trim()}" alt="${blogData.siteTitle}"></a>`;
+      } else {
+        linkImg.classList.add('hidden');
+        linkBadge.classList.remove('hidden');
+        linkTextarea.value = `<a href="${siteUrl}"><img src="banner.gif" alt="${blogData.siteTitle}"></a>`;
+      }
+
+      // Welcome GIF 스티커 & 구분선 적용
+      const leftGif = document.getElementById('welcomeLeftGif');
+      if (blogData.welcomeLeftGif && blogData.welcomeLeftGif.trim() !== '') {
+        leftGif.src = blogData.welcomeLeftGif.trim();
+        leftGif.classList.remove('hidden');
+      } else {
+        leftGif.classList.add('hidden');
+      }
+
+      const rightGif = document.getElementById('welcomeRightGif');
+      if (blogData.welcomeRightGif && blogData.welcomeRightGif.trim() !== '') {
+        rightGif.src = blogData.welcomeRightGif.trim();
+        rightGif.classList.remove('hidden');
+      } else {
+        rightGif.classList.add('hidden');
+      }
+
+      const divGifBox = document.getElementById('welcomeDividerGifBox');
+      const divGif = document.getElementById('welcomeDividerGif');
+      const divTextBar = document.getElementById('welcomeDividerBar');
+      if (blogData.welcomeDividerGif && blogData.welcomeDividerGif.trim() !== '') {
+        divGif.src = blogData.welcomeDividerGif.trim();
+        divGifBox.classList.remove('hidden');
+        divTextBar.classList.add('hidden');
+      } else {
+        divGifBox.classList.add('hidden');
+        divTextBar.classList.remove('hidden');
+      }
+
+      // 우측 사이드바 GIF 장식 위젯
+      const sideGraphicWin = document.getElementById('sidebarGraphicWin');
+      const sideGraphicImg = document.getElementById('sidebarGraphicImg');
+      document.getElementById('sidebarGraphicTitle').textContent = blogData.sidebarGraphicTitle || 'Goodies';
+      if (blogData.sidebarGraphicUrl && blogData.sidebarGraphicUrl.trim() !== '') {
+        sideGraphicImg.src = blogData.sidebarGraphicUrl.trim();
+        sideGraphicWin.classList.remove('hidden');
+      } else {
+        sideGraphicWin.classList.add('hidden');
       }
 
       document.getElementById('profileDisplayName').textContent = blogData.profile.name;
@@ -1934,26 +2032,66 @@
        범용 수정 모달 (배너, 환영글, 프로필, 상태, 소개글, 업데이트, 방명록 답글)
        ========================================================================== */
     function openSiteSettingsModal() {
-      document.getElementById('genericModalTitle').textContent = '배너 및 기본 설정';
+      document.getElementById('genericModalTitle').textContent = '배너 · GIF 스티커 · 기본 설정';
       const form = document.getElementById('genericModalForm');
       form.innerHTML = `
-        <div>
-          <label class="text-[11px] font-bold block mb-0.5">사이트 메인 타이틀</label>
-          <input id="editSiteTitle" type="text" value="${escapeHtml(blogData.siteTitle)}" class="field-input text-xs" required />
+        <div class="max-h-[70vh] overflow-y-auto pr-1 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold block mb-0.5">사이트 메인 타이틀</label>
+              <input id="editSiteTitle" type="text" value="${escapeHtml(blogData.siteTitle)}" class="field-input text-xs" required />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold block mb-0.5">배포 사이트 주소 (Netlify URL)</label>
+              <input id="editSiteUrl" type="text" value="${escapeHtml(blogData.siteUrl || '')}" placeholder="https://내사이트.netlify.app" class="field-input text-xs" />
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold block mb-0.5">서브 타이틀</label>
+            <input id="editSiteSubTitle" type="text" value="${escapeHtml(blogData.siteSubTitle)}" class="field-input text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold block mb-0.5">상단 헤더 배너 GIF/PNG URL</label>
+            <input id="editBannerUrl" type="text" value="${escapeHtml(blogData.bannerUrl || '')}" placeholder="https://.../banner.gif" class="field-input text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold block mb-0.5">배경 반복 패턴 GIF/PNG URL (비워두면 기본 도트)</label>
+            <input id="editBgTileUrl" type="text" value="${escapeHtml(blogData.bgTileUrl || '')}" placeholder="https://.../bg-tile.gif" class="field-input text-xs" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold block mb-0.5">Welcome 왼쪽 스티커 GIF/PNG</label>
+              <input id="editWelcomeLeftGif" type="text" value="${escapeHtml(blogData.welcomeLeftGif || '')}" placeholder="https://.../sticker1.gif" class="field-input text-xs" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold block mb-0.5">Welcome 오른쪽 스티커 GIF/PNG</label>
+              <input id="editWelcomeRightGif" type="text" value="${escapeHtml(blogData.welcomeRightGif || '')}" placeholder="https://.../sticker2.gif" class="field-input text-xs" />
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold block mb-0.5">Welcome 하단 픽셀 구분선 GIF/PNG URL</label>
+            <input id="editWelcomeDividerGif" type="text" value="${escapeHtml(blogData.welcomeDividerGif || '')}" placeholder="https://.../divider.gif" class="field-input text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold block mb-0.5">Link Me 88x31 배너 GIF/PNG URL</label>
+            <input id="editLinkBannerUrl" type="text" value="${escapeHtml(blogData.linkBannerUrl || '')}" placeholder="https://.../88x31.gif" class="field-input text-xs" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="text-[11px] font-bold block mb-0.5">우측 위젯 제목</label>
+              <input id="editSideGraphicTitle" type="text" value="${escapeHtml(blogData.sidebarGraphicTitle || 'Goodies')}" class="field-input text-xs" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="text-[11px] font-bold block mb-0.5">우측 위젯 GIF/PNG URL</label>
+              <input id="editSideGraphicUrl" type="text" value="${escapeHtml(blogData.sidebarGraphicUrl || '')}" placeholder="https://.../widget.gif" class="field-input text-xs" />
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold block mb-0.5">관리자 비밀번호 변경</label>
+            <input id="editAdminPw" type="text" value="${escapeHtml(blogData.password)}" class="field-input text-xs" required />
+          </div>
         </div>
-        <div>
-          <label class="text-[11px] font-bold block mb-0.5">서브 타이틀</label>
-          <input id="editSiteSubTitle" type="text" value="${escapeHtml(blogData.siteSubTitle)}" class="field-input text-xs" />
-        </div>
-        <div>
-          <label class="text-[11px] font-bold block mb-0.5">상단 배너 이미지 URL (비워두면 기본 체크 배너)</label>
-          <input id="editBannerUrl" type="text" value="${escapeHtml(blogData.bannerUrl)}" placeholder="https://..." class="field-input text-xs" />
-        </div>
-        <div>
-          <label class="text-[11px] font-bold block mb-0.5">관리자 비밀번호 변경</label>
-          <input id="editAdminPw" type="text" value="${escapeHtml(blogData.password)}" class="field-input text-xs" required />
-        </div>
-        <div class="flex justify-end gap-2 pt-1">
+        <div class="flex justify-end gap-2 pt-2 border-t border-pink-100">
           <button type="button" onclick="closeModal('genericEditModal')" class="btn-retro">취소</button>
           <button type="submit" class="btn-retro btn-retro-primary">저장</button>
         </div>
@@ -1961,13 +2099,21 @@
       form.onsubmit = (e) => {
         e.preventDefault();
         blogData.siteTitle = document.getElementById('editSiteTitle').value.trim();
+        blogData.siteUrl = document.getElementById('editSiteUrl').value.trim();
         blogData.siteSubTitle = document.getElementById('editSiteSubTitle').value.trim();
         blogData.bannerUrl = document.getElementById('editBannerUrl').value.trim();
+        blogData.bgTileUrl = document.getElementById('editBgTileUrl').value.trim();
+        blogData.welcomeLeftGif = document.getElementById('editWelcomeLeftGif').value.trim();
+        blogData.welcomeRightGif = document.getElementById('editWelcomeRightGif').value.trim();
+        blogData.welcomeDividerGif = document.getElementById('editWelcomeDividerGif').value.trim();
+        blogData.linkBannerUrl = document.getElementById('editLinkBannerUrl').value.trim();
+        blogData.sidebarGraphicTitle = document.getElementById('editSideGraphicTitle').value.trim() || 'Goodies';
+        blogData.sidebarGraphicUrl = document.getElementById('editSideGraphicUrl').value.trim();
         blogData.password = document.getElementById('editAdminPw').value.trim() || 'castle1234';
         saveBlogData();
         closeModal('genericEditModal');
         renderHeaderAndSidebars();
-        showToast('사이트 기본 설정이 저장되었습니다.');
+        showToast('배너 및 GIF 설정이 저장되었습니다.');
       };
       openModal('genericEditModal');
     }
@@ -2198,7 +2344,7 @@
     }
 
     /* ==========================================================================
-       단일 오디오 컨트롤러 기반 Music Box (음원 중복 재생 원천 차단)
+       단일 오디오 컨트롤러 기반 Music Box (다채로운 음색/화음 & 중복 재생 원천 차단)
        ========================================================================== */
     const MusicBoxController = (() => {
       let audioCtx = null;
@@ -2208,21 +2354,75 @@
       let stepIndex = 0;
       let activeNodes = new Set();
 
+      // 트랙별로 파형(wave), 멜로디, 베이스/화음, 박자 길이를 완전히 다르게 설계
       const tracks = [
         {
           title: '01. Strawberry Orgel',
-          tempo: 400,
-          notes: [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46, 523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 659.25, 587.33]
+          tempo: 360,
+          wave: 'sine',
+          bassWave: 'sine',
+          decay: 0.65,
+          gainLevel: 0.055,
+          // 맑고 영롱한 오르골 멜로디 + 저음 받침
+          steps: [
+            { m: 659.25, b: 261.63 }, { m: 783.99 }, { m: 1046.50 }, { m: 987.77 },
+            { m: 880.00, b: 220.00 }, { m: 659.25 }, { m: 783.99 }, { m: null },
+            { m: 698.46, b: 174.61 }, { m: 880.00 }, { m: 1046.50 }, { m: 880.00 },
+            { m: 783.99, b: 196.00 }, { m: 659.25 }, { m: 587.33 }, { m: null }
+          ]
         },
         {
-          title: '02. Sakura Music Box',
-          tempo: 430,
-          notes: [440.0, 493.88, 523.25, 493.88, 440.0, 493.88, 523.25, 659.25, 587.33, 523.25, 493.88, 440.0, 392.0, 440.0, 493.88, 523.25]
+          title: '02. Retro Game Town',
+          tempo: 210,
+          wave: 'triangle',
+          bassWave: 'square',
+          decay: 0.24,
+          gainLevel: 0.045,
+          // 경쾌하게 통통 튀는 레트로 칩튠 마을 브금
+          steps: [
+            { m: 523.25, b: 130.81 }, { m: null }, { m: 659.25, b: 196.00 }, { m: 783.99 },
+            { m: 1046.50, b: 130.81 }, { m: 783.99 }, { m: 659.25, b: 196.00 }, { m: null },
+            { m: 587.33, b: 146.83 }, { m: 698.46 }, { m: 880.00, b: 220.00 }, { m: 987.77 },
+            { m: 783.99, b: 196.00 }, { m: null }, { m: 587.33, b: 196.00 }, { m: null }
+          ]
         },
         {
-          title: '03. Evening Waltz',
-          tempo: 380,
-          notes: [659.25, 783.99, 987.77, 783.99, 659.25, 587.33, 523.25, 587.33, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33, 523.25, 493.88]
+          title: '03. Rainy Lo-Fi Rhodes',
+          tempo: 480,
+          wave: 'sine',
+          bassWave: 'triangle',
+          decay: 1.15,
+          gainLevel: 0.045,
+          // 나른하고 재지한 로파이 코드(화음) 진행
+          steps: [
+            { chord: [261.63, 329.63, 392.00, 493.88], m: 659.25 },
+            { m: 587.33 },
+            { m: 493.88 },
+            { m: null },
+            { chord: [220.00, 261.63, 329.63, 392.00], m: 523.25 },
+            { m: 493.88 },
+            { m: 440.00 },
+            { m: 392.00 },
+            { chord: [174.61, 220.00, 261.63, 329.63], m: 440.00 },
+            { m: 523.25 },
+            { chord: [196.00, 246.94, 293.66, 349.23], m: 493.88 },
+            { m: 392.00 }
+          ]
+        },
+        {
+          title: '04. Midnight Dream Waltz',
+          tempo: 340,
+          wave: 'sine',
+          bassWave: 'triangle',
+          decay: 0.85,
+          gainLevel: 0.05,
+          // 3/4박자(쿵-짝-짝) 몽환적인 밤의 왈츠
+          steps: [
+            { m: 587.33, b: 146.83 }, { chord: [293.66, 349.23] }, { chord: [293.66, 349.23] },
+            { m: 698.46, b: 146.83 }, { chord: [293.66, 349.23] }, { m: 880.00 },
+            { m: 783.99, b: 130.81 }, { chord: [261.63, 329.63] }, { chord: [261.63, 329.63] },
+            { m: 659.25, b: 196.00 }, { chord: [246.94, 293.66] }, { m: 587.33 }
+          ]
         }
       ];
 
@@ -2241,17 +2441,18 @@
         activeNodes.clear();
       }
 
-      function playSingleNote(freq) {
-        if (!audioCtx || !isPlaying) return;
+      function triggerTone(freq, waveType, peakGain, duration) {
+        if (!audioCtx || !isPlaying || !freq) return;
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
 
-        osc.type = 'sine';
+        osc.type = waveType;
         osc.frequency.setValueAtTime(freq, now);
 
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peakGain, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -2268,7 +2469,22 @@
         };
 
         osc.start(now);
-        osc.stop(now + 0.56);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playStep(track, step) {
+        if (!step) return;
+        if (step.m) {
+          triggerTone(step.m, track.wave, track.gainLevel, track.decay);
+        }
+        if (step.b) {
+          triggerTone(step.b, track.bassWave, track.gainLevel * 0.65, track.decay * 1.1);
+        }
+        if (Array.isArray(step.chord)) {
+          step.chord.forEach((cFreq) => {
+            triggerTone(cFreq, track.bassWave, track.gainLevel * 0.35, track.decay * 1.25);
+          });
+        }
       }
 
       function updateUI() {
@@ -2302,12 +2518,12 @@
         updateUI();
 
         const currentTrack = tracks[trackIndex];
-        playSingleNote(currentTrack.notes[stepIndex % currentTrack.notes.length]);
+        playStep(currentTrack, currentTrack.steps[stepIndex % currentTrack.steps.length]);
         stepIndex++;
 
         timerId = setInterval(() => {
           if (!isPlaying) return;
-          playSingleNote(currentTrack.notes[stepIndex % currentTrack.notes.length]);
+          playStep(currentTrack, currentTrack.steps[stepIndex % currentTrack.steps.length]);
           stepIndex++;
         }, currentTrack.tempo);
       }
