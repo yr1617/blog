@@ -1132,6 +1132,10 @@
           </div>
         </div>
         <div>
+          <label class="text-[11px] font-bold block mb-0.5">유튜브 링크 (선택 · 특히 음악 컬렉션에서 바로 듣기 연결)</label>
+          <input id="mediaYoutubeUrlInput" type="url" placeholder="https://www.youtube.com/watch?v=... 또는 https://youtu.be/..." class="field-input text-xs" />
+        </div>
+        <div id="mediaReviewFieldWrap">
           <label class="text-[11px] font-bold block mb-0.5">감상 메모 *</label>
           <textarea id="mediaReviewInput" rows="4" required placeholder="감상평을 자유롭게 남겨보세요..." class="field-textarea text-xs"></textarea>
         </div>
@@ -1344,7 +1348,8 @@
           rating: 5,
           date: '2026-11-28',
           cover: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=400&q=80',
-          review: '조용한 밤에 틀어두면 작은 카페에 앉아 있는 것처럼 마음이 차분해지는 재즈 피아노 앨범.'
+          youtubeUrl: 'https://www.youtube.com/watch?v=dH3GSrCmzC8',
+          review: ''
         },
         {
           id: 'med4',
@@ -1355,6 +1360,39 @@
           date: '2026-11-24',
           cover: 'https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=400&q=80',
           review: '계절이 바뀔 때마다 섬을 꾸미고 주민들과 소소하게 대화를 나누는 시간이 큰 힐링이 된다.'
+        },
+        {
+          id: 'med5',
+          category: 'music',
+          title: 'In Rainbows',
+          creator: 'Radiohead',
+          rating: 5,
+          date: '2026-11-20',
+          cover: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=400&q=80',
+          youtubeUrl: 'https://www.youtube.com/watch?v=HsM_VmN6ytk',
+          review: ''
+        },
+        {
+          id: 'med6',
+          category: 'music',
+          title: 'The Velvet Underground & Nico',
+          creator: 'The Velvet Underground',
+          rating: 5,
+          date: '2026-11-15',
+          cover: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=400&q=80',
+          youtubeUrl: '',
+          review: ''
+        },
+        {
+          id: 'med7',
+          category: 'music',
+          title: 'Songs of Leonard Cohen',
+          creator: 'Leonard Cohen',
+          rating: 5,
+          date: '2026-11-10',
+          cover: 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=400&q=80',
+          youtubeUrl: '',
+          review: ''
         }
       ],
       guestbooks: [
@@ -2544,8 +2582,77 @@
     }
 
     /* ==========================================================================
-       MEDIA LOG (책 표지 / 영화 포스터 / 앨범 커버)
+       MEDIA LOG (책 표지 / 영화 포스터 / 앨범 커버 컬렉션 + 유튜브 링크)
        ========================================================================== */
+    function toggleMediaReviewFieldByCategory() {
+      const cat = document.getElementById('mediaCategoryInput').value;
+      const reviewWrap = document.getElementById('mediaReviewFieldWrap');
+      const reviewInput = document.getElementById('mediaReviewInput');
+      if (cat === 'music') {
+        reviewWrap.classList.add('hidden');
+        reviewInput.removeAttribute('required');
+      } else {
+        reviewWrap.classList.remove('hidden');
+        reviewInput.setAttribute('required', 'required');
+      }
+    }
+
+    function renderMusicAlbumGrid(musicItems) {
+      return `
+        <div class="retro-win">
+          <div class="retro-win-bar">
+            <span class="font-epixel">Music Collection (${musicItems.length})</span>
+            <div class="win-dots"><span class="win-dot">♪</span></div>
+          </div>
+          <div class="p-3.5">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              ${musicItems.map((item) => {
+                const hasYt = item.youtubeUrl && item.youtubeUrl.trim() !== '';
+                const coverSrc = item.cover || 'https://placehold.co/300x300/ffe6f0/a63a67?text=ALBUM';
+                return `
+                  <div class="group flex flex-col">
+                    <div class="relative aspect-square w-full rounded-lg overflow-hidden border border-pink-300 bg-pink-50 shadow-2xs">
+                      ${hasYt ? `
+                        <a href="${escapeHtml(item.youtubeUrl)}" target="_blank" rel="noopener noreferrer" title="YouTube에서 듣기: ${escapeHtml(item.title)}" class="block w-full h-full">
+                          <img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" onerror="this.src='https://placehold.co/300x300/ffe6f0/a63a67?text=ALBUM'" />
+                        </a>
+                      ` : `
+                        <img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" onerror="this.src='https://placehold.co/300x300/ffe6f0/a63a67?text=ALBUM'" />
+                      `}
+
+                      ${hasYt ? `
+                        <a href="${escapeHtml(item.youtubeUrl)}" target="_blank" rel="noopener noreferrer" title="YouTube 링크 열기" class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-white/95 border border-pink-300 text-pink-600 font-epixel text-[10px] font-bold shadow-xs hover:bg-pink-500 hover:text-white transition flex items-center gap-0.5">
+                          <svg viewBox="0 0 12 12" class="w-2.5 h-2.5 fill-current"><path d="M3 2.2l6.5 3.8L3 9.8V2.2z"/></svg>
+                          <span>YT</span>
+                        </a>
+                      ` : ''}
+
+                      ${isAdmin ? `
+                        <div class="absolute top-1.5 right-1.5 flex gap-1 bg-white/90 backdrop-blur-xs px-1.5 py-0.5 rounded border border-pink-200 text-[10px]">
+                          <button type="button" onclick="openMediaModal('${item.id}')" class="text-pink-700 underline cursor-pointer">수정</button>
+                          <button type="button" onclick="deleteMediaEntry('${item.id}')" class="text-rose-600 underline cursor-pointer">삭제</button>
+                        </div>
+                      ` : ''}
+                    </div>
+                    <div class="mt-1.5 text-center px-0.5">
+                      ${hasYt ? `
+                        <a href="${escapeHtml(item.youtubeUrl)}" target="_blank" rel="noopener noreferrer" class="block text-xs font-bold text-pink-900 hover:text-pink-600 underline decoration-pink-300 truncate" title="${escapeHtml(item.title)}">
+                          ${escapeHtml(item.title)}
+                        </a>
+                      ` : `
+                        <div class="text-xs font-bold text-pink-900 truncate" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div>
+                      `}
+                      <div class="text-[11px] text-pink-500 truncate" title="${escapeHtml(item.creator)}">${escapeHtml(item.creator)}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function filterMediaCategory(cat) {
       activeMediaCategory = cat;
       document.querySelectorAll('.media-cat-btn').forEach((btn) => {
@@ -2569,14 +2676,22 @@
       }
 
       if (list.length === 0) {
-        container.innerHTML = `<div class="retro-win p-6 text-center text-xs text-pink-500">해당 분류의 감상 기록이 없습니다.</div>`;
+        container.innerHTML = `<div class="retro-win p-6 text-center text-xs text-pink-500">해당 분류의 기록이 없습니다.</div>`;
+        return;
+      }
+
+      if (activeMediaCategory === 'music') {
+        container.innerHTML = renderMusicAlbumGrid(list);
         return;
       }
 
       const catLabels = { book: 'BOOK', movie: 'MOVIE', music: 'MUSIC', game: 'GAME' };
+      const nonMusicList = activeMediaCategory === 'all' ? list.filter((i) => i.category !== 'music') : list;
+      const musicInAll = activeMediaCategory === 'all' ? list.filter((i) => i.category === 'music') : [];
 
-      container.innerHTML = list.map((item) => {
+      let html = nonMusicList.map((item) => {
         const stars = '★'.repeat(Number(item.rating) || 5) + '☆'.repeat(5 - (Number(item.rating) || 5));
+        const hasYt = item.youtubeUrl && item.youtubeUrl.trim() !== '';
         return `
           <article class="retro-win">
             <div class="retro-win-bar">
@@ -2597,16 +2712,25 @@
               ` : ''}
               <div class="flex-1 min-w-0 space-y-1.5">
                 <div class="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 class="text-base font-bold text-pink-900">${escapeHtml(item.title)}</h3>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="text-base font-bold text-pink-900">${escapeHtml(item.title)}</h3>
+                    ${hasYt ? `<a href="${escapeHtml(item.youtubeUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.2 rounded-full bg-pink-100 border border-pink-300 text-pink-600 font-epixel text-[10px] hover:bg-pink-400 hover:text-white transition">▶ YouTube</a>` : ''}
+                  </div>
                   <span class="text-xs text-pink-500 tracking-wider">${stars}</span>
                 </div>
                 <div class="text-xs text-pink-600 font-medium">${escapeHtml(item.creator)}</div>
-                <p class="text-[13px] leading-relaxed whitespace-pre-line pt-1 border-t border-dashed border-pink-100">${escapeHtml(item.review)}</p>
+                ${item.review ? `<p class="text-[13px] leading-relaxed whitespace-pre-line pt-1 border-t border-dashed border-pink-100">${escapeHtml(item.review)}</p>` : ''}
               </div>
             </div>
           </article>
         `;
       }).join('');
+
+      if (musicInAll.length > 0) {
+        html += renderMusicAlbumGrid(musicInAll);
+      }
+
+      container.innerHTML = html;
     }
 
     function openMediaModal(editId = null) {
@@ -2614,18 +2738,21 @@
       document.getElementById('mediaEditId').value = editId || '';
       const previewBox = document.getElementById('mediaCoverPreviewBox');
       const previewImg = document.getElementById('mediaCoverPreview');
+      const catSelect = document.getElementById('mediaCategoryInput');
+      catSelect.onchange = toggleMediaReviewFieldByCategory;
 
       if (editId) {
         const item = blogData.mediaLogs.find((m) => m.id === editId);
         if (!item) return;
-        document.getElementById('mediaModalTitle').textContent = '감상 기록 수정';
-        document.getElementById('mediaCategoryInput').value = item.category;
+        document.getElementById('mediaModalTitle').textContent = '기록 수정';
+        catSelect.value = item.category;
         document.getElementById('mediaRatingInput').value = String(item.rating || 5);
         document.getElementById('mediaDateInput').value = item.date || '2026-12-06';
         document.getElementById('mediaTitleInput').value = item.title;
         document.getElementById('mediaCreatorInput').value = item.creator;
         document.getElementById('mediaCoverUrlInput').value = item.cover && !item.cover.startsWith('data:') ? item.cover : '';
-        document.getElementById('mediaReviewInput').value = item.review;
+        document.getElementById('mediaYoutubeUrlInput').value = item.youtubeUrl || '';
+        document.getElementById('mediaReviewInput').value = item.review || '';
         if (item.cover) {
           pendingMediaCoverData = item.cover;
           previewImg.src = item.cover;
@@ -2634,16 +2761,18 @@
           previewBox.classList.add('hidden');
         }
       } else {
-        document.getElementById('mediaModalTitle').textContent = '새 감상 기록 추가';
-        document.getElementById('mediaCategoryInput').value = 'book';
+        document.getElementById('mediaModalTitle').textContent = '새 기록 추가';
+        catSelect.value = activeMediaCategory !== 'all' ? activeMediaCategory : 'book';
         document.getElementById('mediaRatingInput').value = '5';
         document.getElementById('mediaDateInput').value = '2026-12-06';
         document.getElementById('mediaTitleInput').value = '';
         document.getElementById('mediaCreatorInput').value = '';
         document.getElementById('mediaCoverUrlInput').value = '';
+        document.getElementById('mediaYoutubeUrlInput').value = '';
         document.getElementById('mediaReviewInput').value = '';
         previewBox.classList.add('hidden');
       }
+      toggleMediaReviewFieldByCategory();
       openModal('mediaModal');
     }
 
@@ -2682,12 +2811,13 @@
       const date = document.getElementById('mediaDateInput').value;
       const title = document.getElementById('mediaTitleInput').value.trim();
       const creator = document.getElementById('mediaCreatorInput').value.trim();
-      const review = document.getElementById('mediaReviewInput').value.trim();
+      const youtubeUrl = document.getElementById('mediaYoutubeUrlInput').value.trim();
+      const review = category === 'music' ? '' : document.getElementById('mediaReviewInput').value.trim();
 
       if (editId) {
         const idx = blogData.mediaLogs.findIndex((m) => m.id === editId);
         if (idx !== -1) {
-          blogData.mediaLogs[idx] = { ...blogData.mediaLogs[idx], category, rating, date, title, creator, cover: pendingMediaCoverData, review };
+          blogData.mediaLogs[idx] = { ...blogData.mediaLogs[idx], category, rating, date, title, creator, cover: pendingMediaCoverData, youtubeUrl, review };
         }
       } else {
         blogData.mediaLogs.unshift({
@@ -2698,6 +2828,7 @@
           title,
           creator,
           cover: pendingMediaCoverData,
+          youtubeUrl,
           review
         });
       }
@@ -2705,7 +2836,7 @@
       saveBlogData();
       closeModal('mediaModal');
       renderAll();
-      showToast('감상 기록이 저장되었습니다.');
+      showToast('기록이 저장되었습니다.');
     }
 
     function deleteMediaEntry(id) {
