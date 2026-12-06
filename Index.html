@@ -880,17 +880,17 @@
             </div>
           </div>
 
-          <!-- 홈 하단 Moodboard 윈도우 -->
+          <!-- 홈 하단 Wishlist 윈도우 -->
           <div class="retro-win">
             <div class="retro-win-bar">
-              <span class="font-epixel">Moodboard</span>
+              <span class="font-epixel">Wishlist</span>
               <div class="win-dots">
-                <button onclick="openMoodboardModal()" class="admin-only hidden text-[11px] underline mr-1 cursor-pointer">+추가</button>
-                <span class="win-dot"><svg viewBox="0 0 10 10"><path d="M5 8.2C2.2 6.4 1.5 4.9 1.5 3.6 1.5 2.5 2.4 1.8 3.3 1.8c.7 0 1.3.4 1.7 1 .4-.6 1-.1 1.7-1 .9 0 1.8.7 1.8 1.8 0 1.3-.7 2.8-3.5 4.6Z" fill="currentColor"/></svg></span>
+                <button onclick="openWishlistModal()" class="admin-only hidden text-[11px] underline mr-1 cursor-pointer">+추가</button>
+                <span class="win-dot"><svg viewBox="0 0 10 10"><path d="M5 1.3l1.1 2.3 2.5.4-1.8 1.8.4 2.5L5 7.1 2.8 8.3l.4-2.5-1.8-1.8 2.5-.4L5 1.3Z" fill="currentColor"/></svg></span>
               </div>
             </div>
             <div class="p-3">
-              <div id="moodboardGridContainer" class="columns-2 sm:columns-3 gap-2 space-y-2"></div>
+              <div id="wishlistGridContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
             </div>
           </div>
         </section>
@@ -1358,7 +1358,7 @@
         </div>
         <div id="mediaReviewFieldWrap">
           <label class="text-[11px] font-bold block mb-0.5">감상 메모 *</label>
-          <textarea id="mediaReviewInput" rows="4" required placeholder="감상평을 자유롭게 남겨보세요..." class="field-textarea text-xs"></textarea>
+          <textarea id="mediaReviewInput" rows="4" placeholder="감상평이나 인상 깊었던 구절을 적어보세요..." class="field-textarea text-xs"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-1">
           <button type="button" onclick="closeModal('mediaModal')" class="btn-retro">취소</button>
@@ -1368,42 +1368,39 @@
     </div>
   </div>
 
-  <!-- 무드보드 이미지 추가 모달 -->
-  <div id="moodboardModal" class="fixed inset-0 z-50 hidden bg-pink-950/35 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+  <!-- 위시리스트 항목 추가/수정 모달 -->
+  <div id="wishlistModal" class="fixed inset-0 z-50 hidden bg-pink-950/35 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="retro-win w-full max-w-md shadow-xl my-auto">
       <div class="retro-win-bar">
-        <span>무드보드 이미지 추가</span>
-        <button onclick="closeModal('moodboardModal')" class="win-dot cursor-pointer"><svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        <span id="wishlistModalTitle">위시리스트 항목 추가</span>
+        <button onclick="closeModal('wishlistModal')" class="win-dot cursor-pointer"><svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
       </div>
-      <form onsubmit="saveMoodboardItem(event)" class="p-4 space-y-2.5">
+      <form onsubmit="saveWishlistItem(event)" class="p-4 space-y-2.5">
+        <input type="hidden" id="wishlistEditId" />
         <div>
-          <label class="text-[11px] font-bold block mb-0.5">이미지 첨부 (로컬 파일 또는 URL) *</label>
-          <div class="flex flex-col gap-2">
-            <input type="file" accept="image/*" onchange="handleMoodboardFileUpload(event)" class="field-input text-xs py-1" />
-            <input id="moodboardUrlInput" type="text" placeholder="또는 이미지 URL 입력 (https://...)" class="field-input text-xs" oninput="previewMoodboardFromUrl(this.value)" />
+          <label class="text-[11px] font-bold block mb-0.5">아이템 이름 *</label>
+          <input id="wishlistTitleInput" type="text" required placeholder="예: 빈티지 폴라로이드 카메라" class="field-input text-xs" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">이미지 첨부 (파일 업로드 또는 URL)</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="file" accept="image/*" onchange="handleWishlistFileUpload(event)" class="field-input text-xs py-1" />
+            <input id="wishlistImageUrlInput" type="text" placeholder="https://..." class="field-input text-xs" oninput="previewWishlistFromUrl(this.value)" />
           </div>
-          <div id="moodboardPreviewBox" class="hidden mt-2 p-2 rounded-lg border border-pink-200 bg-pink-50 inline-block">
-            <img id="moodboardPreviewImg" src="" alt="Moodboard Preview" class="max-h-40 rounded object-contain" />
+          <div id="wishlistPreviewBox" class="hidden mt-2 p-2 rounded-lg border border-pink-200 bg-pink-50 inline-flex items-center gap-2">
+            <img id="wishlistPreviewImg" src="" alt="Wishlist Preview" class="w-16 h-16 rounded object-cover border border-pink-200 bg-white" />
+            <button type="button" onclick="clearWishlistImage()" class="btn-retro text-[11px]">이미지 제거</button>
           </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">참고 / 구매 링크 (선택)</label>
+          <input id="wishlistLinkInput" type="url" placeholder="https://..." class="field-input text-xs" />
         </div>
         <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="closeModal('moodboardModal')" class="btn-retro">취소</button>
-          <button type="submit" class="btn-retro btn-retro-primary">붙이기</button>
+          <button type="button" onclick="closeModal('wishlistModal')" class="btn-retro">취소</button>
+          <button type="submit" class="btn-retro btn-retro-primary">저장하기</button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- 무드보드 크게 보기 라이트박스 모달 -->
-  <div id="moodboardLightboxModal" onclick="if(event.target===this) closeModal('moodboardLightboxModal')" class="fixed inset-0 z-50 hidden bg-pink-950/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="retro-win max-w-xl w-full shadow-2xl overflow-hidden">
-      <div class="retro-win-bar">
-        <span class="font-epixel">Moodboard</span>
-        <button onclick="closeModal('moodboardLightboxModal')" class="win-dot cursor-pointer"><svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
-      </div>
-      <div class="p-3 bg-white flex flex-col items-center">
-        <img id="lightboxFullImg" src="" alt="Moodboard Detail" class="max-h-[75vh] w-auto rounded-lg border border-pink-200 object-contain" />
-      </div>
     </div>
   </div>
 
@@ -1656,42 +1653,27 @@
           review: ''
         }
       ],
-      moodboards: [
+      wishlists: [
         {
-          id: 'mb1',
-          image: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=600&q=80',
-          caption: '밤하늘과 별빛 무드',
-          tag: '색감'
+          id: 'w1',
+          title: '미니 필름 토이 카메라',
+          image: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=400&q=80',
+          link: '',
+          bought: false
         },
         {
-          id: 'mb2',
-          image: 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=600&q=80',
-          caption: '파스텔 컵케이크와 티타임',
-          tag: '디저트'
+          id: 'w2',
+          title: '파스텔 핑크 세라믹 티팟 세트',
+          image: 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=400&q=80',
+          link: '',
+          bought: true
         },
         {
-          id: 'mb3',
-          image: 'https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=600&q=80',
-          caption: '아기자기한 책상 위 소품들',
-          tag: '소품'
-        },
-        {
-          id: 'mb4',
-          image: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=600&q=80',
-          caption: '햇살 가득한 꽃다발',
-          tag: '분위기'
-        },
-        {
-          id: 'mb5',
-          image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=600&q=80',
-          caption: '조용한 오후의 레코드 선율',
-          tag: '소품'
-        },
-        {
-          id: 'mb6',
-          image: 'https://images.unsplash.com/photo-1528459801416-a9e53bbf4e17?auto=format&fit=crop&w=600&q=80',
-          caption: '부드러운 파스텔 텍스처',
-          tag: '색감'
+          id: 'w3',
+          title: '도트 레이스 다이어리 커버',
+          image: 'https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=400&q=80',
+          link: '',
+          bought: false
         }
       ],
       guestbooks: [
@@ -1728,7 +1710,7 @@
     let pendingDiaryImageData = '';
     let pendingMediaCoverData = '';
     let pendingStickerData = '';
-    let pendingMoodboardImageData = '';
+    let pendingWishlistImageData = '';
 
     const DIARY_WEATHER_ICONS = {
       sunny: {
@@ -1801,9 +1783,9 @@
             diaryCategories: Array.isArray(parsed.diaryCategories) && parsed.diaryCategories.length > 0
               ? parsed.diaryCategories
               : [...DEFAULT_BLOG_DATA.diaryCategories],
-            moodboards: Array.isArray(parsed.moodboards)
-              ? parsed.moodboards
-              : [...DEFAULT_BLOG_DATA.moodboards]
+            wishlists: Array.isArray(parsed.wishlists)
+              ? parsed.wishlists
+              : [...DEFAULT_BLOG_DATA.wishlists]
           };
         }
       } catch (e) {
@@ -1843,7 +1825,7 @@
       renderCustomMoodOptions();
       renderMicroblog();
       renderMediaLog();
-      renderMoodboard();
+      renderWishlist();
       renderGuestbook();
       renderStickers();
     }
@@ -1979,17 +1961,17 @@
     }
 
     /* ==========================================================================
-       탭 전환
+       네비게이션 & 헤더/사이드바/홈/캘린더/본문 렌더링
        ========================================================================== */
     function switchTab(tabName) {
       activeTab = tabName;
       document.querySelectorAll('.tab-panel').forEach((panel) => {
-        panel.classList.add('hidden');
+        if (panel.id === `tab-${tabName}`) {
+          panel.classList.remove('hidden');
+        } else {
+          panel.classList.add('hidden');
+        }
       });
-      const targetPanel = document.getElementById(`tab-${tabName}`);
-      if (targetPanel) {
-        targetPanel.classList.remove('hidden');
-      }
 
       document.querySelectorAll('.nav-pill[data-tab]').forEach((btn) => {
         if (btn.getAttribute('data-tab') === tabName) {
@@ -2000,223 +1982,194 @@
       });
     }
 
-    /* ==========================================================================
-       헤더, 사이드바 & 홈 렌더링
-       ========================================================================== */
+    function updateSiteFavicon(url) {
+      const defaultSvg = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><text y="24" font-size="24">🍓</text></svg>')}`;
+      const href = (url && url.trim()) ? url.trim() : defaultSvg;
+      document.querySelectorAll('link[rel*="icon"]').forEach((el) => el.remove());
+
+      const link = document.createElement('link');
+      link.id = 'siteFaviconLink';
+      link.rel = 'icon';
+      link.href = href;
+      document.head.appendChild(link);
+    }
+
     function renderHeaderAndSidebars() {
-      // 브라우저 탭 아이콘 (Favicon)
-      const faviconLink = document.getElementById('siteFaviconLink');
-      if (faviconLink) {
-        if (blogData.faviconUrl) {
-          faviconLink.href = blogData.faviconUrl;
-        } else {
-          faviconLink.href = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ffdce9'/><text x='16' y='23' font-size='18' text-anchor='middle' fill='%23cf5687'>♡</text></svg>";
-        }
-      }
+      document.title = blogData.siteTitle || 'Strawberry Castle';
+      updateSiteFavicon(blogData.faviconUrl);
 
-      // 배경 타일 패턴
-      if (blogData.bgTileUrl) {
-        document.body.style.backgroundImage = `url('${blogData.bgTileUrl}')`;
+      document.getElementById('siteMainTitle').textContent = blogData.siteTitle || 'Strawberry Castle';
+      document.getElementById('siteSubTitle').textContent = blogData.siteSubTitle || '';
+      document.getElementById('footerSiteName').textContent = blogData.siteTitle || 'Strawberry Castle';
+
+      const marqueeEl = document.getElementById('topNoticeMarquee');
+      if (marqueeEl) marqueeEl.textContent = blogData.topNotice || '';
+
+      // 배경 타일
+      if (blogData.bgTileUrl && blogData.bgTileUrl.trim()) {
+        document.body.style.backgroundImage = `url('${blogData.bgTileUrl.trim()}')`;
         document.body.style.backgroundSize = 'auto';
-        document.body.style.backgroundRepeat = 'repeat';
       } else {
-        document.body.style.backgroundImage =
-          'radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px), radial-gradient(var(--bg-dot) 1.5px, var(--bg-base) 1.5px)';
-        document.body.style.backgroundSize = '18px 18px';
-        document.body.style.backgroundRepeat = 'repeat';
+        document.body.style.backgroundImage = '';
+        document.body.style.backgroundSize = '';
       }
 
-      // 상단 타이틀 & 배너 & Notice 티커
-      document.title = blogData.siteTitle;
-      const noticeEl = document.getElementById('topNoticeMarquee');
-      if (noticeEl) {
-        noticeEl.textContent = blogData.topNotice || DEFAULT_BLOG_DATA.topNotice;
-      }
-      document.getElementById('siteMainTitle').textContent = blogData.siteTitle;
-      document.getElementById('siteSubTitle').textContent = blogData.siteSubTitle;
-      document.getElementById('footerSiteName').textContent = blogData.siteTitle;
-
+      // 헤더 배너
       const bannerImg = document.getElementById('bannerCustomImg');
-      if (blogData.bannerUrl) {
-        bannerImg.src = blogData.bannerUrl;
+      if (blogData.bannerUrl && blogData.bannerUrl.trim()) {
+        bannerImg.src = blogData.bannerUrl.trim();
         bannerImg.classList.remove('hidden');
       } else {
         bannerImg.classList.add('hidden');
       }
 
       // 프로필 위젯
-      document.getElementById('profileDisplayName').textContent = blogData.profile.name;
-      document.getElementById('profileTagline').textContent = blogData.profile.tagline;
+      document.getElementById('profileDisplayName').textContent = blogData.profile.name || '성주';
+      document.getElementById('profileTagline').textContent = blogData.profile.tagline || '';
       const profImg = document.getElementById('profileCustomImg');
-      const profHolder = document.getElementById('profilePlaceholderBox');
-      if (blogData.profile.imageUrl) {
-        profImg.src = blogData.profile.imageUrl;
+      const profPlaceholder = document.getElementById('profilePlaceholderBox');
+      if (blogData.profile.imageUrl && blogData.profile.imageUrl.trim()) {
+        profImg.src = blogData.profile.imageUrl.trim();
         profImg.classList.remove('hidden');
-        profHolder.classList.add('hidden');
+        profPlaceholder.classList.add('hidden');
       } else {
         profImg.classList.add('hidden');
-        profHolder.classList.remove('hidden');
+        profPlaceholder.classList.remove('hidden');
       }
 
-      // Link Me 88x31 배너 & HTML 코드
+      // Link Me 88x31 배너
       const linkImg = document.getElementById('linkMeCustomImg');
       const linkBadge = document.getElementById('linkMeDefaultBadge');
-      const siteUrl = blogData.siteUrl || 'https://example.netlify.app';
-      const bannerSrc = blogData.linkBannerUrl || 'banner.gif';
-      if (blogData.linkBannerUrl) {
-        linkImg.src = blogData.linkBannerUrl;
+      const siteUrl = (blogData.siteUrl || 'https://example.netlify.app').trim();
+      const bannerSrc = (blogData.linkBannerUrl || 'banner.gif').trim();
+      if (blogData.linkBannerUrl && blogData.linkBannerUrl.trim()) {
+        linkImg.src = blogData.linkBannerUrl.trim();
         linkImg.classList.remove('hidden');
         linkBadge.classList.add('hidden');
       } else {
         linkImg.classList.add('hidden');
         linkBadge.classList.remove('hidden');
       }
-      document.getElementById('linkMeCodeTextarea').value = `<a href="${siteUrl}"><img src="${bannerSrc}"></a>`;
+      document.getElementById('linkMeCodeTextarea').value = `<a href="${siteUrl}" target="_blank"><img src="${bannerSrc}" alt="${blogData.siteTitle}"></a>`;
 
-      // 현재 상태(Currently) 위젯
-      document.getElementById('statusFeeling').textContent = blogData.status.feeling;
-      document.getElementById('statusText').textContent = blogData.status.text;
-      document.getElementById('statusUpdatedTime').textContent = blogData.status.updatedAt;
+      // Currently 상태
+      document.getElementById('statusFeeling').textContent = blogData.status.feeling || '';
+      document.getElementById('statusText').textContent = blogData.status.text || '';
+      document.getElementById('statusUpdatedTime').textContent = blogData.status.updatedAt || '';
 
-      // 통계 위젯
-      document.getElementById('hitCounterDisplay').textContent = String(blogData.hitCounter).padStart(6, '0');
-      const totalCount =
-        blogData.diaries.length + blogData.microblogs.length + blogData.mediaLogs.length;
-      document.getElementById('totalArchiveCount').textContent = `${totalCount} entries`;
+      // 통계
+      const hits = String(blogData.hitCounter || 1).padStart(6, '0');
+      document.getElementById('hitCounterDisplay').textContent = hits;
+      const totalEntries = (blogData.diaries?.length || 0) + (blogData.microblogs?.length || 0) + (blogData.mediaLogs?.length || 0);
+      document.getElementById('totalArchiveCount').textContent = `${totalEntries} entries`;
 
-      // 우측 하단 GIF/PNG 위젯
-      const sideGraphicWin = document.getElementById('sidebarGraphicWin');
-      if (blogData.sidebarGraphicUrl) {
-        document.getElementById('sidebarGraphicTitle').textContent = blogData.sidebarGraphicTitle || 'Goodies';
-        document.getElementById('sidebarGraphicImg').src = blogData.sidebarGraphicUrl;
-        sideGraphicWin.classList.remove('hidden');
+      // 우측 사이드바 그래픽 위젯
+      const sideWin = document.getElementById('sidebarGraphicWin');
+      const sideImg = document.getElementById('sidebarGraphicImg');
+      const sideTitle = document.getElementById('sidebarGraphicTitle');
+      if (blogData.sidebarGraphicUrl && blogData.sidebarGraphicUrl.trim()) {
+        sideTitle.textContent = blogData.sidebarGraphicTitle || 'Goodies';
+        sideImg.src = blogData.sidebarGraphicUrl.trim();
+        sideWin.classList.remove('hidden');
       } else {
-        sideGraphicWin.classList.add('hidden');
+        sideWin.classList.add('hidden');
       }
     }
 
     function renderHome() {
-      document.getElementById('welcomeHeading').textContent = blogData.welcomeHeading;
-      document.getElementById('welcomeBodyText').textContent = blogData.welcomeBody;
+      document.getElementById('welcomeHeading').textContent = blogData.welcomeHeading || 'WELCOME';
+      document.getElementById('welcomeBodyText').textContent = blogData.welcomeBody || '';
 
-      // Welcome 좌우/하단 GIF 스티커
       const leftGif = document.getElementById('welcomeLeftGif');
-      if (blogData.welcomeLeftGif) {
-        leftGif.src = blogData.welcomeLeftGif;
+      if (blogData.welcomeLeftGif && blogData.welcomeLeftGif.trim()) {
+        leftGif.src = blogData.welcomeLeftGif.trim();
         leftGif.classList.remove('hidden');
       } else {
         leftGif.classList.add('hidden');
       }
 
       const rightGif = document.getElementById('welcomeRightGif');
-      if (blogData.welcomeRightGif) {
-        rightGif.src = blogData.welcomeRightGif;
+      if (blogData.welcomeRightGif && blogData.welcomeRightGif.trim()) {
+        rightGif.src = blogData.welcomeRightGif.trim();
         rightGif.classList.remove('hidden');
       } else {
         rightGif.classList.add('hidden');
       }
 
+      const divGif = document.getElementById('welcomeDividerGif');
       const divBox = document.getElementById('welcomeDividerGifBox');
-      const divLine = document.getElementById('welcomeDividerBar');
-      if (blogData.welcomeDividerGif) {
-        document.getElementById('welcomeDividerGif').src = blogData.welcomeDividerGif;
+      const divBar = document.getElementById('welcomeDividerBar');
+      if (blogData.welcomeDividerGif && blogData.welcomeDividerGif.trim()) {
+        divGif.src = blogData.welcomeDividerGif.trim();
         divBox.classList.remove('hidden');
-        divLine.classList.add('hidden');
+        divBar.classList.add('hidden');
       } else {
         divBox.classList.add('hidden');
-        divLine.classList.remove('hidden');
+        divBar.classList.remove('hidden');
       }
 
-      // 최근 업데이트 미리보기
-      const homeUpdContainer = document.getElementById('homeUpdatesList');
-      homeUpdContainer.innerHTML = blogData.updates.slice(0, 5).map((u) => `
-        <div class="border-b border-dashed border-pink-100 pb-1.5 last:border-b-0">
-          <span class="font-epixel font-bold text-pink-600 mr-1.5">${escapeHtml(u.date)}</span>
-          <span class="text-pink-950">${escapeHtml(u.text)}</span>
+      // Recent Updates
+      const homeUpd = document.getElementById('homeUpdatesList');
+      homeUpd.innerHTML = (blogData.updates || []).slice(0, 6).map((u) => `
+        <div class="flex items-start gap-2 border-b border-dashed border-pink-100 pb-1.5">
+          <span class="px-1.5 py-0.2 rounded bg-pink-100 text-pink-700 font-epixel text-[10px] shrink-0">${escapeHtml(u.date)}</span>
+          <span class="text-pink-900 leading-snug">${escapeHtml(u.text)}</span>
         </div>
-      `).join('');
+      `).join('') || `<div class="text-pink-400 text-center py-3">업데이트 내역이 없습니다.</div>`;
 
-      // 최근 게시물 미리보기
-      const recentContainer = document.getElementById('homeRecentPostsPreview');
-      const recentItems = [
-        ...blogData.diaries.slice(0, 2).map((d) => ({
-          type: 'Diary',
-          date: d.date,
-          title: d.title,
-          tab: 'diary'
-        })),
-        ...blogData.microblogs.slice(0, 2).map((m) => ({
-          type: 'Micro',
-          date: m.date,
-          title: m.content,
-          tab: 'microblog'
-        }))
-      ].slice(0, 4);
+      // Latest Entries
+      const combined = [
+        ...(blogData.diaries || []).map((d) => ({ type: 'Diary', tab: 'diary', date: d.date, title: d.title })),
+        ...(blogData.microblogs || []).map((m) => ({ type: 'Micro', tab: 'microblog', date: m.date, title: m.content.slice(0, 28) + (m.content.length > 28 ? '...' : '') })),
+        ...(blogData.mediaLogs || []).map((med) => ({ type: 'Media', tab: 'media', date: med.date, title: med.title }))
+      ].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 5);
 
-      recentContainer.innerHTML = recentItems.map((item) => `
-        <div onclick="switchTab('${item.tab}')" class="p-1.5 rounded bg-pink-50/70 hover:bg-pink-100/80 border border-pink-100 cursor-pointer flex items-center justify-between gap-2">
-          <div class="truncate">
-            <span class="font-epixel text-[10px] px-1.5 py-0.2 rounded bg-white border border-pink-200 text-pink-600 mr-1">${item.type}</span>
-            <span>${escapeHtml(item.title)}</span>
+      const recentEl = document.getElementById('homeRecentPostsPreview');
+      recentEl.innerHTML = combined.map((item) => `
+        <div onclick="switchTab('${item.tab}')" class="flex items-center justify-between gap-2 p-1.5 rounded hover:bg-pink-50 cursor-pointer border-b border-dashed border-pink-100">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="px-1.5 py-0.2 rounded-full bg-pink-50 border border-pink-200 text-pink-600 font-epixel text-[10px] shrink-0">${item.type}</span>
+            <span class="truncate text-pink-900 font-medium">${escapeHtml(item.title)}</span>
           </div>
-          <span class="font-epixel text-[10px] text-pink-400 shrink-0">${escapeHtml(item.date.slice(5))}</span>
+          <span class="text-[10.5px] text-pink-400 font-epixel shrink-0">${escapeHtml(item.date)}</span>
         </div>
-      `).join('');
+      `).join('') || `<div class="text-pink-400 text-center py-3">작성된 글이 없습니다.</div>`;
     }
 
-    /* ==========================================================================
-       캘린더 렌더링 & 날짜 필터
-       ========================================================================== */
     function renderCalendar() {
       const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
       document.getElementById('calendarHeaderLabel').textContent = `${monthNames[calMonth]} ${calYear}`;
 
       const postDates = new Set([
-        ...blogData.diaries.map((d) => d.date),
-        ...blogData.microblogs.map((m) => m.date),
-        ...blogData.mediaLogs.map((med) => med.date)
+        ...(blogData.diaries || []).map((d) => d.date),
+        ...(blogData.microblogs || []).map((m) => m.date)
       ]);
 
       const firstDay = new Date(calYear, calMonth, 1).getDay();
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayStr = new Date().toISOString().slice(0, 10);
 
-      let html = `
-        <table class="cal-table">
-          <thead>
-            <tr>
-              <th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-      `;
-
+      let html = `<table class="cal-table"><thead><tr><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th></tr></thead><tbody><tr>`;
       for (let i = 0; i < firstDay; i++) {
-        html += `<td class="opacity-35">·</td>`;
+        html += `<td class="opacity-40">.</td>`;
       }
-
       for (let day = 1; day <= daysInMonth; day++) {
-        const currentCell = firstDay + day - 1;
-        if (currentCell > 0 && currentCell % 7 === 0) {
+        if ((firstDay + day - 1) % 7 === 0 && day !== 1) {
           html += `</tr><tr>`;
         }
         const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const hasPost = postDates.has(dateStr);
-        const isToday = dateStr === '2026-12-06';
-        const classes = [
-          hasPost ? 'has-post' : '',
-          isToday ? 'is-today' : ''
-        ].filter(Boolean).join(' ');
-
+        const isToday = dateStr === todayStr;
+        const cls = [hasPost ? 'has-post' : '', isToday ? 'is-today' : ''].filter(Boolean).join(' ');
         const clickAttr = hasPost ? `onclick="filterByCalendarDate('${dateStr}')"` : '';
-        html += `<td class="${classes}" ${clickAttr}>${day}</td>`;
+        html += `<td class="${cls}" ${clickAttr}>${day}</td>`;
       }
-
-      const remaining = (7 - ((firstDay + daysInMonth) % 7)) % 7;
-      for (let i = 0; i < remaining; i++) {
-        html += `<td class="opacity-35">·</td>`;
+      const rem = (firstDay + daysInMonth) % 7;
+      if (rem !== 0) {
+        for (let i = rem; i < 7; i++) {
+          html += `<td class="opacity-40">.</td>`;
+        }
       }
-
       html += `</tr></tbody></table>`;
       document.getElementById('calendarGridContainer').innerHTML = html;
     }
@@ -2238,19 +2191,13 @@
       document.getElementById('selectedDateLabel').textContent = dateStr;
       document.getElementById('dateFilterBanner').classList.remove('hidden');
       document.getElementById('calFilterResetBtn').classList.remove('hidden');
-
-      const hasDiary = blogData.diaries.some((d) => d.date === dateStr);
-      const hasMicro = blogData.microblogs.some((m) => m.date === dateStr);
-      if (hasDiary) {
-        switchTab('diary');
-      } else if (hasMicro) {
-        switchTab('microblog');
-      } else {
-        switchTab('media');
-      }
       renderDiary();
       renderMicroblog();
-      renderMediaLog();
+      if ((blogData.diaries || []).some((d) => d.date === dateStr)) {
+        switchTab('diary');
+      } else {
+        switchTab('microblog');
+      }
     }
 
     function resetCalendarFilter() {
@@ -2259,271 +2206,29 @@
       document.getElementById('calFilterResetBtn').classList.add('hidden');
       renderDiary();
       renderMicroblog();
-      renderMediaLog();
-    }
-
-    /* ==========================================================================
-       스티커 데코 오버레이 렌더링 & 마우스 드래그 이동 (플로팅 & 호버 애니메이션 지원)
-       ========================================================================== */
-    function renderStickers() {
-      const layer = document.getElementById('stickerOverlayLayer');
-      if (!layer) return;
-
-      if (!Array.isArray(blogData.stickers) || blogData.stickers.length === 0) {
-        layer.innerHTML = '';
-        return;
-      }
-
-      const container = document.getElementById('mainContainer');
-      const containerHeight = container ? container.offsetHeight : 900;
-
-      layer.innerHTML = blogData.stickers.map((st) => {
-        if (typeof st.yPx !== 'number' || Number.isNaN(st.yPx)) {
-          st.yPx = Math.round(((Number(st.y) || 16) / 100) * containerHeight);
-        }
-
-        const pointerClass = isAdmin ? 'pointer-events-auto admin-sticker-draggable' : 'pointer-events-auto';
-        const filterClass = st.diecut ? 'sticker-diecut-svg' : 'sticker-shadow-soft';
-        const floatClass = st.floatAnim && st.floatAnim !== 'none' ? `anim-${st.floatAnim}` : '';
-        const hoverClass = st.hoverAnim && st.hoverAnim !== 'none' ? `hover-${st.hoverAnim}` : '';
-
-        return `
-          <div
-            data-sticker-id="${st.id}"
-            onmousedown="startStickerDrag(event, '${st.id}')"
-            ontouchstart="startStickerDrag(event, '${st.id}')"
-            class="sticker-wrapper ${hoverClass} ${pointerClass}"
-            style="
-              left: ${Number(st.x)}%;
-              top: ${Number(st.yPx)}px;
-              width: ${Number(st.size)}px;
-              transform: translate(-50%, -50%) rotate(${Number(st.rotate || 0)}deg);
-            "
-          >
-            <div class="${floatClass}">
-              <img
-                src="${escapeHtml(st.src)}"
-                alt="Sticker"
-                class="sticker-item ${filterClass}"
-                draggable="false"
-              />
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    let draggingStickerId = null;
-
-    function startStickerDrag(event, stickerId) {
-      if (!isAdmin) return;
-      event.preventDefault();
-      draggingStickerId = stickerId;
-
-      const onMove = (moveEvent) => {
-        if (!draggingStickerId) return;
-        const container = document.getElementById('mainContainer');
-        const rect = container.getBoundingClientRect();
-        const clientX = moveEvent.touches ? moveEvent.touches[0].clientX : moveEvent.clientX;
-        const clientY = moveEvent.touches ? moveEvent.touches[0].clientY : moveEvent.clientY;
-
-        let xPct = ((clientX - rect.left) / rect.width) * 100;
-        let yPx = Math.round(clientY - rect.top);
-        xPct = Math.max(-5, Math.min(105, Math.round(xPct * 10) / 10));
-        yPx = Math.max(-30, Math.min(Math.max(rect.height + 30, 1200), yPx));
-
-        const target = blogData.stickers.find((s) => s.id === draggingStickerId);
-        if (target) {
-          target.x = xPct;
-          target.yPx = yPx;
-          const imgEl = document.querySelector(`[data-sticker-id="${draggingStickerId}"]`);
-          if (imgEl) {
-            imgEl.style.left = `${xPct}%`;
-            imgEl.style.top = `${yPx}px`;
-          }
-        }
-      };
-
-      const onUp = () => {
-        if (draggingStickerId) {
-          draggingStickerId = null;
-          saveBlogData();
-          if (!document.getElementById('stickerManagerModal').classList.contains('hidden')) {
-            renderStickerManagerList();
-          }
-        }
-        window.removeEventListener('mousemove', onMove);
-        window.removeEventListener('mouseup', onUp);
-        window.removeEventListener('touchmove', onMove);
-        window.removeEventListener('touchend', onUp);
-      };
-
-      window.addEventListener('mousemove', onMove);
-      window.addEventListener('mouseup', onUp);
-      window.addEventListener('touchmove', onMove, { passive: false });
-      window.addEventListener('touchend', onUp);
-    }
-
-    function openStickerManagerModal() {
-      pendingStickerData = '';
-      document.getElementById('newStickerUrlInput').value = '';
-      renderStickerManagerList();
-      openModal('stickerManagerModal');
-    }
-
-    function handleStickerFileUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        pendingStickerData = e.target.result;
-        showToast('스티커 이미지가 준비되었습니다. [스티커 추가]를 눌러주세요.');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function addNewSticker(event) {
-      event.preventDefault();
-      const urlVal = document.getElementById('newStickerUrlInput').value.trim();
-      const src = pendingStickerData || urlVal;
-      if (!src) {
-        showToast('스티커 이미지 파일을 선택하거나 URL을 입력해주세요.');
-        return;
-      }
-      const diecut = document.getElementById('newStickerDiecutCheck').checked;
-      const floatAnim = document.getElementById('newStickerFloatSelect').value;
-      const hoverAnim = document.getElementById('newStickerHoverSelect').value;
-
-      blogData.stickers.push({
-        id: 'st' + Date.now(),
-        src,
-        x: 78,
-        yPx: 195,
-        size: 95,
-        rotate: 0,
-        diecut,
-        floatAnim,
-        hoverAnim
-      });
-
-      pendingStickerData = '';
-      document.getElementById('newStickerUrlInput').value = '';
-      saveBlogData();
-      renderStickers();
-      renderStickerManagerList();
-      showToast('스티커가 추가되었습니다. 드래그해서 위치를 옮겨보세요.');
-    }
-
-    function updateStickerProp(id, prop, value) {
-      const target = blogData.stickers.find((s) => s.id === id);
-      if (!target) return;
-      target[prop] = value;
-      saveBlogData();
-      renderStickers();
-    }
-
-    function deleteSticker(id) {
-      blogData.stickers = blogData.stickers.filter((s) => s.id !== id);
-      saveBlogData();
-      renderStickers();
-      renderStickerManagerList();
-      showToast('스티커가 제거되었습니다.');
-    }
-
-    function renderStickerManagerList() {
-      const container = document.getElementById('stickerListContainer');
-      if (!container) return;
-
-      if (blogData.stickers.length === 0) {
-        container.innerHTML = `<div class="p-4 text-center text-xs text-pink-500 border border-dashed border-pink-200 rounded-lg">아직 붙인 스티커가 없습니다.</div>`;
-        return;
-      }
-
-      container.innerHTML = blogData.stickers.map((st, idx) => {
-        const yPxVal = typeof st.yPx === 'number' ? st.yPx : 195;
-        const floatVal = st.floatAnim || 'none';
-        const hoverVal = st.hoverAnim || 'none';
-        return `
-        <div class="p-2.5 rounded-lg bg-white border border-pink-200 space-y-2 text-xs">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <img src="${escapeHtml(st.src)}" alt="Thumb" class="w-10 h-10 object-contain rounded bg-pink-50 border border-pink-100 p-0.5" />
-              <span class="font-bold text-pink-800">스티커 #${idx + 1}</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <label class="inline-flex items-center gap-1 text-[11px] cursor-pointer">
-                <input type="checkbox" ${st.diecut ? 'checked' : ''} onchange="updateStickerProp('${st.id}', 'diecut', this.checked)" class="accent-pink-500" />
-                <span>흰 테두리</span>
-              </label>
-              <button type="button" onclick="deleteSticker('${st.id}')" class="btn-retro text-[11px]">삭제</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2 text-[11px]">
-            <div>
-              <span class="text-pink-600 block mb-0.5">기본 움직임</span>
-              <select onchange="updateStickerProp('${st.id}', 'floatAnim', this.value)" class="field-select text-[11px] py-1">
-                <option value="none" ${floatVal === 'none' ? 'selected' : ''}>없음 (고정)</option>
-                <option value="float" ${floatVal === 'float' ? 'selected' : ''}>둥실둥실 (위아래)</option>
-                <option value="sway" ${floatVal === 'sway' ? 'selected' : ''}>살랑살랑 (좌우)</option>
-                <option value="pulse" ${floatVal === 'pulse' ? 'selected' : ''}>두근두근 (박동)</option>
-                <option value="blink" ${floatVal === 'blink' ? 'selected' : ''}>반짝반짝 (은은함)</option>
-              </select>
-            </div>
-            <div>
-              <span class="text-pink-600 block mb-0.5">호버 효과</span>
-              <select onchange="updateStickerProp('${st.id}', 'hoverAnim', this.value)" class="field-select text-[11px] py-1">
-                <option value="none" ${hoverVal === 'none' ? 'selected' : ''}>없음</option>
-                <option value="tilt-right" ${hoverVal === 'tilt-right' ? 'selected' : ''}>오른쪽으로 기울기</option>
-                <option value="tilt-left" ${hoverVal === 'tilt-left' ? 'selected' : ''}>왼쪽으로 기울기</option>
-                <option value="hop" ${hoverVal === 'hop' ? 'selected' : ''}>통통 위로 튀기</option>
-                <option value="pop" ${hoverVal === 'pop' ? 'selected' : ''}>살짝 커지기</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-            <div>
-              <span class="text-pink-600 block">가로 X (${st.x}%)</span>
-              <input type="range" min="-5" max="105" step="0.5" value="${st.x}" oninput="updateStickerProp('${st.id}', 'x', Number(this.value))" class="w-full accent-pink-500" />
-            </div>
-            <div>
-              <span class="text-pink-600 block">세로 Y (${yPxVal}px)</span>
-              <input type="range" min="-20" max="1400" step="2" value="${yPxVal}" oninput="updateStickerProp('${st.id}', 'yPx', Number(this.value))" class="w-full accent-pink-500" />
-            </div>
-            <div>
-              <span class="text-pink-600 block">크기 (${st.size}px)</span>
-              <input type="range" min="30" max="240" step="2" value="${st.size}" oninput="updateStickerProp('${st.id}', 'size', Number(this.value))" class="w-full accent-pink-500" />
-            </div>
-            <div>
-              <span class="text-pink-600 block">회전 (${st.rotate || 0}°)</span>
-              <input type="range" min="-45" max="45" step="1" value="${st.rotate || 0}" oninput="updateStickerProp('${st.id}', 'rotate', Number(this.value))" class="w-full accent-pink-500" />
-            </div>
-          </div>
-        </div>
-      `;
-      }).join('');
     }
 
     function renderAbout() {
-      document.getElementById('aboutMainIntro').textContent = blogData.about.intro;
-      document.getElementById('aboutLikesText').textContent = blogData.about.likes;
-      document.getElementById('aboutDislikesText').textContent = blogData.about.dislikes;
-      document.getElementById('aboutQnaText').textContent = blogData.about.qna;
+      document.getElementById('aboutMainIntro').textContent = blogData.about.intro || '';
+      document.getElementById('aboutLikesText').textContent = blogData.about.likes || '';
+      document.getElementById('aboutDislikesText').textContent = blogData.about.dislikes || '';
+      document.getElementById('aboutQnaText').textContent = blogData.about.qna || '';
     }
 
     function renderUpdates() {
       const container = document.getElementById('fullUpdatesList');
-      container.innerHTML = blogData.updates.map((u) => `
-        <div class="p-2.5 rounded-lg bg-pink-50/60 border border-pink-200 flex items-center justify-between gap-2">
-          <div>
-            <span class="font-epixel font-bold text-pink-600 mr-2">${escapeHtml(u.date)}</span>
-            <span>${escapeHtml(u.text)}</span>
+      container.innerHTML = (blogData.updates || []).map((u) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-pink-50/70 border border-pink-200">
+          <div class="flex items-start gap-2.5">
+            <span class="px-2 py-0.5 rounded-full bg-white border border-pink-300 text-pink-600 font-epixel text-xs shrink-0">${escapeHtml(u.date)}</span>
+            <span class="text-pink-950">${escapeHtml(u.text)}</span>
           </div>
-          ${isAdmin ? `<button onclick="deleteUpdate('${u.id}')" class="btn-retro text-[11px] shrink-0">삭제</button>` : ''}
+          ${isAdmin ? `<button onclick="deleteUpdateItem('${u.id}')" class="text-[11px] text-rose-500 underline shrink-0 cursor-pointer">삭제</button>` : ''}
         </div>
-      `).join('');
+      `).join('') || `<div class="text-center text-pink-400 py-6">등록된 업데이트가 없습니다.</div>`;
     }
 
-    function deleteUpdate(id) {
+    function deleteUpdateItem(id) {
       blogData.updates = blogData.updates.filter((u) => u.id !== id);
       saveBlogData();
       renderHome();
@@ -2532,29 +2237,50 @@
     }
 
     /* ==========================================================================
-       PHOTO DIARY (카테고리 분류 & 날씨/기분 아이콘 선택 지원)
+       DIARY (사진 다이어리)
        ========================================================================== */
     function renderDiaryCategories() {
-      const filterBar = document.getElementById('diaryCategoryFilterBar');
+      const bar = document.getElementById('diaryCategoryFilterBar');
       const manageTags = document.getElementById('diaryCategoryManageTags');
       const cats = blogData.diaryCategories || [];
 
-      if (filterBar) {
-        const allBtnClass = activeDiaryCategory === 'all' ? 'btn-retro btn-retro-primary' : 'btn-retro';
-        const catBtns = cats.map((cat) => {
-          const isAct = activeDiaryCategory === cat;
-          return `<button onclick="filterDiaryCategory('${escapeHtml(cat)}')" class="btn-retro ${isAct ? 'btn-retro-primary' : ''}">${escapeHtml(cat)}</button>`;
-        }).join('');
-        filterBar.innerHTML = `<button onclick="filterDiaryCategory('all')" class="${allBtnClass}">전체</button>${catBtns}`;
-      }
+      bar.innerHTML = [
+        `<button onclick="filterDiaryCategory('all')" class="btn-retro ${activeDiaryCategory === 'all' ? 'btn-retro-primary' : ''}">전체</button>`,
+        ...cats.map((c) => `<button onclick="filterDiaryCategory('${escapeHtml(c)}')" class="btn-retro ${activeDiaryCategory === c ? 'btn-retro-primary' : ''}">${escapeHtml(c)}</button>`)
+      ].join('');
 
       if (manageTags) {
-        manageTags.innerHTML = cats.map((cat, idx) => `
-          <button type="button" onclick="removeDiaryCategory(${idx})" class="px-2 py-0.5 rounded-full bg-white border border-pink-300 text-pink-800 text-[11px] hover:bg-rose-100 cursor-pointer" title="클릭하여 삭제">
-            ${escapeHtml(cat)} ×
+        manageTags.innerHTML = cats.map((c) => `
+          <button type="button" onclick="removeDiaryCategory('${escapeHtml(c)}')" class="px-2 py-0.5 rounded-full bg-white border border-pink-300 text-xs text-pink-800 hover:bg-rose-100 cursor-pointer">
+            ${escapeHtml(c)} ×
           </button>
         `).join('');
       }
+    }
+
+    function toggleDiaryCategoryManager() {
+      document.getElementById('diaryCategoryManagerPanel').classList.toggle('hidden');
+    }
+
+    function addDiaryCategory() {
+      const input = document.getElementById('newDiaryCatInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!blogData.diaryCategories.includes(val)) {
+        blogData.diaryCategories.push(val);
+        saveBlogData();
+        renderDiaryCategories();
+        showToast(`[${val}] 카테고리가 추가되었습니다.`);
+      }
+      input.value = '';
+    }
+
+    function removeDiaryCategory(cat) {
+      blogData.diaryCategories = blogData.diaryCategories.filter((c) => c !== cat);
+      if (activeDiaryCategory === cat) activeDiaryCategory = 'all';
+      saveBlogData();
+      renderDiaryCategories();
+      renderDiary();
     }
 
     function filterDiaryCategory(cat) {
@@ -2563,140 +2289,98 @@
       renderDiary();
     }
 
-    function toggleDiaryCategoryManager() {
-      const panel = document.getElementById('diaryCategoryManagerPanel');
-      panel.classList.toggle('hidden');
-      renderDiaryCategories();
-    }
-
-    function addDiaryCategory() {
-      const input = document.getElementById('newDiaryCatInput');
-      const val = input.value.trim();
-      if (!val) return;
-      if (blogData.diaryCategories.includes(val)) {
-        showToast('이미 존재하는 카테고리입니다.');
-        return;
-      }
-      blogData.diaryCategories.push(val);
-      input.value = '';
-      saveBlogData();
-      renderDiaryCategories();
-      showToast(`"${val}" 카테고리가 추가되었습니다.`);
-    }
-
-    function removeDiaryCategory(index) {
-      if (blogData.diaryCategories.length <= 1) {
-        showToast('최소 1개 이상의 카테고리가 필요합니다.');
-        return;
-      }
-      const removed = blogData.diaryCategories[index];
-      blogData.diaryCategories.splice(index, 1);
-      if (activeDiaryCategory === removed) {
-        activeDiaryCategory = 'all';
-      }
-      saveBlogData();
-      renderDiaryCategories();
-      renderDiary();
-      showToast('카테고리가 삭제되었습니다.');
-    }
-
-    function renderDiaryIconPickers(selectedWeather, selectedMood) {
-      const weatherContainer = document.getElementById('diaryWeatherPicker');
-      const moodContainer = document.getElementById('diaryMoodPicker');
-      const wKey = DIARY_WEATHER_ICONS[selectedWeather] ? selectedWeather : 'sunny';
-      const mKey = DIARY_MOOD_ICONS[selectedMood] ? selectedMood : 'good';
-      document.getElementById('diaryWeatherInput').value = wKey;
-      document.getElementById('diaryMoodInput').value = mKey;
-
-      weatherContainer.innerHTML = Object.entries(DIARY_WEATHER_ICONS).map(([key, item]) => {
-        const active = key === wKey;
-        return `<button type="button" title="${item.label}" aria-label="${item.label}" onclick="selectDiaryWeather('${key}')" class="w-8 h-8 rounded-full flex items-center justify-center border cursor-pointer transition ${active ? 'bg-pink-400 text-white border-pink-500 shadow-xs' : 'bg-white text-pink-700 border-pink-200 hover:bg-pink-100'}">${item.svg}</button>`;
-      }).join('');
-
-      moodContainer.innerHTML = Object.entries(DIARY_MOOD_ICONS).map(([key, item]) => {
-        const active = key === mKey;
-        return `<button type="button" title="${item.label}" aria-label="${item.label}" onclick="selectDiaryMood('${key}')" class="w-8 h-8 rounded-full flex items-center justify-center border cursor-pointer transition ${active ? 'bg-pink-400 text-white border-pink-500 shadow-xs' : 'bg-white text-pink-700 border-pink-200 hover:bg-pink-100'}">${item.svg}</button>`;
-      }).join('');
-    }
-
-    function selectDiaryWeather(val) {
-      renderDiaryIconPickers(val, document.getElementById('diaryMoodInput').value);
-    }
-
-    function selectDiaryMood(val) {
-      renderDiaryIconPickers(document.getElementById('diaryWeatherInput').value, val);
-    }
-
     function renderDiary() {
       const container = document.getElementById('diaryListContainer');
-      let list = blogData.diaries;
-      if (activeDiaryCategory !== 'all') {
-        list = list.filter((d) => (d.category || '일상') === activeDiaryCategory);
-      }
+      let list = [...(blogData.diaries || [])];
       if (selectedDateFilter) {
         list = list.filter((d) => d.date === selectedDateFilter);
       }
+      if (activeDiaryCategory !== 'all') {
+        list = list.filter((d) => d.category === activeDiaryCategory);
+      }
 
       if (list.length === 0) {
-        container.innerHTML = `<div class="retro-win p-6 text-center text-xs text-pink-500">해당 조건의 일기가 없습니다.</div>`;
+        container.innerHTML = `<div class="retro-win p-6 text-center text-xs text-pink-500">조건에 해당하는 일기가 없습니다.</div>`;
         return;
       }
 
-      container.innerHTML = list.map((d) => {
-        const wSvg = d.weather ? getWeatherIconSvg(d.weather) : '';
-        const mSvg = d.mood ? getMoodIconSvg(d.mood) : '';
-        return `
+      container.innerHTML = list.map((d) => `
         <article class="retro-win">
           <div class="retro-win-bar">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span>${escapeHtml(d.date)}</span>
-              ${d.category ? `<span class="px-2 py-0.2 rounded-full bg-white border border-pink-300 text-pink-600 text-[10.5px]">${escapeHtml(d.category)}</span>` : ''}
-              ${(wSvg || mSvg) ? `<span class="inline-flex items-center gap-1 text-pink-600 ml-0.5">${wSvg}${mSvg}</span>` : ''}
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.2 rounded-full bg-white border border-pink-300 text-[10.5px] text-pink-600 shrink-0">${escapeHtml(d.category || '일상')}</span>
+              <span class="truncate">${escapeHtml(d.title)}</span>
             </div>
-            <div class="win-dots">
+            <div class="flex items-center gap-2 shrink-0 text-[11px]">
+              <span class="font-epixel">${escapeHtml(d.date)}</span>
               ${isAdmin ? `
-                <button onclick="openDiaryModal('${d.id}')" class="text-[11px] underline mr-1 cursor-pointer">수정</button>
-                <button onclick="deleteDiary('${d.id}')" class="text-[11px] underline mr-1 cursor-pointer">삭제</button>
+                <button onclick="openDiaryModal('${d.id}')" class="underline cursor-pointer">수정</button>
+                <button onclick="deleteDiaryEntry('${d.id}')" class="text-rose-600 underline cursor-pointer">삭제</button>
               ` : ''}
-              <span class="win-dot"><svg viewBox="0 0 10 10"><path d="M5 8.2C2.2 6.4 1.5 4.9 1.5 3.6 1.5 2.5 2.4 1.8 3.3 1.8c.7 0 1.3.4 1.7 1 .4-.6 1-.1 1.7-1 .9 0 1.8.7 1.8 1.8 0 1.3-.7 2.8-3.5 4.6Z" fill="currentColor"/></svg></span>
             </div>
           </div>
           <div class="p-4 space-y-3">
-            <h3 class="text-base font-bold text-pink-900">${escapeHtml(d.title)}</h3>
+            <div class="flex items-center gap-3 text-xs text-pink-700 border-b border-dashed border-pink-100 pb-2">
+              <span class="inline-flex items-center gap-1">날씨: ${getWeatherIconSvg(d.weather)}</span>
+              <span class="inline-flex items-center gap-1">기분: ${getMoodIconSvg(d.mood)}</span>
+            </div>
             ${d.image ? `
-              <div class="rounded-lg overflow-hidden border border-pink-200 bg-pink-50/50">
-                <img src="${escapeHtml(d.image)}" alt="${escapeHtml(d.title)}" class="w-full max-h-96 object-cover" onerror="this.style.display='none'" />
+              <div class="rounded-lg overflow-hidden border border-pink-200 bg-pink-50/40 flex justify-center">
+                <img src="${escapeHtml(d.image)}" alt="${escapeHtml(d.title)}" class="max-h-96 w-auto object-contain" />
               </div>
             ` : ''}
             <p class="text-[13.5px] leading-relaxed whitespace-pre-line">${escapeHtml(d.content)}</p>
           </div>
         </article>
-      `;
-      }).join('');
+      `).join('');
+    }
+
+    function renderDiaryPickers(selectedWeather = 'sunny', selectedMood = 'good') {
+      const wPicker = document.getElementById('diaryWeatherPicker');
+      const mPicker = document.getElementById('diaryMoodPicker');
+      document.getElementById('diaryWeatherInput').value = selectedWeather;
+      document.getElementById('diaryMoodInput').value = selectedMood;
+
+      wPicker.innerHTML = Object.entries(DIARY_WEATHER_ICONS).map(([key, info]) => `
+        <button type="button" onclick="selectDiaryWeather('${key}')" data-w-key="${key}" class="px-2 py-1 rounded text-xs border cursor-pointer flex items-center gap-1 ${selectedWeather === key ? 'bg-pink-400 text-white border-pink-500' : 'bg-white text-pink-800 border-pink-200'}">
+          ${info.svg} <span>${info.label}</span>
+        </button>
+      `).join('');
+
+      mPicker.innerHTML = Object.entries(DIARY_MOOD_ICONS).map(([key, info]) => `
+        <button type="button" onclick="selectDiaryMood('${key}')" data-m-key="${key}" class="px-2 py-1 rounded text-xs border cursor-pointer flex items-center gap-1 ${selectedMood === key ? 'bg-pink-400 text-white border-pink-500' : 'bg-white text-pink-800 border-pink-200'}">
+          ${info.svg} <span>${info.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectDiaryWeather(key) {
+      renderDiaryPickers(key, document.getElementById('diaryMoodInput').value);
+    }
+
+    function selectDiaryMood(key) {
+      renderDiaryPickers(document.getElementById('diaryWeatherInput').value, key);
     }
 
     function openDiaryModal(editId = null) {
       pendingDiaryImageData = '';
       document.getElementById('diaryEditId').value = editId || '';
+      const catSelect = document.getElementById('diaryCategoryInput');
+      catSelect.innerHTML = (blogData.diaryCategories || ['일상']).map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
       const previewBox = document.getElementById('diaryImagePreviewBox');
       const previewImg = document.getElementById('diaryImagePreview');
-      const catSelect = document.getElementById('diaryCategoryInput');
-      const cats = blogData.diaryCategories || ['일상'];
-      catSelect.innerHTML = cats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 
       if (editId) {
         const entry = blogData.diaries.find((d) => d.id === editId);
         if (!entry) return;
         document.getElementById('diaryModalTitle').textContent = '일기 수정하기';
         document.getElementById('diaryDateInput').value = entry.date;
-        if (entry.category && !cats.includes(entry.category)) {
-          catSelect.innerHTML += `<option value="${escapeHtml(entry.category)}">${escapeHtml(entry.category)}</option>`;
-        }
-        catSelect.value = entry.category || cats[0];
-        renderDiaryIconPickers(entry.weather || 'sunny', entry.mood || 'good');
+        catSelect.value = entry.category || '일상';
         document.getElementById('diaryTitleInput').value = entry.title;
-        document.getElementById('diaryImageUrlInput').value = entry.image && !entry.image.startsWith('data:') ? entry.image : '';
         document.getElementById('diaryContentInput').value = entry.content;
+        document.getElementById('diaryImageUrlInput').value = entry.image && !entry.image.startsWith('data:') ? entry.image : '';
+        renderDiaryPickers(entry.weather || 'sunny', entry.mood || 'good');
         if (entry.image) {
           pendingDiaryImageData = entry.image;
           previewImg.src = entry.image;
@@ -2706,12 +2390,11 @@
         }
       } else {
         document.getElementById('diaryModalTitle').textContent = '새 일기 쓰기';
-        document.getElementById('diaryDateInput').value = '2026-12-06';
-        catSelect.value = cats[0];
-        renderDiaryIconPickers('sunny', 'good');
+        document.getElementById('diaryDateInput').value = new Date().toISOString().slice(0, 10);
         document.getElementById('diaryTitleInput').value = '';
-        document.getElementById('diaryImageUrlInput').value = '';
         document.getElementById('diaryContentInput').value = '';
+        document.getElementById('diaryImageUrlInput').value = '';
+        renderDiaryPickers('sunny', 'good');
         previewBox.classList.add('hidden');
       }
       openModal('diaryModal');
@@ -2730,10 +2413,9 @@
     }
 
     function previewDiaryImageFromUrl(url) {
-      const trimmed = url.trim();
-      if (trimmed) {
-        pendingDiaryImageData = trimmed;
-        document.getElementById('diaryImagePreview').src = trimmed;
+      if (url.trim()) {
+        pendingDiaryImageData = url.trim();
+        document.getElementById('diaryImagePreview').src = pendingDiaryImageData;
         document.getElementById('diaryImagePreviewBox').classList.remove('hidden');
       }
     }
@@ -2753,51 +2435,42 @@
       const mood = document.getElementById('diaryMoodInput').value;
       const title = document.getElementById('diaryTitleInput').value.trim();
       const content = document.getElementById('diaryContentInput').value.trim();
+      const image = pendingDiaryImageData || document.getElementById('diaryImageUrlInput').value.trim();
 
       if (editId) {
         const idx = blogData.diaries.findIndex((d) => d.id === editId);
         if (idx !== -1) {
-          blogData.diaries[idx] = { ...blogData.diaries[idx], date, category, weather, mood, title, image: pendingDiaryImageData, content };
+          blogData.diaries[idx] = { ...blogData.diaries[idx], date, category, weather, mood, title, content, image };
         }
       } else {
-        blogData.diaries.unshift({
-          id: 'd' + Date.now(),
-          date,
-          category,
-          weather,
-          mood,
-          title,
-          image: pendingDiaryImageData,
-          content
-        });
+        blogData.diaries.unshift({ id: 'd' + Date.now(), date, category, weather, mood, title, content, image });
       }
-
       saveBlogData();
       closeModal('diaryModal');
       renderAll();
-      showToast('다이어리가 저장되었습니다.');
+      showToast('일기가 저장되었습니다.');
     }
 
-    function deleteDiary(id) {
+    function deleteDiaryEntry(id) {
       blogData.diaries = blogData.diaries.filter((d) => d.id !== id);
       saveBlogData();
       renderAll();
-      showToast('다이어리가 삭제되었습니다.');
+      showToast('일기가 삭제되었습니다.');
     }
 
     /* ==========================================================================
-       MICROBLOG & 커스텀 상태 추가/삭제
+       MICROBLOG (짧은 한마디)
        ========================================================================== */
     function renderCustomMoodOptions() {
-      const select = document.getElementById('microMoodSelect');
-      const tagsContainer = document.getElementById('customMoodTagsList');
-      if (!select) return;
-
-      select.innerHTML = blogData.customMoods.map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
-
-      if (tagsContainer) {
-        tagsContainer.innerHTML = blogData.customMoods.map((m, idx) => `
-          <button type="button" onclick="removeCustomMood(${idx})" class="px-2 py-0.5 rounded-full bg-pink-100 border border-pink-300 text-pink-800 text-[11px] hover:bg-rose-200 cursor-pointer" title="클릭하여 삭제">
+      const sel = document.getElementById('microMoodSelect');
+      const tagsList = document.getElementById('customMoodTagsList');
+      const moods = blogData.customMoods || ['기분 좋음'];
+      if (sel) {
+        sel.innerHTML = moods.map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      }
+      if (tagsList) {
+        tagsList.innerHTML = moods.map((m) => `
+          <button type="button" onclick="removeCustomMood('${escapeHtml(m)}')" class="px-2 py-0.5 rounded-full bg-pink-50 border border-pink-300 text-xs text-pink-800 hover:bg-rose-100 cursor-pointer">
             ${escapeHtml(m)} ×
           </button>
         `).join('');
@@ -2805,52 +2478,42 @@
     }
 
     function toggleCustomMoodManager() {
-      const panel = document.getElementById('customMoodManagerPanel');
-      panel.classList.toggle('hidden');
-      renderCustomMoodOptions();
+      document.getElementById('customMoodManagerPanel').classList.toggle('hidden');
     }
 
     function addCustomMood() {
       const input = document.getElementById('newCustomMoodInput');
       const val = input.value.trim();
       if (!val) return;
-      if (blogData.customMoods.includes(val)) {
-        showToast('이미 등록된 상태입니다.');
-        return;
+      if (!blogData.customMoods.includes(val)) {
+        blogData.customMoods.push(val);
+        saveBlogData();
+        renderCustomMoodOptions();
+        showToast(`[${val}] 상태가 추가되었습니다.`);
       }
-      blogData.customMoods.push(val);
       input.value = '';
-      saveBlogData();
-      renderCustomMoodOptions();
-      document.getElementById('microMoodSelect').value = val;
-      showToast(`"${val}" 상태가 추가되었습니다.`);
     }
 
-    function removeCustomMood(index) {
-      if (blogData.customMoods.length <= 1) {
-        showToast('최소 1개 이상의 상태가 필요합니다.');
-        return;
-      }
-      blogData.customMoods.splice(index, 1);
+    function removeCustomMood(mood) {
+      blogData.customMoods = blogData.customMoods.filter((m) => m !== mood);
       saveBlogData();
       renderCustomMoodOptions();
-      showToast('상태가 삭제되었습니다.');
     }
 
     function submitMicroblogPost() {
       const content = document.getElementById('microInput').value.trim();
-      if (!content) {
-        showToast('내용을 입력해주세요.');
-        return;
-      }
+      if (!content) return;
       const mood = document.getElementById('microMoodSelect').value;
-      const tag = document.getElementById('microTagInput').value.trim();
+      let tag = document.getElementById('microTagInput').value.trim();
+      if (tag && !tag.startsWith('#')) tag = '#' + tag;
+
       const now = new Date();
+      const dateStr = now.toISOString().slice(0, 10);
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
       blogData.microblogs.unshift({
         id: 'm' + Date.now(),
-        date: '2026-12-06',
+        date: dateStr,
         time: timeStr,
         mood,
         tag,
@@ -2861,30 +2524,31 @@
       document.getElementById('microTagInput').value = '';
       saveBlogData();
       renderAll();
-      showToast('마이크로블로그에 등록되었습니다.');
+      showToast('한마디가 등록되었습니다.');
     }
 
     function renderMicroblog() {
       const container = document.getElementById('microblogListContainer');
-      const list = selectedDateFilter
-        ? blogData.microblogs.filter((m) => m.date === selectedDateFilter)
-        : blogData.microblogs;
+      let list = [...(blogData.microblogs || [])];
+      if (selectedDateFilter) {
+        list = list.filter((m) => m.date === selectedDateFilter);
+      }
 
       if (list.length === 0) {
-        container.innerHTML = `<div class="retro-win p-6 text-center text-xs text-pink-500">등록된 한마디가 없습니다.</div>`;
+        container.innerHTML = `<div class="retro-win p-6 text-center text-xs text-pink-500">표시할 짧은 한마디가 없습니다.</div>`;
         return;
       }
 
       container.innerHTML = list.map((m) => `
-        <div class="retro-win p-3.5">
-          <div class="flex items-center justify-between gap-2 mb-1.5 text-xs">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="px-2 py-0.5 rounded-full bg-pink-100 border border-pink-300 text-pink-800 font-bold text-[11px]">${escapeHtml(m.mood)}</span>
-              ${m.tag ? `<span class="text-pink-500 font-bold">${escapeHtml(m.tag)}</span>` : ''}
+        <div class="retro-win p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between text-xs border-b border-dashed border-pink-100 pb-1">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.2 rounded-full bg-pink-100 text-pink-700 font-bold text-[11px]">♡ ${escapeHtml(m.mood || '일상')}</span>
+              ${m.tag ? `<span class="text-pink-500 font-medium">${escapeHtml(m.tag)}</span>` : ''}
             </div>
             <div class="flex items-center gap-2 text-pink-400 font-epixel">
-              <span>${escapeHtml(m.date)} ${escapeHtml(m.time)}</span>
-              ${isAdmin ? `<button onclick="deleteMicroblog('${m.id}')" class="text-[11px] text-rose-500 underline cursor-pointer">삭제</button>` : ''}
+              <span>${escapeHtml(m.date)} ${escapeHtml(m.time || '')}</span>
+              ${isAdmin ? `<button onclick="deleteMicroblog('${m.id}')" class="text-rose-500 underline cursor-pointer">삭제</button>` : ''}
             </div>
           </div>
           <p class="text-[13.5px] leading-relaxed whitespace-pre-line">${escapeHtml(m.content)}</p>
@@ -2896,81 +2560,12 @@
       blogData.microblogs = blogData.microblogs.filter((m) => m.id !== id);
       saveBlogData();
       renderAll();
-      showToast('삭제되었습니다.');
+      showToast('메모가 삭제되었습니다.');
     }
 
     /* ==========================================================================
-       MEDIA LOG (책 표지 / 영화 포스터 / 앨범 커버 컬렉션 + 유튜브 링크)
+       MEDIA LOG (취향 기록장)
        ========================================================================== */
-    function toggleMediaReviewFieldByCategory() {
-      const cat = document.getElementById('mediaCategoryInput').value;
-      const reviewWrap = document.getElementById('mediaReviewFieldWrap');
-      const reviewInput = document.getElementById('mediaReviewInput');
-      if (cat === 'music') {
-        reviewWrap.classList.add('hidden');
-        reviewInput.removeAttribute('required');
-      } else {
-        reviewWrap.classList.remove('hidden');
-        reviewInput.setAttribute('required', 'required');
-      }
-    }
-
-    function renderMusicAlbumGrid(musicItems) {
-      return `
-        <div class="retro-win">
-          <div class="retro-win-bar">
-            <span class="font-epixel">Music Collection (${musicItems.length})</span>
-            <div class="win-dots"><span class="win-dot"><svg viewBox="0 0 10 10"><path d="M4 7.5V2.3l4-1v5.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.3" fill="currentColor"/><circle cx="7" cy="6.5" r="1.3" fill="currentColor"/></svg></span></div>
-          </div>
-          <div class="p-3.5">
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              ${musicItems.map((item) => {
-                const hasYt = item.youtubeUrl && item.youtubeUrl.trim() !== '';
-                const coverSrc = item.cover || 'https://placehold.co/300x300/ffe6f0/a63a67?text=ALBUM';
-                return `
-                  <div class="group flex flex-col">
-                    <div class="relative aspect-square w-full rounded-lg overflow-hidden border border-pink-300 bg-pink-50 shadow-2xs">
-                      ${hasYt ? `
-                        <a href="${escapeHtml(item.youtubeUrl)}" target="_blank" rel="noopener noreferrer" title="YouTube에서 듣기: ${escapeHtml(item.title)}" class="block w-full h-full">
-                          <img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" onerror="this.src='https://placehold.co/300x300/ffe6f0/a63a67?text=ALBUM'" />
-                        </a>
-                      ` : `
-                        <img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" onerror="this.src='https://placehold.co/300x300/ffe6f0/a63a67?text=ALBUM'" />
-                      `}
-
-                      ${hasYt ? `
-                        <a href="${escapeHtml(item.youtubeUrl)}" target="_blank" rel="noopener noreferrer" title="YouTube 링크 열기" class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-white/95 border border-pink-300 text-pink-600 font-epixel text-[10px] font-bold shadow-xs hover:bg-pink-500 hover:text-white transition flex items-center gap-0.5">
-                          <svg viewBox="0 0 12 12" class="w-2.5 h-2.5 fill-current"><path d="M3 2.2l6.5 3.8L3 9.8V2.2z"/></svg>
-                          <span>YT</span>
-                        </a>
-                      ` : ''}
-
-                      ${isAdmin ? `
-                        <div class="absolute top-1.5 right-1.5 flex gap-1 bg-white/90 backdrop-blur-xs px-1.5 py-0.5 rounded border border-pink-200 text-[10px]">
-                          <button type="button" onclick="openMediaModal('${item.id}')" class="text-pink-700 underline cursor-pointer">수정</button>
-                          <button type="button" onclick="deleteMediaEntry('${item.id}')" class="text-rose-600 underline cursor-pointer">삭제</button>
-                        </div>
-                      ` : ''}
-                    </div>
-                    <div class="mt-1.5 text-center px-0.5">
-                      ${hasYt ? `
-                        <a href="${escapeHtml(item.youtubeUrl)}" target="_blank" rel="noopener noreferrer" class="block text-xs font-bold text-pink-900 hover:text-pink-600 underline decoration-pink-300 truncate" title="${escapeHtml(item.title)}">
-                          ${escapeHtml(item.title)}
-                        </a>
-                      ` : `
-                        <div class="text-xs font-bold text-pink-900 truncate" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div>
-                      `}
-                      <div class="text-[11px] text-pink-500 truncate" title="${escapeHtml(item.creator)}">${escapeHtml(item.creator)}</div>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
     function filterMediaCategory(cat) {
       activeMediaCategory = cat;
       document.querySelectorAll('.media-cat-btn').forEach((btn) => {
@@ -2985,70 +2580,49 @@
 
     function renderMediaLog() {
       const container = document.getElementById('mediaListContainer');
-      let list = blogData.mediaLogs;
+      let list = [...(blogData.mediaLogs || [])];
       if (activeMediaCategory !== 'all') {
         list = list.filter((item) => item.category === activeMediaCategory);
       }
-      if (selectedDateFilter) {
-        list = list.filter((item) => item.date === selectedDateFilter);
-      }
 
       if (list.length === 0) {
-        container.innerHTML = `<div class="retro-win p-6 text-center text-xs text-pink-500">해당 분류의 기록이 없습니다.</div>`;
+        container.innerHTML = `<div class="retro-win p-6 text-center text-xs text-pink-500">등록된 감상 기록이 없습니다.</div>`;
         return;
       }
 
-      if (activeMediaCategory === 'music') {
-        container.innerHTML = renderMusicAlbumGrid(list);
-        return;
-      }
-
-      const catLabels = { book: 'BOOK', movie: 'MOVIE', music: 'MUSIC', game: 'GAME' };
-      const nonMusicList = activeMediaCategory === 'all' ? list.filter((i) => i.category !== 'music') : list;
-      const musicInAll = activeMediaCategory === 'all' ? list.filter((i) => i.category === 'music') : [];
-
-      let html = nonMusicList.map((item) => {
+      container.innerHTML = list.map((item) => {
         const stars = '★'.repeat(Number(item.rating) || 5) + '☆'.repeat(5 - (Number(item.rating) || 5));
-        const hasYt = item.youtubeUrl && item.youtubeUrl.trim() !== '';
         return `
-          <article class="retro-win">
-            <div class="retro-win-bar">
-              <span class="font-epixel">${catLabels[item.category] || 'MEDIA'} · ${escapeHtml(item.date || '')}</span>
-              <div class="win-dots">
-                ${isAdmin ? `
-                  <button onclick="openMediaModal('${item.id}')" class="text-[11px] underline mr-1 cursor-pointer">수정</button>
-                  <button onclick="deleteMediaEntry('${item.id}')" class="text-[11px] underline mr-1 cursor-pointer">삭제</button>
-                ` : ''}
-                <span class="win-dot"><svg viewBox="0 0 10 10"><path d="M4 7.5V2.3l4-1v5.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="3" cy="7.5" r="1.3" fill="currentColor"/><circle cx="7" cy="6.5" r="1.3" fill="currentColor"/></svg></span>
-              </div>
-            </div>
-            <div class="p-3.5 flex flex-col sm:flex-row gap-3.5">
-              ${item.cover ? `
-                <div class="w-24 sm:w-28 shrink-0 rounded-lg overflow-hidden border border-pink-200 bg-pink-50 self-start">
-                  <img src="${escapeHtml(item.cover)}" alt="${escapeHtml(item.title)}" class="w-full h-32 sm:h-36 object-cover" onerror="this.parentElement.style.display='none'" />
+          <div class="retro-win p-3.5 flex gap-3.5 items-start">
+            ${item.cover ? `
+              <img src="${escapeHtml(item.cover)}" alt="${escapeHtml(item.title)}" class="w-20 h-28 rounded-lg border border-pink-200 object-cover shrink-0 bg-pink-50" />
+            ` : `
+              <div class="w-20 h-28 rounded-lg border border-pink-200 bg-pink-50 flex items-center justify-center shrink-0 font-epixel text-pink-400 text-xs uppercase">${escapeHtml(item.category)}</div>
+            `}
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="px-2 py-0.2 rounded-full bg-pink-100 text-pink-700 font-epixel text-[10px] uppercase shrink-0">${escapeHtml(item.category)}</span>
+                  <h3 class="font-bold text-sm text-pink-950 truncate">${escapeHtml(item.title)}</h3>
                 </div>
-              ` : ''}
-              <div class="flex-1 min-w-0 space-y-1.5">
-                <div class="flex flex-wrap items-baseline justify-between gap-2">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <h3 class="text-base font-bold text-pink-900">${escapeHtml(item.title)}</h3>
-                    ${hasYt ? `<a href="${escapeHtml(item.youtubeUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.2 rounded-full bg-pink-100 border border-pink-300 text-pink-600 font-epixel text-[10px] hover:bg-pink-400 hover:text-white transition">▶ YouTube</a>` : ''}
-                  </div>
-                  <span class="text-xs text-pink-500 tracking-wider">${stars}</span>
+                <div class="flex items-center gap-2 shrink-0 text-[11px]">
+                  <span class="font-epixel text-pink-400">${escapeHtml(item.date || '')}</span>
+                  ${isAdmin ? `
+                    <button onclick="openMediaModal('${item.id}')" class="text-pink-600 underline cursor-pointer">수정</button>
+                    <button onclick="deleteMediaEntry('${item.id}')" class="text-rose-500 underline cursor-pointer">삭제</button>
+                  ` : ''}
                 </div>
-                <div class="text-xs text-pink-600 font-medium">${escapeHtml(item.creator)}</div>
-                ${item.review ? `<p class="text-[13px] leading-relaxed whitespace-pre-line pt-1 border-t border-dashed border-pink-100">${escapeHtml(item.review)}</p>` : ''}
               </div>
+              <div class="text-xs text-pink-700 flex flex-wrap items-center gap-2">
+                <span>${escapeHtml(item.creator)}</span>
+                <span class="text-pink-500 font-bold">${stars}</span>
+                ${item.youtubeUrl ? `<a href="${escapeHtml(item.youtubeUrl)}" target="_blank" rel="noopener" class="px-2 py-0.2 rounded-full bg-rose-50 border border-rose-200 text-rose-600 text-[11px] hover:underline">▶ 감상 링크</a>` : ''}
+              </div>
+              ${item.review ? `<p class="text-[13px] leading-relaxed whitespace-pre-line pt-1 text-pink-900">${escapeHtml(item.review)}</p>` : ''}
             </div>
-          </article>
+          </div>
         `;
       }).join('');
-
-      if (musicInAll.length > 0) {
-        html += renderMusicAlbumGrid(musicInAll);
-      }
-
-      container.innerHTML = html;
     }
 
     function openMediaModal(editId = null) {
@@ -3056,16 +2630,14 @@
       document.getElementById('mediaEditId').value = editId || '';
       const previewBox = document.getElementById('mediaCoverPreviewBox');
       const previewImg = document.getElementById('mediaCoverPreview');
-      const catSelect = document.getElementById('mediaCategoryInput');
-      catSelect.onchange = toggleMediaReviewFieldByCategory;
 
       if (editId) {
         const item = blogData.mediaLogs.find((m) => m.id === editId);
         if (!item) return;
-        document.getElementById('mediaModalTitle').textContent = '기록 수정';
-        catSelect.value = item.category;
+        document.getElementById('mediaModalTitle').textContent = '감상 기록 수정';
+        document.getElementById('mediaCategoryInput').value = item.category;
         document.getElementById('mediaRatingInput').value = String(item.rating || 5);
-        document.getElementById('mediaDateInput').value = item.date || '2026-12-06';
+        document.getElementById('mediaDateInput').value = item.date || '';
         document.getElementById('mediaTitleInput').value = item.title;
         document.getElementById('mediaCreatorInput').value = item.creator;
         document.getElementById('mediaCoverUrlInput').value = item.cover && !item.cover.startsWith('data:') ? item.cover : '';
@@ -3079,10 +2651,10 @@
           previewBox.classList.add('hidden');
         }
       } else {
-        document.getElementById('mediaModalTitle').textContent = '새 기록 추가';
-        catSelect.value = activeMediaCategory !== 'all' ? activeMediaCategory : 'book';
+        document.getElementById('mediaModalTitle').textContent = '새 감상 기록 추가';
+        document.getElementById('mediaCategoryInput').value = 'book';
         document.getElementById('mediaRatingInput').value = '5';
-        document.getElementById('mediaDateInput').value = '2026-12-06';
+        document.getElementById('mediaDateInput').value = new Date().toISOString().slice(0, 10);
         document.getElementById('mediaTitleInput').value = '';
         document.getElementById('mediaCreatorInput').value = '';
         document.getElementById('mediaCoverUrlInput').value = '';
@@ -3090,7 +2662,6 @@
         document.getElementById('mediaReviewInput').value = '';
         previewBox.classList.add('hidden');
       }
-      toggleMediaReviewFieldByCategory();
       openModal('mediaModal');
     }
 
@@ -3107,10 +2678,9 @@
     }
 
     function previewMediaCoverFromUrl(url) {
-      const trimmed = url.trim();
-      if (trimmed) {
-        pendingMediaCoverData = trimmed;
-        document.getElementById('mediaCoverPreview').src = trimmed;
+      if (url.trim()) {
+        pendingMediaCoverData = url.trim();
+        document.getElementById('mediaCoverPreview').src = pendingMediaCoverData;
         document.getElementById('mediaCoverPreviewBox').classList.remove('hidden');
       }
     }
@@ -3125,36 +2695,26 @@
       event.preventDefault();
       const editId = document.getElementById('mediaEditId').value;
       const category = document.getElementById('mediaCategoryInput').value;
-      const rating = Number(document.getElementById('mediaRatingInput').value);
+      const rating = Number(document.getElementById('mediaRatingInput').value) || 5;
       const date = document.getElementById('mediaDateInput').value;
       const title = document.getElementById('mediaTitleInput').value.trim();
       const creator = document.getElementById('mediaCreatorInput').value.trim();
+      const cover = pendingMediaCoverData || document.getElementById('mediaCoverUrlInput').value.trim();
       const youtubeUrl = document.getElementById('mediaYoutubeUrlInput').value.trim();
-      const review = category === 'music' ? '' : document.getElementById('mediaReviewInput').value.trim();
+      const review = document.getElementById('mediaReviewInput').value.trim();
 
       if (editId) {
         const idx = blogData.mediaLogs.findIndex((m) => m.id === editId);
         if (idx !== -1) {
-          blogData.mediaLogs[idx] = { ...blogData.mediaLogs[idx], category, rating, date, title, creator, cover: pendingMediaCoverData, youtubeUrl, review };
+          blogData.mediaLogs[idx] = { ...blogData.mediaLogs[idx], category, rating, date, title, creator, cover, youtubeUrl, review };
         }
       } else {
-        blogData.mediaLogs.unshift({
-          id: 'med' + Date.now(),
-          category,
-          rating,
-          date,
-          title,
-          creator,
-          cover: pendingMediaCoverData,
-          youtubeUrl,
-          review
-        });
+        blogData.mediaLogs.unshift({ id: 'med' + Date.now(), category, rating, date, title, creator, cover, youtubeUrl, review });
       }
-
       saveBlogData();
       closeModal('mediaModal');
       renderAll();
-      showToast('기록이 저장되었습니다.');
+      showToast('감상 기록이 저장되었습니다.');
     }
 
     function deleteMediaEntry(id) {
@@ -3165,99 +2725,315 @@
     }
 
     /* ==========================================================================
-       MOODBOARD (좋아하는 이미지 콜라주 스크랩 보드)
+       STICKERS (스티커 꾸미기 오버레이)
        ========================================================================== */
-    function renderMoodboard() {
-      const grid = document.getElementById('moodboardGridContainer');
-      if (!grid) return;
+    function renderStickers() {
+      const layer = document.getElementById('stickerOverlayLayer');
+      const listContainer = document.getElementById('stickerListContainer');
+      const stickers = blogData.stickers || [];
 
-      const items = blogData.moodboards || [];
+      if (layer) {
+        layer.innerHTML = stickers.map((st) => {
+          const animCls = st.floatAnim && st.floatAnim !== 'none' ? `anim-${st.floatAnim}` : '';
+          const hoverCls = st.hoverAnim && st.hoverAnim !== 'none' ? `hover-${st.hoverAnim}` : '';
+          const filterCls = st.diecut ? 'sticker-diecut-svg' : 'sticker-shadow-soft';
+          return `
+            <div data-sticker-id="${st.id}"
+                 style="left:${st.x ?? 80}%; top:${st.y ?? 10}px; width:${st.width || 72}px; transform:rotate(${st.rotate || 0}deg); pointer-events:${isAdmin ? 'auto' : 'none'};"
+                 class="sticker-wrapper ${hoverCls} ${isAdmin ? 'admin-sticker-draggable' : ''}">
+              <img src="${escapeHtml(st.url)}" alt="Sticker" class="sticker-item ${animCls} ${filterCls}" draggable="false" />
+            </div>
+          `;
+        }).join('');
 
-      if (items.length === 0) {
-        grid.innerHTML = `<div style="column-span: all;" class="w-full py-8 text-center text-xs text-pink-500">아직 붙여둔 무드보드 이미지가 없습니다.</div>`;
-        return;
+        if (isAdmin) {
+          layer.querySelectorAll('.admin-sticker-draggable').forEach((el) => {
+            el.addEventListener('mousedown', startStickerDrag);
+          });
+        }
       }
 
-      grid.innerHTML = items.map((item) => `
-        <div class="break-inside-avoid mb-2 group relative rounded-lg overflow-hidden border border-pink-200 bg-pink-50/70 transition hover:border-pink-400">
-          <img
-            src="${escapeHtml(item.image)}"
-            alt="Moodboard"
-            onclick="openMoodboardLightbox('${item.id}')"
-            class="w-full h-auto block object-cover cursor-pointer transition-transform duration-200 group-hover:scale-[1.03]"
-            onerror="this.src='https://placehold.co/400x400/ffe6f0/a63a67?text=MOOD'"
-          />
-          ${isAdmin ? `
-            <button
-              type="button"
-              onclick="deleteMoodboardItem('${item.id}')"
-              class="opacity-0 group-hover:opacity-100 transition-opacity absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-white/90 border border-pink-300 text-[10px] text-rose-600 shadow-2xs hover:bg-rose-500 hover:text-white cursor-pointer"
-            >삭제</button>
-          ` : ''}
-        </div>
-      `).join('');
+      if (listContainer) {
+        if (stickers.length === 0) {
+          listContainer.innerHTML = `<div class="text-center text-xs text-pink-400 py-3">붙여진 스티커가 없습니다.</div>`;
+        } else {
+          listContainer.innerHTML = stickers.map((st, idx) => `
+            <div class="p-2.5 rounded-lg border border-pink-200 bg-white flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <img src="${escapeHtml(st.url)}" alt="Sticker" class="w-10 h-10 object-contain rounded border border-pink-100 bg-pink-50 shrink-0" />
+                <div class="space-y-1">
+                  <div class="font-bold text-pink-900">스티커 #${idx + 1}</div>
+                  <div class="flex items-center gap-1.5 text-[11px]">
+                    <span>크기:</span>
+                    <button type="button" onclick="adjustStickerProp('${st.id}', 'width', -10)" class="btn-retro px-1.5 py-0">-</button>
+                    <span>${st.width || 72}px</span>
+                    <button type="button" onclick="adjustStickerProp('${st.id}', 'width', 10)" class="btn-retro px-1.5 py-0">+</button>
+                    <span class="ml-1">각도:</span>
+                    <button type="button" onclick="adjustStickerProp('${st.id}', 'rotate', -10)" class="btn-retro px-1.5 py-0">↺</button>
+                    <button type="button" onclick="adjustStickerProp('${st.id}', 'rotate', 10)" class="btn-retro px-1.5 py-0">↻</button>
+                  </div>
+                </div>
+              </div>
+              <button type="button" onclick="deleteSticker('${st.id}')" class="text-rose-600 underline shrink-0 cursor-pointer">삭제</button>
+            </div>
+          `).join('');
+        }
+      }
     }
 
-    function openMoodboardModal() {
-      pendingMoodboardImageData = '';
-      document.getElementById('moodboardUrlInput').value = '';
-      document.getElementById('moodboardPreviewBox').classList.add('hidden');
-      openModal('moodboardModal');
+    function startStickerDrag(e) {
+      if (!isAdmin) return;
+      e.preventDefault();
+      const wrapper = e.currentTarget;
+      const stId = wrapper.getAttribute('data-sticker-id');
+      const container = document.getElementById('mainContainer');
+      const rect = container.getBoundingClientRect();
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const stObj = blogData.stickers.find((s) => s.id === stId);
+      if (!stObj) return;
+      const origX = stObj.x ?? 80;
+      const origY = stObj.y ?? 20;
+
+      function onMove(ev) {
+        const dxPct = ((ev.clientX - startX) / rect.width) * 100;
+        const dyPx = ev.clientY - startY;
+        stObj.x = Math.max(-5, Math.min(98, Math.round((origX + dxPct) * 10) / 10));
+        stObj.y = Math.max(-20, Math.round(origY + dyPx));
+        wrapper.style.left = `${stObj.x}%`;
+        wrapper.style.top = `${stObj.y}px`;
+      }
+
+      function onUp() {
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+        saveBlogData();
+      }
+
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
     }
 
-    function handleMoodboardFileUpload(event) {
+    function openStickerManagerModal() {
+      pendingStickerData = '';
+      renderStickers();
+      openModal('stickerManagerModal');
+    }
+
+    function handleStickerFileUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
-        pendingMoodboardImageData = e.target.result;
-        document.getElementById('moodboardPreviewImg').src = pendingMoodboardImageData;
-        document.getElementById('moodboardPreviewBox').classList.remove('hidden');
+        pendingStickerData = e.target.result;
+        showToast('스티커 이미지가 선택되었습니다. [스티커 추가]를 눌러주세요.');
       };
       reader.readAsDataURL(file);
     }
 
-    function previewMoodboardFromUrl(url) {
-      const trimmed = url.trim();
-      if (trimmed) {
-        pendingMoodboardImageData = trimmed;
-        document.getElementById('moodboardPreviewImg').src = trimmed;
-        document.getElementById('moodboardPreviewBox').classList.remove('hidden');
+    function addNewSticker(event) {
+      event.preventDefault();
+      const urlInput = document.getElementById('newStickerUrlInput');
+      const url = pendingStickerData || urlInput.value.trim();
+      if (!url) {
+        showToast('스티커 이미지를 업로드하거나 URL을 입력해주세요.');
+        return;
       }
+      const floatAnim = document.getElementById('newStickerFloatSelect').value;
+      const hoverAnim = document.getElementById('newStickerHoverSelect').value;
+      const diecut = document.getElementById('newStickerDiecutCheck').checked;
+
+      blogData.stickers.push({
+        id: 'st' + Date.now(),
+        url,
+        x: 82,
+        y: 28,
+        width: 72,
+        rotate: 0,
+        floatAnim,
+        hoverAnim,
+        diecut
+      });
+      pendingStickerData = '';
+      urlInput.value = '';
+      saveBlogData();
+      renderStickers();
+      showToast('새 스티커가 추가되었습니다. 드래그해서 위치를 옮겨보세요!');
     }
 
-    function saveMoodboardItem(event) {
-      event.preventDefault();
-      const urlVal = document.getElementById('moodboardUrlInput').value.trim();
-      const image = pendingMoodboardImageData || urlVal;
-      if (!image) {
-        showToast('이미지 파일을 선택하거나 URL을 입력해주세요.');
+    function adjustStickerProp(id, prop, delta) {
+      const st = blogData.stickers.find((s) => s.id === id);
+      if (!st) return;
+      if (prop === 'width') {
+        st.width = Math.max(24, Math.min(240, (st.width || 72) + delta));
+      } else if (prop === 'rotate') {
+        st.rotate = ((st.rotate || 0) + delta) % 360;
+      }
+      saveBlogData();
+      renderStickers();
+    }
+
+    function deleteSticker(id) {
+      blogData.stickers = blogData.stickers.filter((s) => s.id !== id);
+      saveBlogData();
+      renderStickers();
+      showToast('스티커가 삭제되었습니다.');
+    }
+
+    /* ==========================================================================
+       WISHLIST (위시리스트 위젯)
+       ========================================================================== */
+    function renderWishlist() {
+      const grid = document.getElementById('wishlistGridContainer');
+      if (!grid) return;
+
+      const items = blogData.wishlists || [];
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-pink-500">아직 등록된 위시리스트가 없습니다.</div>`;
         return;
       }
 
-      blogData.moodboards.unshift({
-        id: 'mb' + Date.now(),
-        image
-      });
+      grid.innerHTML = items.map((item) => {
+        const hasLink = item.link && item.link.trim() !== '';
+        const imgContent = item.image
+          ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" />`
+          : `<div class="w-full h-full flex items-center justify-center text-pink-300 font-epixel text-lg">♡</div>`;
 
-      saveBlogData();
-      closeModal('moodboardModal');
-      renderMoodboard();
-      showToast('무드보드에 이미지가 추가되었습니다.');
+        return `
+          <div class="group rounded-lg border border-pink-200 bg-white overflow-hidden flex flex-col">
+            <div class="relative aspect-square w-full bg-pink-50 overflow-hidden">
+              ${hasLink ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="block w-full h-full">${imgContent}</a>` : imgContent}
+              ${item.bought ? `<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-pink-500/90 text-white font-epixel text-[10px]">GOT IT ♡</span>` : ''}
+              ${isAdmin ? `
+                <div class="absolute top-1.5 right-1.5 flex items-center gap-1 bg-white/95 border border-pink-200 rounded-full px-1.5 py-0.5 text-[10px] shadow-2xs">
+                  <button type="button" onclick="toggleWishlistBought('${item.id}')" class="text-pink-600 hover:underline cursor-pointer">${item.bought ? '취소' : '완료'}</button>
+                  <span class="text-pink-200">|</span>
+                  <button type="button" onclick="openWishlistModal('${item.id}')" class="text-pink-700 hover:underline cursor-pointer">수정</button>
+                  <span class="text-pink-200">|</span>
+                  <button type="button" onclick="deleteWishlistItem('${item.id}')" class="text-rose-600 hover:underline cursor-pointer">삭제</button>
+                </div>
+              ` : ''}
+            </div>
+            <div class="px-2 py-1.5 border-t border-pink-100 text-center">
+              ${hasLink ? `
+                <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="block text-xs font-bold text-pink-900 hover:text-pink-600 truncate ${item.bought ? 'line-through text-pink-400' : ''}" title="${escapeHtml(item.title)}">
+                  ${escapeHtml(item.title)}
+                </a>
+              ` : `
+                <div class="text-xs font-bold text-pink-900 truncate ${item.bought ? 'line-through text-pink-400' : ''}" title="${escapeHtml(item.title)}">
+                  ${escapeHtml(item.title)}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    function deleteMoodboardItem(id) {
-      blogData.moodboards = blogData.moodboards.filter((item) => item.id !== id);
-      saveBlogData();
-      renderMoodboard();
-      showToast('무드보드 이미지가 삭제되었습니다.');
+    function openWishlistModal(editId = null) {
+      pendingWishlistImageData = '';
+      document.getElementById('wishlistEditId').value = editId || '';
+      const previewBox = document.getElementById('wishlistPreviewBox');
+      const previewImg = document.getElementById('wishlistPreviewImg');
+
+      if (editId) {
+        const item = (blogData.wishlists || []).find((w) => w.id === editId);
+        if (!item) return;
+        document.getElementById('wishlistModalTitle').textContent = '위시리스트 항목 수정';
+        document.getElementById('wishlistTitleInput').value = item.title;
+        document.getElementById('wishlistImageUrlInput').value = item.image && !item.image.startsWith('data:') ? item.image : '';
+        document.getElementById('wishlistLinkInput').value = item.link || '';
+        if (item.image) {
+          pendingWishlistImageData = item.image;
+          previewImg.src = item.image;
+          previewBox.classList.remove('hidden');
+        } else {
+          previewBox.classList.add('hidden');
+        }
+      } else {
+        document.getElementById('wishlistModalTitle').textContent = '위시리스트 항목 추가';
+        document.getElementById('wishlistTitleInput').value = '';
+        document.getElementById('wishlistImageUrlInput').value = '';
+        document.getElementById('wishlistLinkInput').value = '';
+        previewBox.classList.add('hidden');
+      }
+      openModal('wishlistModal');
     }
 
-    function openMoodboardLightbox(id) {
-      const item = (blogData.moodboards || []).find((m) => m.id === id);
-      if (!item) return;
-      document.getElementById('lightboxFullImg').src = item.image;
-      openModal('moodboardLightboxModal');
+    function handleWishlistFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        pendingWishlistImageData = e.target.result;
+        document.getElementById('wishlistPreviewImg').src = pendingWishlistImageData;
+        document.getElementById('wishlistPreviewBox').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewWishlistFromUrl(url) {
+      const trimmed = url.trim();
+      if (trimmed) {
+        pendingWishlistImageData = trimmed;
+        document.getElementById('wishlistPreviewImg').src = trimmed;
+        document.getElementById('wishlistPreviewBox').classList.remove('hidden');
+      }
+    }
+
+    function clearWishlistImage() {
+      pendingWishlistImageData = '';
+      document.getElementById('wishlistImageUrlInput').value = '';
+      document.getElementById('wishlistPreviewBox').classList.add('hidden');
+    }
+
+    function saveWishlistItem(event) {
+      event.preventDefault();
+      const editId = document.getElementById('wishlistEditId').value;
+      const title = document.getElementById('wishlistTitleInput').value.trim();
+      const link = document.getElementById('wishlistLinkInput').value.trim();
+      const urlVal = document.getElementById('wishlistImageUrlInput').value.trim();
+      const image = pendingWishlistImageData || urlVal;
+
+      if (!Array.isArray(blogData.wishlists)) {
+        blogData.wishlists = [];
+      }
+
+      if (editId) {
+        const idx = blogData.wishlists.findIndex((w) => w.id === editId);
+        if (idx !== -1) {
+          blogData.wishlists[idx] = { ...blogData.wishlists[idx], title, image, link };
+        }
+      } else {
+        blogData.wishlists.unshift({
+          id: 'w' + Date.now(),
+          title,
+          image,
+          link,
+          bought: false
+        });
+      }
+
+      saveBlogData();
+      closeModal('wishlistModal');
+      renderWishlist();
+      showToast('위시리스트가 저장되었습니다.');
+    }
+
+    function toggleWishlistBought(id) {
+      const target = (blogData.wishlists || []).find((w) => w.id === id);
+      if (!target) return;
+      target.bought = !target.bought;
+      saveBlogData();
+      renderWishlist();
+      showToast(target.bought ? '구매 완료로 표시했습니다.' : '위시 항목으로 되돌렸습니다.');
+    }
+
+    function deleteWishlistItem(id) {
+      blogData.wishlists = (blogData.wishlists || []).filter((w) => w.id !== id);
+      saveBlogData();
+      renderWishlist();
+      showToast('위시리스트 항목이 삭제되었습니다.');
     }
 
     /* ==========================================================================
