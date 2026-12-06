@@ -974,7 +974,18 @@
         </p>
         <div>
           <label class="text-xs font-bold block mb-1">비밀번호</label>
-          <input id="adminPasswordInput" type="password" placeholder="비밀번호 입력" class="field-input" onkeydown="if(event.key==='Enter') verifyAdminPassword()" />
+          <div class="relative flex items-center">
+            <input id="adminPasswordInput" type="password" placeholder="비밀번호 입력" class="field-input pr-9" oninput="clearAdminPasswordError()" onkeydown="if(event.key==='Enter') verifyAdminPassword()" />
+            <button type="button" onclick="toggleAdminPasswordVisibility()" id="adminPwEyeBtn" aria-label="비밀번호 표시 전환" class="absolute right-2.5 text-pink-500 hover:text-pink-700 cursor-pointer flex items-center justify-center">
+              <svg id="adminPwEyeIcon" viewBox="0 0 20 20" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.2 10s2.8-5 7.8-5 7.8 5 7.8 5-2.8 5-7.8 5-7.8-5-7.8-5Z"/>
+                <circle cx="10" cy="10" r="2.2"/>
+              </svg>
+            </button>
+          </div>
+          <p id="adminPasswordError" class="hidden mt-1.5 px-2.5 py-1 rounded-lg bg-[#ffe6f0] border border-[#cf5687] text-[11.5px] font-bold text-[#a63a67]">
+            × 비밀번호가 틀렸습니다. 다시 확인해주세요.
+          </p>
         </div>
         <div class="flex justify-end gap-2">
           <button onclick="closeModal('adminAuthModal')" class="btn-retro">취소</button>
@@ -1474,15 +1485,57 @@
       if (isAdmin) {
         logoutAdmin();
       } else {
-        document.getElementById('adminPasswordInput').value = '';
+        const pwInput = document.getElementById('adminPasswordInput');
+        pwInput.value = '';
+        pwInput.type = 'password';
+        updateAdminPwEyeIcon(false);
+        clearAdminPasswordError();
         openModal('adminAuthModal');
-        setTimeout(() => document.getElementById('adminPasswordInput').focus(), 60);
+        setTimeout(() => pwInput.focus(), 60);
+      }
+    }
+
+    function toggleAdminPasswordVisibility() {
+      const pwInput = document.getElementById('adminPasswordInput');
+      const isHidden = pwInput.type === 'password';
+      pwInput.type = isHidden ? 'text' : 'password';
+      updateAdminPwEyeIcon(isHidden);
+    }
+
+    function updateAdminPwEyeIcon(isVisible) {
+      const iconEl = document.getElementById('adminPwEyeIcon');
+      if (!iconEl) return;
+      if (isVisible) {
+        iconEl.innerHTML = `
+          <path d="M2.2 10s2.8-5 7.8-5 7.8 5 7.8 5-2.8 5-7.8 5-7.8-5-7.8-5Z"/>
+          <circle cx="10" cy="10" r="2.2"/>
+        `;
+      } else {
+        iconEl.innerHTML = `
+          <path d="M2.2 10s2.8-5 7.8-5 7.8 5 7.8 5-2.8 5-7.8 5-7.8-5-7.8-5Z"/>
+          <circle cx="10" cy="10" r="2.2"/>
+          <path d="M3 17L17 3"/>
+        `;
+      }
+    }
+
+    function clearAdminPasswordError() {
+      const pwInput = document.getElementById('adminPasswordInput');
+      const errEl = document.getElementById('adminPasswordError');
+      if (pwInput) {
+        pwInput.style.borderColor = '';
+        pwInput.style.backgroundColor = '';
+      }
+      if (errEl) {
+        errEl.classList.add('hidden');
       }
     }
 
     function verifyAdminPassword() {
-      const input = document.getElementById('adminPasswordInput').value;
-      if (input === blogData.password) {
+      const pwInput = document.getElementById('adminPasswordInput');
+      const errEl = document.getElementById('adminPasswordError');
+      if (pwInput.value === blogData.password) {
+        clearAdminPasswordError();
         isAdmin = true;
         sessionStorage.setItem('pastel_site_admin_v4', 'true');
         closeModal('adminAuthModal');
@@ -1490,7 +1543,11 @@
         renderAll();
         showToast('관리자 인증이 완료되었습니다.');
       } else {
-        showToast('비밀번호가 일치하지 않습니다.');
+        pwInput.style.borderColor = '#a63a67';
+        pwInput.style.backgroundColor = '#fff0f6';
+        errEl.classList.remove('hidden');
+        pwInput.focus();
+        pwInput.select();
       }
     }
 
