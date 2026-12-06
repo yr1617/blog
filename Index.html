@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Strawberry Castle</title>
+  <link id="siteFaviconLink" rel="icon" href="" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Pixelify+Sans:wght@500;600;700&family=VT323&display=swap" rel="stylesheet" />
@@ -1090,6 +1091,7 @@
     const DEFAULT_BLOG_DATA = {
       password: 'castle1234',
       siteTitle: 'Strawberry Castle',
+      faviconUrl: '',
       siteSubTitle: '작은 기록과 취향을 모아두는 비밀 아카이브',
       siteUrl: 'https://example.netlify.app',
       bgTileUrl: '',
@@ -1385,6 +1387,16 @@
        헤더, 사이드바 & 홈 렌더링
        ========================================================================== */
     function renderHeaderAndSidebars() {
+      // 브라우저 탭 아이콘 (Favicon)
+      const faviconLink = document.getElementById('siteFaviconLink');
+      if (faviconLink) {
+        if (blogData.faviconUrl) {
+          faviconLink.href = blogData.faviconUrl;
+        } else {
+          faviconLink.href = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ffdce9'/><text x='16' y='23' font-size='18' text-anchor='middle' fill='%23cf5687'>♡</text></svg>";
+        }
+      }
+
       // 배경 타일 패턴
       if (blogData.bgTileUrl) {
         document.body.style.backgroundImage = `url('${blogData.bgTileUrl}')`;
@@ -2378,6 +2390,13 @@
             <input id="editSiteSubTitle" type="text" value="${escapeHtml(blogData.siteSubTitle)}" class="field-input text-xs" />
           </div>
           <div>
+            <label class="text-[11px] font-bold block mb-0.5">브라우저 탭 아이콘 (Favicon PNG/GIF/ICO URL 또는 파일)</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="file" accept="image/*" onchange="handleFaviconUpload(event)" class="field-input text-xs py-1" />
+              <input id="editFaviconUrl" type="text" value="${escapeHtml(blogData.faviconUrl || '')}" placeholder="https://.../favicon.gif" class="field-input text-xs" />
+            </div>
+          </div>
+          <div>
             <label class="text-[11px] font-bold block mb-0.5">상단 헤더 배너 GIF/PNG URL</label>
             <input id="editBannerUrl" type="text" value="${escapeHtml(blogData.bannerUrl || '')}" placeholder="https://.../banner.gif" class="field-input text-xs" />
           </div>
@@ -2428,6 +2447,7 @@
         blogData.siteTitle = document.getElementById('editSiteTitle').value.trim();
         blogData.siteUrl = document.getElementById('editSiteUrl').value.trim();
         blogData.siteSubTitle = document.getElementById('editSiteSubTitle').value.trim();
+        blogData.faviconUrl = document.getElementById('editFaviconUrl').value.trim();
         blogData.bannerUrl = document.getElementById('editBannerUrl').value.trim();
         blogData.bgTileUrl = document.getElementById('editBgTileUrl').value.trim();
         blogData.welcomeLeftGif = document.getElementById('editWelcomeLeftGif').value.trim();
@@ -2443,6 +2463,18 @@
         showToast('배너 및 GIF 설정이 저장되었습니다.');
       };
       openModal('genericEditModal');
+    }
+
+    function handleFaviconUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const input = document.getElementById('editFaviconUrl');
+        if (input) input.value = e.target.result;
+        showToast('브라우저 아이콘 이미지가 준비되었습니다. [저장]을 눌러주세요.');
+      };
+      reader.readAsDataURL(file);
     }
 
     function openEditWelcomeModal() {
