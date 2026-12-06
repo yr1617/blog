@@ -316,7 +316,17 @@
       filter: drop-shadow(0 3px 5px rgba(166, 58, 103, 0.22));
     }
     .sticker-diecut-svg {
-      filter: url(#sticker-diecut-filter);
+      filter:
+        drop-shadow(2px 0 0 #ffffff)
+        drop-shadow(-2px 0 0 #ffffff)
+        drop-shadow(0 2px 0 #ffffff)
+        drop-shadow(0 -2px 0 #ffffff)
+        drop-shadow(1.5px 1.5px 0 #ffffff)
+        drop-shadow(-1.5px -1.5px 0 #ffffff)
+        drop-shadow(1.5px -1.5px 0 #ffffff)
+        drop-shadow(-1.5px 1.5px 0 #ffffff)
+        drop-shadow(0 0 1.5px rgba(234, 177, 201, 0.9))
+        drop-shadow(0 3px 4px rgba(166, 58, 103, 0.22));
     }
     .admin-sticker-draggable {
       cursor: grab;
@@ -2003,10 +2013,7 @@
         marqueeEl.textContent = blogData.topNotice;
       }
 
-      const faviconEl = document.getElementById('siteFaviconLink');
-      if (faviconEl && blogData.faviconUrl) {
-        faviconEl.href = blogData.faviconUrl;
-      }
+      updateSiteFavicon(blogData.faviconUrl);
 
       const bannerImg = document.getElementById('bannerCustomImg');
       if (bannerImg) {
@@ -3080,6 +3087,8 @@
               </div>
             </div>
             <div class="flex items-center gap-1">
+              <button type="button" onclick="adjustStickerRotate('${s.id}', -15)" class="btn-retro px-1.5 py-0.5 text-[11px]" title="왼쪽 회전">↺</button>
+              <button type="button" onclick="adjustStickerRotate('${s.id}', 15)" class="btn-retro px-1.5 py-0.5 text-[11px]" title="오른쪽 회전">↻</button>
               <button type="button" onclick="adjustStickerSize('${s.id}', -10)" class="btn-retro px-2 py-0.5 text-[11px]">-</button>
               <button type="button" onclick="adjustStickerSize('${s.id}', 10)" class="btn-retro px-2 py-0.5 text-[11px]">+</button>
               <button type="button" onclick="deleteSticker('${s.id}')" class="btn-retro text-[11px] text-rose-600">삭제</button>
@@ -3087,6 +3096,15 @@
           </div>`
         )
         .join('');
+    }
+
+    function adjustStickerRotate(id, delta) {
+      const s = (blogData.stickers || []).find((item) => item.id === id);
+      if (!s) return;
+      s.rotate = ((s.rotate || 0) + delta) % 360;
+      saveBlogData();
+      renderStickers();
+      renderStickerManagerList();
     }
 
     function adjustStickerSize(id, delta) {
@@ -3123,7 +3141,7 @@
         const hasLink = item.link && item.link.trim() !== '';
         const imgSrc = item.image || 'https://placehold.co/400x400/ffe6f0/a63a67?text=WISH';
         return `
-          <div class="group relative rounded-lg overflow-hidden border border-pink-200 bg-white transition hover:border-pink-400">
+          <div class="group relative rounded-lg overflow-hidden border border-pink-200 bg-white transition hover:border-pink-400 flex flex-col">
             <div class="relative aspect-square w-full bg-pink-50/70 overflow-hidden" title="${escapeHtml(item.title)}">
               ${hasLink ? `
                 <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="block w-full h-full">
@@ -3146,6 +3164,11 @@
                   <button type="button" onclick="deleteWishlistItem('${item.id}')" class="text-rose-600 underline cursor-pointer">삭제</button>
                 </div>
               ` : ''}
+            </div>
+            <div class="px-2 py-1.5 border-t border-pink-100 bg-pink-50/40 text-center">
+              <div class="text-[11.5px] font-medium text-pink-900 truncate ${item.got ? 'line-through opacity-60' : ''}" title="${escapeHtml(item.title)}">
+                ${escapeHtml(item.title)}
+              </div>
             </div>
           </div>
         `;
@@ -3451,6 +3474,21 @@
         showToast('상단 공지 티커가 수정되었습니다.');
       };
       openModal('genericEditModal');
+    }
+
+    function updateSiteFavicon(url) {
+      const defaultStrawberrySvg =
+        "data:image/svg+xml," +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 29C9 29 5 21 6 14c1-5 5-7 10-7s9 2 10 7c1 7-3 15-10 15z" fill="#ff7eb3"/><path d="M16 9c-3-4-7-4-9-2 3 1 5 2 6 4 1-2 2-2 3-2s2 0 3 2c1-2 3-3 6-4-2-2-6-2-9 2z" fill="#73b567"/><circle cx="12" cy="17" r="1.2" fill="#fff5f9"/><circle cx="20" cy="17" r="1.2" fill="#fff5f9"/><circle cx="16" cy="22" r="1.2" fill="#fff5f9"/></svg>'
+        );
+      const href = url && url.trim() ? url.trim() : defaultStrawberrySvg;
+      document.querySelectorAll("link[rel*='icon']").forEach((el) => el.remove());
+      const link = document.createElement('link');
+      link.id = 'siteFaviconLink';
+      link.rel = 'icon';
+      link.href = href;
+      document.head.appendChild(link);
     }
 
     function handleFaviconUpload(event) {
