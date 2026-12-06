@@ -237,22 +237,28 @@
 
     /* 상단 미니 테마 컬러 도트 */
     .top-theme-dot {
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       border-radius: 999px;
       border: 1.5px solid #ffffff;
       box-shadow: 0 0 0 1px var(--border-line);
       cursor: pointer;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      opacity: 0.78;
+      transition: transform 0.14s ease, opacity 0.14s ease;
       padding: 0;
       flex-shrink: 0;
     }
     .top-theme-dot:hover {
-      transform: scale(1.18);
+      opacity: 1;
+      transform: scale(1.12);
     }
     .top-theme-dot.active {
-      transform: scale(1.18);
-      box-shadow: 0 0 0 2px var(--pink-600);
+      opacity: 1;
+      transform: scale(1.14);
+      box-shadow: 0 0 0 1px var(--pink-400);
+    }
+    .top-theme-dot:focus {
+      outline: none;
     }
     ::-webkit-scrollbar-thumb {
       background: var(--pink-300);
