@@ -880,17 +880,18 @@
             </div>
           </div>
 
-          <!-- 홈 하단 Moodboard 윈도우 -->
+          <!-- 홈 하단 Site Archive 윈도우 -->
+          <!-- 홈 하단 My Sites (내가 만든 사이트 바로가기 배너 & 버튼) 윈도우 -->
           <div class="retro-win">
             <div class="retro-win-bar">
-              <span class="font-epixel">Moodboard</span>
+              <span class="font-epixel">My Sites</span>
               <div class="win-dots">
-                <button onclick="openMoodboardModal()" class="admin-only hidden text-[11px] underline mr-1 cursor-pointer">+추가</button>
-                <span class="win-dot"><svg viewBox="0 0 10 10"><path d="M5 8.2C2.2 6.4 1.5 4.9 1.5 3.6 1.5 2.5 2.4 1.8 3.3 1.8c.7 0 1.3.4 1.7 1 .4-.6 1-.1 1.7-1 .9 0 1.8.7 1.8 1.8 0 1.3-.7 2.8-3.5 4.6Z" fill="currentColor"/></svg></span>
+                <button onclick="openMySiteModal()" class="admin-only hidden text-[11px] underline mr-1 cursor-pointer">+사이트 추가</button>
+                <span class="win-dot"><svg viewBox="0 0 10 10"><path d="M5 1.3l1.1 2.3 2.5.4-1.8 1.8.4 2.5L5 7.1 2.8 8.3l.4-2.5-1.8-1.8 2.5-.4L5 1.3Z" fill="currentColor"/></svg></span>
               </div>
             </div>
-            <div class="p-3">
-              <div id="moodboardGridContainer" class="columns-2 sm:columns-3 gap-2 space-y-2"></div>
+            <div class="p-3.5">
+              <div id="mySitesContainer" class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5"></div>
             </div>
           </div>
         </section>
@@ -1368,42 +1369,53 @@
     </div>
   </div>
 
-  <!-- 무드보드 이미지 추가 모달 -->
-  <div id="moodboardModal" class="fixed inset-0 z-50 hidden bg-pink-950/35 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+  <!-- 내가 만든 사이트 바로가기 배너/버튼 추가/수정 모달 -->
+  <div id="mySiteModal" class="fixed inset-0 z-50 hidden bg-pink-950/35 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="retro-win w-full max-w-md shadow-xl my-auto">
       <div class="retro-win-bar">
-        <span>무드보드 이미지 추가</span>
-        <button onclick="closeModal('moodboardModal')" class="win-dot cursor-pointer"><svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        <span id="mySiteModalTitle">내 사이트 바로가기 추가</span>
+        <button onclick="closeModal('mySiteModal')" class="win-dot cursor-pointer"><svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
       </div>
-      <form onsubmit="saveMoodboardItem(event)" class="p-4 space-y-2.5">
-        <div>
-          <label class="text-[11px] font-bold block mb-0.5">이미지 첨부 (로컬 파일 또는 URL) *</label>
-          <div class="flex flex-col gap-2">
-            <input type="file" accept="image/*" onchange="handleMoodboardFileUpload(event)" class="field-input text-xs py-1" />
-            <input id="moodboardUrlInput" type="text" placeholder="또는 이미지 URL 입력 (https://...)" class="field-input text-xs" oninput="previewMoodboardFromUrl(this.value)" />
+      <form onsubmit="saveMySiteItem(event)" class="p-4 space-y-2.5">
+        <input type="hidden" id="mySiteEditId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] font-bold block mb-0.5">사이트 이름 *</label>
+            <input id="mySiteNameInput" type="text" required placeholder="예: Strawberry Gallery" class="field-input text-xs" />
           </div>
-          <div id="moodboardPreviewBox" class="hidden mt-2 p-2 rounded-lg border border-pink-200 bg-pink-50 inline-block">
-            <img id="moodboardPreviewImg" src="" alt="Moodboard Preview" class="max-h-40 rounded object-contain" />
+          <div>
+            <label class="text-[11px] font-bold block mb-0.5">배지 스타일 (배너 없을 때)</label>
+            <select id="mySiteBadgeStyleInput" class="field-select text-xs">
+              <option value="gingham">파스텔 깅엄 배너 (88×31)</option>
+              <option value="pill">레트로 캡슐 버튼</option>
+              <option value="pixel">픽셀 미니 배너 (88×31)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">사이트 주소 (URL) *</label>
+          <input id="mySiteUrlInput" type="url" required placeholder="https://..." class="field-input text-xs" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">한 줄 툴팁 설명 (마우스 오버 시 표시)</label>
+          <input id="mySiteNoteInput" type="text" placeholder="예: 그림과 일러스트를 모아둔 포트폴리오 사이트" class="field-input text-xs" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold block mb-0.5">88×31 배너 이미지 (선택 · 파일 업로드 또는 URL)</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="file" accept="image/*" onchange="handleMySiteBannerUpload(event)" class="field-input text-xs py-1" />
+            <input id="mySiteBannerUrlInput" type="text" placeholder="또는 88x31 배너 URL 입력" class="field-input text-xs" oninput="previewMySiteBannerFromUrl(this.value)" />
+          </div>
+          <div id="mySitePreviewBox" class="hidden mt-2 p-2 rounded-lg border border-pink-200 bg-pink-50 inline-flex items-center gap-2">
+            <img id="mySitePreviewImg" src="" alt="88x31 Banner Preview" class="w-[88px] h-[31px] rounded object-cover border border-pink-300 bg-white" />
+            <button type="button" onclick="clearMySiteBanner()" class="btn-retro text-[11px]">배너 제거</button>
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="closeModal('moodboardModal')" class="btn-retro">취소</button>
-          <button type="submit" class="btn-retro btn-retro-primary">붙이기</button>
+          <button type="button" onclick="closeModal('mySiteModal')" class="btn-retro">취소</button>
+          <button type="submit" class="btn-retro btn-retro-primary">저장하기</button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- 무드보드 크게 보기 라이트박스 모달 -->
-  <div id="moodboardLightboxModal" onclick="if(event.target===this) closeModal('moodboardLightboxModal')" class="fixed inset-0 z-50 hidden bg-pink-950/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="retro-win max-w-xl w-full shadow-2xl overflow-hidden">
-      <div class="retro-win-bar">
-        <span class="font-epixel">Moodboard</span>
-        <button onclick="closeModal('moodboardLightboxModal')" class="win-dot cursor-pointer"><svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
-      </div>
-      <div class="p-3 bg-white flex flex-col items-center">
-        <img id="lightboxFullImg" src="" alt="Moodboard Detail" class="max-h-[75vh] w-auto rounded-lg border border-pink-200 object-contain" />
-      </div>
     </div>
   </div>
 
@@ -1656,42 +1668,30 @@
           review: ''
         }
       ],
-      moodboards: [
+      mySites: [
         {
-          id: 'mb1',
-          image: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=600&q=80',
-          caption: '밤하늘과 별빛 무드',
-          tag: '색감'
+          id: 'ms1',
+          name: 'PORTFOLIO',
+          url: 'https://example.com',
+          badgeStyle: 'gingham',
+          banner: '',
+          note: '작업물과 프로젝트를 모아둔 포트폴리오 홈페이지'
         },
         {
-          id: 'mb2',
-          image: 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=600&q=80',
-          caption: '파스텔 컵케이크와 티타임',
-          tag: '디저트'
+          id: 'ms2',
+          name: '♡ GALLERY',
+          url: 'https://example.com',
+          badgeStyle: 'pixel',
+          banner: '',
+          note: '그림과 사진 아카이브 사이트'
         },
         {
-          id: 'mb3',
-          image: 'https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=600&q=80',
-          caption: '아기자기한 책상 위 소품들',
-          tag: '소품'
-        },
-        {
-          id: 'mb4',
-          image: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=600&q=80',
-          caption: '햇살 가득한 꽃다발',
-          tag: '분위기'
-        },
-        {
-          id: 'mb5',
-          image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=600&q=80',
-          caption: '조용한 오후의 레코드 선율',
-          tag: '소품'
-        },
-        {
-          id: 'mb6',
-          image: 'https://images.unsplash.com/photo-1528459801416-a9e53bbf4e17?auto=format&fit=crop&w=600&q=80',
-          caption: '부드러운 파스텔 텍스처',
-          tag: '색감'
+          id: 'ms3',
+          name: '★ MINI ROOM',
+          url: 'https://example.com',
+          badgeStyle: 'pill',
+          banner: '',
+          note: '작은 웹 실험실 & 토이 프로젝트'
         }
       ],
       guestbooks: [
@@ -1728,7 +1728,7 @@
     let pendingDiaryImageData = '';
     let pendingMediaCoverData = '';
     let pendingStickerData = '';
-    let pendingMoodboardImageData = '';
+    let pendingMySiteBannerData = '';
 
     const DIARY_WEATHER_ICONS = {
       sunny: {
@@ -1801,9 +1801,9 @@
             diaryCategories: Array.isArray(parsed.diaryCategories) && parsed.diaryCategories.length > 0
               ? parsed.diaryCategories
               : [...DEFAULT_BLOG_DATA.diaryCategories],
-            moodboards: Array.isArray(parsed.moodboards)
-              ? parsed.moodboards
-              : [...DEFAULT_BLOG_DATA.moodboards]
+            mySites: Array.isArray(parsed.mySites)
+              ? parsed.mySites
+              : [...DEFAULT_BLOG_DATA.mySites]
           };
         }
       } catch (e) {
@@ -1843,7 +1843,7 @@
       renderCustomMoodOptions();
       renderMicroblog();
       renderMediaLog();
-      renderMoodboard();
+      renderMySites();
       renderGuestbook();
       renderStickers();
     }
@@ -2004,7 +2004,6 @@
        헤더, 사이드바 & 홈 렌더링
        ========================================================================== */
     function renderHeaderAndSidebars() {
-      // 브라우저 탭 아이콘 (Favicon)
       const faviconLink = document.getElementById('siteFaviconLink');
       if (faviconLink) {
         if (blogData.faviconUrl) {
@@ -2014,7 +2013,6 @@
         }
       }
 
-      // 배경 타일 패턴
       if (blogData.bgTileUrl) {
         document.body.style.backgroundImage = `url('${blogData.bgTileUrl}')`;
         document.body.style.backgroundSize = 'auto';
@@ -2026,7 +2024,6 @@
         document.body.style.backgroundRepeat = 'repeat';
       }
 
-      // 상단 타이틀 & 배너 & Notice 티커
       document.title = blogData.siteTitle;
       const noticeEl = document.getElementById('topNoticeMarquee');
       if (noticeEl) {
@@ -2044,7 +2041,6 @@
         bannerImg.classList.add('hidden');
       }
 
-      // 프로필 위젯
       document.getElementById('profileDisplayName').textContent = blogData.profile.name;
       document.getElementById('profileTagline').textContent = blogData.profile.tagline;
       const profImg = document.getElementById('profileCustomImg');
@@ -2058,7 +2054,6 @@
         profHolder.classList.remove('hidden');
       }
 
-      // Link Me 88x31 배너 & HTML 코드
       const linkImg = document.getElementById('linkMeCustomImg');
       const linkBadge = document.getElementById('linkMeDefaultBadge');
       const siteUrl = blogData.siteUrl || 'https://example.netlify.app';
@@ -2073,18 +2068,15 @@
       }
       document.getElementById('linkMeCodeTextarea').value = `<a href="${siteUrl}"><img src="${bannerSrc}"></a>`;
 
-      // 현재 상태(Currently) 위젯
       document.getElementById('statusFeeling').textContent = blogData.status.feeling;
       document.getElementById('statusText').textContent = blogData.status.text;
       document.getElementById('statusUpdatedTime').textContent = blogData.status.updatedAt;
 
-      // 통계 위젯
       document.getElementById('hitCounterDisplay').textContent = String(blogData.hitCounter).padStart(6, '0');
       const totalCount =
         blogData.diaries.length + blogData.microblogs.length + blogData.mediaLogs.length;
       document.getElementById('totalArchiveCount').textContent = `${totalCount} entries`;
 
-      // 우측 하단 GIF/PNG 위젯
       const sideGraphicWin = document.getElementById('sidebarGraphicWin');
       if (blogData.sidebarGraphicUrl) {
         document.getElementById('sidebarGraphicTitle').textContent = blogData.sidebarGraphicTitle || 'Goodies';
@@ -2099,7 +2091,6 @@
       document.getElementById('welcomeHeading').textContent = blogData.welcomeHeading;
       document.getElementById('welcomeBodyText').textContent = blogData.welcomeBody;
 
-      // Welcome 좌우/하단 GIF 스티커
       const leftGif = document.getElementById('welcomeLeftGif');
       if (blogData.welcomeLeftGif) {
         leftGif.src = blogData.welcomeLeftGif;
@@ -2127,7 +2118,6 @@
         divLine.classList.remove('hidden');
       }
 
-      // 최근 업데이트 미리보기
       const homeUpdContainer = document.getElementById('homeUpdatesList');
       homeUpdContainer.innerHTML = blogData.updates.slice(0, 5).map((u) => `
         <div class="border-b border-dashed border-pink-100 pb-1.5 last:border-b-0">
@@ -2136,7 +2126,6 @@
         </div>
       `).join('');
 
-      // 최근 게시물 미리보기
       const recentContainer = document.getElementById('homeRecentPostsPreview');
       const recentItems = [
         ...blogData.diaries.slice(0, 2).map((d) => ({
@@ -2263,7 +2252,7 @@
     }
 
     /* ==========================================================================
-       스티커 데코 오버레이 렌더링 & 마우스 드래그 이동 (플로팅 & 호버 애니메이션 지원)
+       스티커 데코 오버레이 렌더링 & 마우스 드래그 이동
        ========================================================================== */
     function renderStickers() {
       const layer = document.getElementById('stickerOverlayLayer');
@@ -2532,7 +2521,7 @@
     }
 
     /* ==========================================================================
-       PHOTO DIARY (카테고리 분류 & 날씨/기분 아이콘 선택 지원)
+       PHOTO DIARY
        ========================================================================== */
     function renderDiaryCategories() {
       const filterBar = document.getElementById('diaryCategoryFilterBar');
@@ -2900,7 +2889,7 @@
     }
 
     /* ==========================================================================
-       MEDIA LOG (책 표지 / 영화 포스터 / 앨범 커버 컬렉션 + 유튜브 링크)
+       MEDIA LOG
        ========================================================================== */
     function toggleMediaReviewFieldByCategory() {
       const cat = document.getElementById('mediaCategoryInput').value;
@@ -3165,99 +3154,176 @@
     }
 
     /* ==========================================================================
-       MOODBOARD (좋아하는 이미지 콜라주 스크랩 보드)
+       MY SITES (내가 만든 사이트 바로가기 배너 & 버튼)
        ========================================================================== */
-    function renderMoodboard() {
-      const grid = document.getElementById('moodboardGridContainer');
-      if (!grid) return;
+    function renderMySites() {
+      const container = document.getElementById('mySitesContainer');
+      if (!container) return;
 
-      const items = blogData.moodboards || [];
-
-      if (items.length === 0) {
-        grid.innerHTML = `<div style="column-span: all;" class="w-full py-8 text-center text-xs text-pink-500">아직 붙여둔 무드보드 이미지가 없습니다.</div>`;
+      const list = blogData.mySites || [];
+      if (list.length === 0) {
+        container.innerHTML = `<div class="w-full py-4 text-center text-xs text-pink-500">등록된 내 사이트 배너가 없습니다.</div>`;
         return;
       }
 
-      grid.innerHTML = items.map((item) => `
-        <div class="break-inside-avoid mb-2 group relative rounded-lg overflow-hidden border border-pink-200 bg-pink-50/70 transition hover:border-pink-400">
-          <img
-            src="${escapeHtml(item.image)}"
-            alt="Moodboard"
-            onclick="openMoodboardLightbox('${item.id}')"
-            class="w-full h-auto block object-cover cursor-pointer transition-transform duration-200 group-hover:scale-[1.03]"
-            onerror="this.src='https://placehold.co/400x400/ffe6f0/a63a67?text=MOOD'"
-          />
-          ${isAdmin ? `
-            <button
-              type="button"
-              onclick="deleteMoodboardItem('${item.id}')"
-              class="opacity-0 group-hover:opacity-100 transition-opacity absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-white/90 border border-pink-300 text-[10px] text-rose-600 shadow-2xs hover:bg-rose-500 hover:text-white cursor-pointer"
-            >삭제</button>
-          ` : ''}
-        </div>
-      `).join('');
+      container.innerHTML = list.map((site) => {
+        const titleAttr = site.note ? `${site.name} — ${site.note}` : site.name;
+        let innerHtml = '';
+
+        if (site.banner) {
+          innerHtml = `
+            <a href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(titleAttr)}"
+               class="inline-flex items-center justify-center w-[88px] h-[31px] rounded border border-pink-400 bg-white overflow-hidden shadow-2xs transition-transform duration-150 hover:-translate-y-0.5 hover:shadow-xs">
+              <img src="${escapeHtml(site.banner)}" alt="${escapeHtml(site.name)}" class="w-[88px] h-[31px] object-cover" />
+            </a>
+          `;
+        } else if (site.badgeStyle === 'pill') {
+          innerHtml = `
+            <a href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(titleAttr)}"
+               class="btn-retro font-epixel text-xs px-3 py-1 transition-transform duration-150 hover:-translate-y-0.5">
+              <span>${escapeHtml(site.name)}</span>
+              <span class="text-[10px] opacity-75">↗</span>
+            </a>
+          `;
+        } else if (site.badgeStyle === 'pixel') {
+          innerHtml = `
+            <a href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(titleAttr)}"
+               class="inline-flex items-center justify-center w-[88px] h-[31px] rounded border border-pink-400 bg-pink-100 hover:bg-pink-400 text-pink-700 hover:text-white px-1.5 text-center shadow-2xs transition-all duration-150 hover:-translate-y-0.5">
+              <span class="font-epixel text-[10.5px] font-bold leading-none truncate">${escapeHtml(site.name)}</span>
+            </a>
+          `;
+        } else {
+          innerHtml = `
+            <a href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(titleAttr)}"
+               class="inline-flex items-center justify-center w-[88px] h-[31px] rounded border border-pink-400 gingham-pattern px-1 shadow-2xs transition-transform duration-150 hover:-translate-y-0.5 hover:shadow-xs">
+              <span class="font-cute-badge text-[9.5px] font-bold text-pink-600 bg-white/95 border border-pink-200 px-1.5 py-0.5 rounded-full truncate max-w-[80px]">
+                ${escapeHtml(site.name)}
+              </span>
+            </a>
+          `;
+        }
+
+        return `
+          <div class="relative inline-flex flex-col items-center group">
+            ${innerHtml}
+            ${isAdmin ? `
+              <div class="mt-1 flex items-center gap-1 text-[10px] bg-pink-50 border border-pink-200 rounded-full px-1.5 py-0.2">
+                <button type="button" onclick="openMySiteModal('${site.id}')" class="text-pink-700 underline cursor-pointer">수정</button>
+                <button type="button" onclick="deleteMySiteItem('${site.id}')" class="text-rose-600 underline cursor-pointer">삭제</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
     }
 
-    function openMoodboardModal() {
-      pendingMoodboardImageData = '';
-      document.getElementById('moodboardUrlInput').value = '';
-      document.getElementById('moodboardPreviewBox').classList.add('hidden');
-      openModal('moodboardModal');
+    function openMySiteModal(editId = null) {
+      pendingMySiteBannerData = '';
+      document.getElementById('mySiteEditId').value = editId || '';
+      const previewBox = document.getElementById('mySitePreviewBox');
+      const previewImg = document.getElementById('mySitePreviewImg');
+
+      if (editId) {
+        const item = (blogData.mySites || []).find((s) => s.id === editId);
+        if (!item) return;
+        document.getElementById('mySiteModalTitle').textContent = '내 사이트 바로가기 수정';
+        document.getElementById('mySiteNameInput').value = item.name || '';
+        document.getElementById('mySiteBadgeStyleInput').value = item.badgeStyle || 'gingham';
+        document.getElementById('mySiteUrlInput').value = item.url || '';
+        document.getElementById('mySiteNoteInput').value = item.note || '';
+        document.getElementById('mySiteBannerUrlInput').value = item.banner && !item.banner.startsWith('data:') ? item.banner : '';
+        if (item.banner) {
+          pendingMySiteBannerData = item.banner;
+          previewImg.src = item.banner;
+          previewBox.classList.remove('hidden');
+        } else {
+          previewBox.classList.add('hidden');
+        }
+      } else {
+        document.getElementById('mySiteModalTitle').textContent = '내 사이트 바로가기 추가';
+        document.getElementById('mySiteNameInput').value = '';
+        document.getElementById('mySiteBadgeStyleInput').value = 'gingham';
+        document.getElementById('mySiteUrlInput').value = '';
+        document.getElementById('mySiteNoteInput').value = '';
+        document.getElementById('mySiteBannerUrlInput').value = '';
+        previewBox.classList.add('hidden');
+      }
+      openModal('mySiteModal');
     }
 
-    function handleMoodboardFileUpload(event) {
+    function handleMySiteBannerUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
-        pendingMoodboardImageData = e.target.result;
-        document.getElementById('moodboardPreviewImg').src = pendingMoodboardImageData;
-        document.getElementById('moodboardPreviewBox').classList.remove('hidden');
+        pendingMySiteBannerData = e.target.result;
+        document.getElementById('mySitePreviewImg').src = pendingMySiteBannerData;
+        document.getElementById('mySitePreviewBox').classList.remove('hidden');
       };
       reader.readAsDataURL(file);
     }
 
-    function previewMoodboardFromUrl(url) {
+    function previewMySiteBannerFromUrl(url) {
       const trimmed = url.trim();
       if (trimmed) {
-        pendingMoodboardImageData = trimmed;
-        document.getElementById('moodboardPreviewImg').src = trimmed;
-        document.getElementById('moodboardPreviewBox').classList.remove('hidden');
+        pendingMySiteBannerData = trimmed;
+        document.getElementById('mySitePreviewImg').src = trimmed;
+        document.getElementById('mySitePreviewBox').classList.remove('hidden');
       }
     }
 
-    function saveMoodboardItem(event) {
+    function clearMySiteBanner() {
+      pendingMySiteBannerData = '';
+      document.getElementById('mySiteBannerUrlInput').value = '';
+      document.getElementById('mySitePreviewBox').classList.add('hidden');
+    }
+
+    function saveMySiteItem(event) {
       event.preventDefault();
-      const urlVal = document.getElementById('moodboardUrlInput').value.trim();
-      const image = pendingMoodboardImageData || urlVal;
-      if (!image) {
-        showToast('이미지 파일을 선택하거나 URL을 입력해주세요.');
-        return;
+      const editId = document.getElementById('mySiteEditId').value;
+      const name = document.getElementById('mySiteNameInput').value.trim();
+      const badgeStyle = document.getElementById('mySiteBadgeStyleInput').value;
+      const url = document.getElementById('mySiteUrlInput').value.trim();
+      const note = document.getElementById('mySiteNoteInput').value.trim();
+
+      if (!Array.isArray(blogData.mySites)) {
+        blogData.mySites = [];
       }
 
-      blogData.moodboards.unshift({
-        id: 'mb' + Date.now(),
-        image
-      });
+      if (editId) {
+        const idx = blogData.mySites.findIndex((s) => s.id === editId);
+        if (idx !== -1) {
+          blogData.mySites[idx] = {
+            ...blogData.mySites[idx],
+            name,
+            badgeStyle,
+            url,
+            banner: pendingMySiteBannerData,
+            note
+          };
+        }
+      } else {
+        blogData.mySites.push({
+          id: 'ms' + Date.now(),
+          name,
+          badgeStyle,
+          url,
+          banner: pendingMySiteBannerData,
+          note
+        });
+      }
 
       saveBlogData();
-      closeModal('moodboardModal');
-      renderMoodboard();
-      showToast('무드보드에 이미지가 추가되었습니다.');
+      closeModal('mySiteModal');
+      renderMySites();
+      showToast('내 사이트 바로가기가 저장되었습니다.');
     }
 
-    function deleteMoodboardItem(id) {
-      blogData.moodboards = blogData.moodboards.filter((item) => item.id !== id);
+    function deleteMySiteItem(id) {
+      blogData.mySites = (blogData.mySites || []).filter((item) => item.id !== id);
       saveBlogData();
-      renderMoodboard();
-      showToast('무드보드 이미지가 삭제되었습니다.');
-    }
-
-    function openMoodboardLightbox(id) {
-      const item = (blogData.moodboards || []).find((m) => m.id === id);
-      if (!item) return;
-      document.getElementById('lightboxFullImg').src = item.image;
-      openModal('moodboardLightboxModal');
+      renderMySites();
+      showToast('바로가기가 삭제되었습니다.');
     }
 
     /* ==========================================================================
