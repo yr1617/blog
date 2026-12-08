@@ -260,6 +260,27 @@
     .top-theme-dot:focus {
       outline: none;
     }
+    .theme-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 7px);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 5px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border-line);
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(var(--shadow-rgb), 0.16);
+      z-index: 45;
+      transform-origin: top center;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .theme-dropdown-menu.hidden {
+      display: none;
+    }
     ::-webkit-scrollbar-thumb {
       background: var(--pink-300);
       border: 2px solid #fff5f9;
@@ -723,11 +744,16 @@
       </marquee>
       <div class="flex items-center gap-1.5 shrink-0">
         <button onclick="openEditNoticeModal()" class="admin-only hidden text-[11px] text-pink-600 underline mr-1 cursor-pointer">수정</button>
-        <div id="themeSwitcherGroup" class="flex items-center gap-1.5 pl-2 border-l border-pink-200" title="테마 변경">
-          <button type="button" onclick="selectSiteTheme('pink')" data-theme-btn="pink" class="top-theme-dot active" style="background:#f48fb8;" title="Strawberry Pink" aria-label="Strawberry Pink"></button>
-          <button type="button" onclick="selectSiteTheme('sky')" data-theme-btn="sky" class="top-theme-dot" style="background:#76b8f0;" title="Soda Sky Blue" aria-label="Soda Sky Blue"></button>
-          <button type="button" onclick="selectSiteTheme('lavender')" data-theme-btn="lavender" class="top-theme-dot" style="background:#ac8ae6;" title="Lavender Dream" aria-label="Lavender Dream"></button>
-          <button type="button" onclick="selectSiteTheme('matcha')" data-theme-btn="matcha" class="top-theme-dot" style="background:#83c278;" title="Matcha Cream" aria-label="Matcha Cream"></button>
+        <div id="themeSwitcherGroup" class="flex items-center pl-2 border-l border-pink-200">
+          <div class="relative inline-flex items-center justify-center">
+            <button type="button" id="activeThemeTriggerBtn" onclick="toggleThemeDropdown(event)" class="top-theme-dot active" style="background:#f48fb8;" title="테마 변경" aria-label="테마 변경" aria-expanded="false"></button>
+            <div id="themeDropdownMenu" class="theme-dropdown-menu hidden" role="menu">
+              <button type="button" onclick="selectSiteTheme('pink')" data-theme-btn="pink" class="top-theme-dot active" style="background:#f48fb8;" title="Strawberry Pink" aria-label="Strawberry Pink"></button>
+              <button type="button" onclick="selectSiteTheme('sky')" data-theme-btn="sky" class="top-theme-dot" style="background:#76b8f0;" title="Soda Sky Blue" aria-label="Soda Sky Blue"></button>
+              <button type="button" onclick="selectSiteTheme('lavender')" data-theme-btn="lavender" class="top-theme-dot" style="background:#ac8ae6;" title="Lavender Dream" aria-label="Lavender Dream"></button>
+              <button type="button" onclick="selectSiteTheme('matcha')" data-theme-btn="matcha" class="top-theme-dot" style="background:#83c278;" title="Matcha Cream" aria-label="Matcha Cream"></button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1906,7 +1932,19 @@
     function applySiteTheme(themeKey, notify = false) {
       const validThemes = ['pink', 'sky', 'lavender', 'matcha'];
       const chosen = validThemes.includes(themeKey) ? themeKey : 'pink';
+      const themeSwatches = {
+        pink: { color: '#f48fb8', label: 'Strawberry Pink' },
+        sky: { color: '#76b8f0', label: 'Soda Sky Blue' },
+        lavender: { color: '#ac8ae6', label: 'Lavender Dream' },
+        matcha: { color: '#83c278', label: 'Matcha Cream' }
+      };
       document.body.setAttribute('data-theme', chosen);
+
+      const triggerBtn = document.getElementById('activeThemeTriggerBtn');
+      if (triggerBtn && themeSwatches[chosen]) {
+        triggerBtn.style.background = themeSwatches[chosen].color;
+        triggerBtn.title = `현재 테마: ${themeSwatches[chosen].label} (클릭하여 변경)`;
+      }
 
       document.querySelectorAll('[data-theme-btn]').forEach((btn) => {
         if (btn.getAttribute('data-theme-btn') === chosen) {
@@ -1917,19 +1955,43 @@
       });
 
       if (notify) {
-        const labels = {
-          pink: 'Strawberry Pink',
-          sky: 'Soda Sky Blue',
-          lavender: 'Lavender Dream',
-          matcha: 'Matcha Cream'
-        };
-        showToast(`테마가 [${labels[chosen]}]로 변경되었습니다.`);
+        showToast(`테마가 [${themeSwatches[chosen].label}]로 변경되었습니다.`);
       }
     }
+
+    function toggleThemeDropdown(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('themeDropdownMenu');
+      const trigger = document.getElementById('activeThemeTriggerBtn');
+      if (!menu || !trigger) return;
+      const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        trigger.setAttribute('aria-expanded', 'true');
+      } else {
+        menu.classList.add('hidden');
+        trigger.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function closeThemeDropdown() {
+      const menu = document.getElementById('themeDropdownMenu');
+      const trigger = document.getElementById('activeThemeTriggerBtn');
+      if (menu) menu.classList.add('hidden');
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    }
+
+    document.addEventListener('click', (event) => {
+      const group = document.getElementById('themeSwitcherGroup');
+      if (group && !group.contains(event.target)) {
+        closeThemeDropdown();
+      }
+    });
 
     function selectSiteTheme(themeKey) {
       blogData.theme = themeKey;
       applySiteTheme(themeKey, true);
+      closeThemeDropdown();
       if (isAdmin) {
         saveBlogData();
       }
