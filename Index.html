@@ -202,7 +202,7 @@
     }
 
     .font-epixel {
-      font-family: 'Pixelify Sans', 'VT323', monospace;
+      font-family: 'Pixelify Sans', 'VT323', sans-serif;
       letter-spacing: 0.02em;
     }
 
@@ -212,9 +212,15 @@
     }
 
     .font-cal-pixel {
-      font-family: 'VT323', 'Galmuri11', monospace;
-      font-size: 15px;
-      letter-spacing: 0.06em;
+      font-family: 'VT323', monospace;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+
+    .font-date-clean {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      letter-spacing: 0.02em;
     }
 
     ::-webkit-scrollbar {
@@ -414,20 +420,6 @@
       font-size: 12.5px;
       font-weight: 700;
       color: var(--text-main);
-    }
-
-    .entry-date-badge {
-      font-family: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', sans-serif;
-      font-variant-numeric: tabular-nums;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      color: var(--text-main);
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid var(--border-line);
-      border-radius: 6px;
-      padding: 1px 7px;
-      line-height: 1.4;
     }
 
     .win-dots {
@@ -2442,7 +2434,7 @@
       const homeUpdContainer = document.getElementById('homeUpdatesList');
       homeUpdContainer.innerHTML = blogData.updates.slice(0, 5).map((u) => `
         <div class="border-b border-dashed border-pink-100 pb-1.5 last:border-b-0">
-          <span class="font-epixel font-bold text-pink-600 mr-1.5">${escapeHtml(u.date)}</span>
+          <span class="font-date-clean font-bold text-pink-600 mr-1.5">${escapeHtml(u.date)}</span>
           <span class="text-pink-950">${escapeHtml(u.text)}</span>
         </div>
       `).join('');
@@ -2469,7 +2461,7 @@
             <span class="font-epixel text-[10px] px-1.5 py-0.2 rounded bg-white border border-pink-200 text-pink-600 mr-1">${item.type}</span>
             <span>${escapeHtml(item.title)}</span>
           </div>
-          <span class="font-epixel text-[10px] text-pink-400 shrink-0">${escapeHtml(item.date.slice(5))}</span>
+          <span class="font-date-clean text-xs text-pink-400 shrink-0">${escapeHtml(item.date.slice(5))}</span>
         </div>
       `).join('');
     }
@@ -2825,7 +2817,7 @@
       container.innerHTML = blogData.updates.map((u) => `
         <div class="p-2.5 rounded-lg bg-pink-50/60 border border-pink-200 flex items-center justify-between gap-2">
           <div>
-            <span class="font-epixel font-bold text-pink-600 mr-2">${escapeHtml(u.date)}</span>
+            <span class="font-date-clean font-bold text-pink-600 mr-2">${escapeHtml(u.date)}</span>
             <span>${escapeHtml(u.text)}</span>
           </div>
           ${isAdmin ? `<button onclick="deleteUpdate('${u.id}')" class="btn-retro text-[11px] shrink-0">삭제</button>` : ''}
@@ -2959,7 +2951,7 @@
         <article class="retro-win">
           <div class="retro-win-bar">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="entry-date-badge">${escapeHtml(d.date)}</span>
+              <span class="font-date-clean font-bold text-pink-600">${escapeHtml(d.date)}</span>
               ${d.category ? `<span class="px-2 py-0.5 rounded-full bg-white border border-pink-300 text-pink-600 text-[11px] font-semibold">${escapeHtml(d.category)}</span>` : ''}
               ${(wSvg || mSvg) ? `<span class="inline-flex items-center gap-1 text-pink-600 ml-0.5">${wSvg}${mSvg}</span>` : ''}
             </div>
@@ -3193,7 +3185,7 @@
               ${m.tag ? `<span class="text-pink-500 font-bold">${escapeHtml(m.tag)}</span>` : ''}
             </div>
             <div class="flex items-center gap-2">
-              <span class="entry-date-badge text-[11px]">${escapeHtml(m.date)} ${escapeHtml(m.time)}</span>
+              <span class="font-date-clean font-bold text-pink-600">${escapeHtml(m.date)} ${escapeHtml(m.time)}</span>
               ${isAdmin ? `<button onclick="deleteMicroblog('${m.id}')" class="text-[11px] text-rose-500 underline cursor-pointer">삭제</button>` : ''}
             </div>
           </div>
@@ -3324,8 +3316,8 @@
           <article class="retro-win">
             <div class="retro-win-bar">
               <div class="flex items-center gap-1.5">
-                <span class="font-epixel text-pink-600">${catLabels[item.category] || 'MEDIA'}</span>
-                ${item.date ? `<span class="entry-date-badge">${escapeHtml(item.date)}</span>` : ''}
+                <span class="font-epixel text-[13px] font-bold text-pink-600 tracking-normal">${catLabels[item.category] || 'MEDIA'}</span>
+                ${item.date ? `<span class="font-date-clean font-bold text-pink-600">${escapeHtml(item.date)}</span>` : ''}
               </div>
               <div class="win-dots">
                 ${isAdmin ? `
@@ -3710,11 +3702,11 @@
               <span class="font-bold text-pink-900">${escapeHtml(g.name)}</span>
               ${g.url ? `<a href="${escapeHtml(g.url)}" target="_blank" rel="noopener" class="text-[11px] text-pink-500 underline">[home]</a>` : ''}
             </div>
-            <div class="flex items-center gap-2 text-pink-400 font-epixel">
+            <div class="flex items-center gap-2 text-pink-400 font-date-clean">
               <span>${escapeHtml(g.date)}</span>
               ${isAdmin ? `
-                <button onclick="openGuestbookReplyModal('${g.id}')" class="text-[11px] text-pink-600 underline cursor-pointer">답글</button>
-                <button onclick="deleteGuestbook('${g.id}')" class="text-[11px] text-rose-500 underline cursor-pointer">삭제</button>
+                <button onclick="openGuestbookReplyModal('${g.id}')" class="font-sans text-[11px] text-pink-600 underline cursor-pointer">답글</button>
+                <button onclick="deleteGuestbook('${g.id}')" class="font-sans text-[11px] text-rose-500 underline cursor-pointer">삭제</button>
               ` : ''}
             </div>
           </div>
