@@ -1556,8 +1556,8 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { initializeFirestore, doc, getDoc, setDoc, updateDoc, increment, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const DEFAULT_BLOG_DATA = {
       password: 'castle1234',
@@ -1955,14 +1955,13 @@
     async function initCloudSync() {
       try {
         let firebaseConfig = null;
-        if (typeof __firebase_config !== 'undefined') {
-          firebaseConfig = JSON.parse(__firebase_config);
-        } else if (CUSTOM_FIREBASE_CONFIG && CUSTOM_FIREBASE_CONFIG.apiKey && CUSTOM_FIREBASE_CONFIG.projectId) {
+        if (CUSTOM_FIREBASE_CONFIG && CUSTOM_FIREBASE_CONFIG.apiKey && CUSTOM_FIREBASE_CONFIG.projectId) {
           firebaseConfig = CUSTOM_FIREBASE_CONFIG;
+        } else if (typeof __firebase_config !== 'undefined') {
+          firebaseConfig = JSON.parse(__firebase_config);
         }
 
         if (!firebaseConfig) {
-          // 설정값이 비어 있을 경우 로컬 브라우저 저장소로 동작
           if (!hitCountedThisSession) {
             hitCountedThisSession = true;
             blogData.hitCounter = (Number(blogData.hitCounter) || 0) + 1;
@@ -1972,16 +1971,31 @@
           updateCloudSyncBadge('NEED DB KEY', false);
           return;
         }
+
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
-        db = getFirestore(app);
+        // 모바일/다른 기기에서 새로고침 시 연결 끊김 방지
+        db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-        currentUser = auth.currentUser;
+        // 기존 로그인 세션이 있으면 재사용, 없을 때만 익명 로그인
+        await new Promise((resolve, reject) => {
+          const unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
+            unsubscribeAuth();
+            if (user) {
+              currentUser = user;
+              resolve(user);
+            } else {
+              try {
+                const cred = await signInAnonymously(auth);
+                currentUser = cred.user;
+                resolve(cred.user);
+              } catch (e) {
+                reject(e);
+              }
+            }
+          }, reject);
+        });
+
         if (!currentUser) return;
 
         // 모든 기기에서 동일한 블로그 데이터를 공유하도록 public/data 경로 사용
@@ -1989,25 +2003,30 @@
 
         const snap = await getDoc(siteDocRef);
         if (!snap.exists()) {
-          // 클라우드에 아직 데이터가 없으면 현재 기기에 꾸며둔 데이터(또는 기본값)를 최초 업로드
           const initialPayload = readLegacyBrowserData() || JSON.parse(JSON.stringify(DEFAULT_BLOG_DATA));
           initialPayload.hitCounter = (Number(initialPayload.hitCounter) || 0) + 1;
           hitCountedThisSession = true;
           blogData = initialPayload;
           await setDoc(siteDocRef, JSON.parse(JSON.stringify(blogData)));
-          updateCloudSyncBadge('CLOUD SYNCED');
         } else {
           blogData = mergeBlogData(snap.data());
-          if (!hitCountedThisSession) {
+          // 방문자 수만 안전하게 +1 (새로고침마다 전체 문서 덮어쓰기 방지)
+          if (!hitCountedThisSession && !sessionStorage.getItem('hit_counted_once')) {
             hitCountedThisSession = true;
-            blogData.hitCounter = (Number(blogData.hitCounter) || 0) + 1;
-            await setDoc(siteDocRef, JSON.parse(JSON.stringify(blogData)));
+            sessionStorage.setItem('hit_counted_once', 'true');
+            updateDoc(siteDocRef, { hitCounter: increment(1) }).catch(() => {});
           }
-          updateCloudSyncBadge('CLOUD SYNCED');
         }
+
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(blogData));
+          }
+        } catch (e) {}
 
         applySiteTheme(blogData.theme || 'pink', false);
         renderAll();
+        updateCloudSyncBadge('CLOUD SYNCED');
 
         // 실시간 동기화 리스너 (다른 기기에서 수정하거나 방문자가 방명록을 쓰면 즉시 반영)
         onSnapshot(
@@ -2017,6 +2036,11 @@
             if (draggingStickerId) return;
             isRemoteUpdating = true;
             blogData = mergeBlogData(docSnap.data());
+            try {
+              if (window.localStorage) {
+                window.localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(blogData));
+              }
+            } catch (e) {}
             applySiteTheme(blogData.theme || 'pink', false);
             renderAll();
             updateCloudSyncBadge('CLOUD SYNCED');
@@ -2024,12 +2048,14 @@
           },
           (err) => {
             console.error('Realtime sync error:', err);
-            updateCloudSyncBadge('SYNC ERROR', false);
+            updateCloudSyncBadge(`SYNC ERR: ${err.code || 'ERR'}`, false);
+            showToast(`실시간 동기화 오류: ${err.code || err.message}`);
           }
         );
       } catch (err) {
         console.error('Cloud init failed:', err);
-        updateCloudSyncBadge('OFFLINE', false);
+        updateCloudSyncBadge(`OFFLINE: ${err.code || 'ERR'}`, false);
+        showToast(`Firebase 연결 실패: ${err.code || err.message}`);
       }
     }
     function getMoodIconSvg(key) {
