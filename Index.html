@@ -1869,51 +1869,51 @@
         svg: '<svg viewBox="0 0 16 16" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="5.8"/><circle cx="6.1" cy="6.8" r="0.8" fill="currentColor" stroke="none"/><circle cx="9.9" cy="6.8" r="0.8" fill="currentColor" stroke="none"/><path d="M5.8 10h4.4"/></svg>'
       },
       bad: {
-        label: '센치함',
-        svg: '<svg viewBox="0 0 16 16" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="5.8"/><circle cx="6.1" cy="6.8" r="0.8" fill="currentColor" stroke="none"/><circle cx="9.9" cy="6.8" r="0.8" fill="currentColor" stroke="none"/><path d="M5.8 11c.6-.8 1.4-1.2 2.2-1.2s1.6.4 2.2 1.2"/></svg>'
+    function saveBlogData() {
+      // 1. Netlify 및 일반 브라우저 환경에서도 새로고침 시 100% 유지되도록 localStorage에 우선 영구 저장
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(blogData));
+        }
+      } catch (e) {
+        console.error('Local save error:', e);
+        showToast('브라우저 저장 용량이 초과되었습니다. 큰 사진 대신 이미지 URL을 사용해 주세요!');
       }
-    };
 
-    function getWeatherIconSvg(key) {
-      if (DIARY_WEATHER_ICONS[key]) return DIARY_WEATHER_ICONS[key].svg;
-      return DIARY_WEATHER_ICONS.sunny.svg;
-    }
-
-    function updateCloudSyncBadge(statusText, isOk = true) {
-      const badge = document.getElementById('cloudSyncBadge');
-      if (!badge) return;
-      badge.textContent = statusText;
-      badge.style.opacity = isOk ? '1' : '0.7';
-    }
-
-    async function saveBlogData() {
+      // 2. 클라우드 환경(미리보기 등)이 연결된 경우 클라우드에도 동시 동기화
       if (!siteDocRef || !currentUser) {
-        updateCloudSyncBadge('OFFLINE', false);
+        updateCloudSyncBadge('LOCAL SAVED', true);
         return;
       }
-      try {
-        updateCloudSyncBadge('SAVING...');
-        const payload = JSON.parse(JSON.stringify(blogData));
-        // Firestore 문서 크기 제한(1MB) 보호를 위해 용량 점검
-        const byteSize = new Blob([JSON.stringify(payload)]).size;
-        if (byteSize > 950000) {
-          showToast('데이터 용량이 너무 큽니다. 사진 파일 대신 이미지 URL을 사용해 주세요!');
-          updateCloudSyncBadge('SIZE LIMIT', false);
-          return;
+      (async () => {
+        try {
+          updateCloudSyncBadge('SAVING...');
+          const payload = JSON.parse(JSON.stringify(blogData));
+          const byteSize = new Blob([JSON.stringify(payload)]).size;
+          if (byteSize > 950000) {
+            updateCloudSyncBadge('LOCAL ONLY', true);
+            return;
+          }
+          await setDoc(siteDocRef, payload);
+          updateCloudSyncBadge('CLOUD SYNCED');
+        } catch (e) {
+          console.error('Cloud save error:', e);
+          updateCloudSyncBadge('LOCAL SAVED', true);
         }
-        await setDoc(siteDocRef, payload);
-        updateCloudSyncBadge('CLOUD SYNCED');
-      } catch (e) {
-        console.error('Cloud save error:', e);
-        updateCloudSyncBadge('SYNC ERROR', false);
-        showToast('클라우드 저장 중 오류가 발생했습니다. 네트워크 상태를 확인해주세요.');
-      }
+      })();
     }
 
     async function initCloudSync() {
       try {
         if (typeof __firebase_config === 'undefined') {
-          updateCloudSyncBadge('LOCAL PREVIEW', false);
+          // Netlify 등 외부 배포 환경에서는 localStorage 데이터를 기준으로 즉시 동작
+          if (!hitCountedThisSession) {
+            hitCountedThisSession = true;
+            blogData.hitCounter = (Number(blogData.hitCounter) || 0) + 1;
+            saveBlogData();
+            renderHeaderAndSidebars();
+          }
+          updateCloudSyncBadge('LOCAL SAVED', true);
           return;
         }
         const firebaseConfig = JSON.parse(__firebase_config);
