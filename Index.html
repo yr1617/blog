@@ -407,13 +407,27 @@
     .retro-win-bar {
       background: linear-gradient(90deg, var(--win-bar-start) 0%, var(--win-bar-end) 100%);
       border-bottom: 1px solid var(--border-line);
-      padding: 5px 10px;
+      padding: 6px 11px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .entry-date-badge {
+      font-family: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', sans-serif;
+      font-variant-numeric: tabular-nums;
       font-size: 12px;
       font-weight: 700;
-      color: var(--pink-600);
+      letter-spacing: 0.02em;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-line);
+      border-radius: 6px;
+      padding: 1px 7px;
+      line-height: 1.4;
     }
 
     .win-dots {
@@ -1841,8 +1855,22 @@
     let blogData = readLegacyBrowserData() || JSON.parse(JSON.stringify(DEFAULT_BLOG_DATA));
     let isAdmin = sessionStorage.getItem('pastel_site_admin_v4') === 'true';
     let activeTab = 'home';
-    let calYear = 2026;
-    let calMonth = 11; // 12월
+
+    function getTodayIsoDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getTodayDotDate() {
+      return getTodayIsoDate().replace(/-/g, '.');
+    }
+
+    const initialNow = new Date();
+    let calYear = initialNow.getFullYear();
+    let calMonth = initialNow.getMonth();
     let selectedDateFilter = null;
     let activeMediaCategory = 'all';
     let activeDiaryCategory = 'all';
@@ -2484,7 +2512,7 @@
         }
         const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const hasPost = postDates.has(dateStr);
-        const isToday = dateStr === '2026-12-06';
+        const isToday = dateStr === getTodayIsoDate();
         const classes = [
           hasPost ? 'has-post' : '',
           isToday ? 'is-today' : ''
@@ -2931,8 +2959,8 @@
         <article class="retro-win">
           <div class="retro-win-bar">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span>${escapeHtml(d.date)}</span>
-              ${d.category ? `<span class="px-2 py-0.2 rounded-full bg-white border border-pink-300 text-pink-600 text-[10.5px]">${escapeHtml(d.category)}</span>` : ''}
+              <span class="entry-date-badge">${escapeHtml(d.date)}</span>
+              ${d.category ? `<span class="px-2 py-0.5 rounded-full bg-white border border-pink-300 text-pink-600 text-[11px] font-semibold">${escapeHtml(d.category)}</span>` : ''}
               ${(wSvg || mSvg) ? `<span class="inline-flex items-center gap-1 text-pink-600 ml-0.5">${wSvg}${mSvg}</span>` : ''}
             </div>
             <div class="win-dots">
@@ -2988,7 +3016,7 @@
         }
       } else {
         document.getElementById('diaryModalTitle').textContent = '새 일기 쓰기';
-        document.getElementById('diaryDateInput').value = '2026-12-06';
+        document.getElementById('diaryDateInput').value = getTodayIsoDate();
         catSelect.value = cats[0];
         renderDiaryIconPickers('sunny', 'good');
         document.getElementById('diaryTitleInput').value = '';
@@ -3132,7 +3160,7 @@
 
       blogData.microblogs.unshift({
         id: 'm' + Date.now(),
-        date: '2026-12-06',
+        date: getTodayIsoDate(),
         time: timeStr,
         mood,
         tag,
@@ -3164,8 +3192,8 @@
               <span class="px-2 py-0.5 rounded-full bg-pink-100 border border-pink-300 text-pink-800 font-bold text-[11px]">${escapeHtml(m.mood)}</span>
               ${m.tag ? `<span class="text-pink-500 font-bold">${escapeHtml(m.tag)}</span>` : ''}
             </div>
-            <div class="flex items-center gap-2 text-pink-400 font-epixel">
-              <span>${escapeHtml(m.date)} ${escapeHtml(m.time)}</span>
+            <div class="flex items-center gap-2">
+              <span class="entry-date-badge text-[11px]">${escapeHtml(m.date)} ${escapeHtml(m.time)}</span>
               ${isAdmin ? `<button onclick="deleteMicroblog('${m.id}')" class="text-[11px] text-rose-500 underline cursor-pointer">삭제</button>` : ''}
             </div>
           </div>
@@ -3295,7 +3323,10 @@
         return `
           <article class="retro-win">
             <div class="retro-win-bar">
-              <span class="font-epixel">${catLabels[item.category] || 'MEDIA'} · ${escapeHtml(item.date || '')}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="font-epixel text-pink-600">${catLabels[item.category] || 'MEDIA'}</span>
+                ${item.date ? `<span class="entry-date-badge">${escapeHtml(item.date)}</span>` : ''}
+              </div>
               <div class="win-dots">
                 ${isAdmin ? `
                   <button onclick="openMediaModal('${item.id}')" class="text-[11px] underline mr-1 cursor-pointer">수정</button>
@@ -3347,7 +3378,7 @@
         document.getElementById('mediaModalTitle').textContent = '기록 수정';
         catSelect.value = item.category;
         document.getElementById('mediaRatingInput').value = String(item.rating || 5);
-        document.getElementById('mediaDateInput').value = item.date || '2026-12-06';
+        document.getElementById('mediaDateInput').value = item.date || getTodayIsoDate();
         document.getElementById('mediaTitleInput').value = item.title;
         document.getElementById('mediaCreatorInput').value = item.creator;
         document.getElementById('mediaCoverUrlInput').value = item.cover && !item.cover.startsWith('data:') ? item.cover : '';
@@ -3364,7 +3395,7 @@
         document.getElementById('mediaModalTitle').textContent = '새 기록 추가';
         catSelect.value = activeMediaCategory !== 'all' ? activeMediaCategory : 'book';
         document.getElementById('mediaRatingInput').value = '5';
-        document.getElementById('mediaDateInput').value = '2026-12-06';
+        document.getElementById('mediaDateInput').value = getTodayIsoDate();
         document.getElementById('mediaTitleInput').value = '';
         document.getElementById('mediaCreatorInput').value = '';
         document.getElementById('mediaCoverUrlInput').value = '';
@@ -3651,7 +3682,7 @@
         name,
         url,
         icon,
-        date: `2026.12.06 ${timeStr}`,
+        date: `${getTodayDotDate()} ${timeStr}`,
         message,
         reply: ''
       });
@@ -3983,7 +4014,7 @@
       form.innerHTML = `
         <div>
           <label class="text-[11px] font-bold block mb-0.5">날짜</label>
-          <input id="editUpdDate" type="text" value="2026.12.06" class="field-input text-xs" required />
+          <input id="editUpdDate" type="text" value="${getTodayDotDate()}" class="field-input text-xs" required />
         </div>
         <div>
           <label class="text-[11px] font-bold block mb-0.5">업데이트 내용</label>
