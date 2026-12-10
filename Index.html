@@ -1277,8 +1277,7 @@
       </div>
       <div class="p-4 space-y-3">
         <p class="text-xs leading-relaxed">
-          홈페이지 소유자 인증을 진행합니다.<br/>
-          <span class="inline-block mt-1 px-2 py-0.5 rounded bg-pink-100 text-pink-800 font-bold">초기 비밀번호: castle1234</span>
+          홈페이지 소유자 인증을 진행합니다.
         </p>
         <div>
           <label class="text-xs font-bold block mb-1">비밀번호</label>
@@ -3460,8 +3459,10 @@
         return;
       }
 
-      container.innerHTML = list.map((site) => {
+      container.innerHTML = list.map((site, idx) => {
         const titleAttr = site.note ? `${site.name} — ${site.note}` : site.name;
+        const isFirst = idx === 0;
+        const isLast = idx === list.length - 1;
         let innerHtml = '';
 
         if (site.banner) {
@@ -3502,13 +3503,26 @@
             ${innerHtml}
             ${isAdmin ? `
               <div class="mt-1 flex items-center gap-1 text-[10px] bg-pink-50 border border-pink-200 rounded-full px-1.5 py-0.2">
+                <button type="button" onclick="moveMySiteItem(${idx}, -1)" ${isFirst ? 'disabled' : ''} title="앞으로 이동" class="text-pink-600 hover:text-pink-800 disabled:opacity-30 cursor-pointer disabled:cursor-default">◀</button>
                 <button type="button" onclick="openMySiteModal('${site.id}')" class="text-pink-700 underline cursor-pointer">수정</button>
                 <button type="button" onclick="deleteMySiteItem('${site.id}')" class="text-rose-600 underline cursor-pointer">삭제</button>
+                <button type="button" onclick="moveMySiteItem(${idx}, 1)" ${isLast ? 'disabled' : ''} title="뒤로 이동" class="text-pink-600 hover:text-pink-800 disabled:opacity-30 cursor-pointer disabled:cursor-default">▶</button>
               </div>
             ` : ''}
           </div>
         `;
       }).join('');
+    }
+
+    function moveMySiteItem(index, direction) {
+      if (!Array.isArray(blogData.mySites)) return;
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= blogData.mySites.length) return;
+      const temp = blogData.mySites[index];
+      blogData.mySites[index] = blogData.mySites[targetIndex];
+      blogData.mySites[targetIndex] = temp;
+      saveBlogData();
+      renderMySites();
     }
 
     function openMySiteModal(editId = null) {
@@ -4453,6 +4467,7 @@
       clearMySiteBanner,
       saveMySiteItem,
       deleteMySiteItem,
+      moveMySiteItem,
       submitGuestbook,
       deleteGuestbook,
       openSiteSettingsModal,
