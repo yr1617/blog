@@ -1785,6 +1785,18 @@
 
     const LEGACY_STORAGE_KEY = 'pastel_personal_site_v4';
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'strawberry-castle-blog';
+
+    // ★ Netlify 등 외부 호스팅용 개인 클라우드 DB 설정값 (아래 따옴표 안에 본인 프로젝트 값을 붙여넣으세요)
+    const CUSTOM_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBMHgLRtOWc_SjNu-wamzTU8zfu0ZERK1o",
+      authDomain: "blog-bc5ab.firebaseapp.com",
+      projectId: "blog-bc5ab",
+      storageBucket: "blog-bc5ab.firebasestorage.app",
+      messagingSenderId: "126217286098",
+      appId: "1:126217286098:web:02828597b15519b98ad80b",
+      measurementId: "G-P1WTEV2RP7"
+    };
+
     let db = null;
     let auth = null;
     let currentUser = null;
@@ -1922,18 +1934,24 @@
 
     async function initCloudSync() {
       try {
-        if (typeof __firebase_config === 'undefined') {
-          // Netlify 등 외부 배포 환경에서는 localStorage 데이터를 기준으로 즉시 동작
+        let firebaseConfig = null;
+        if (typeof __firebase_config !== 'undefined') {
+          firebaseConfig = JSON.parse(__firebase_config);
+        } else if (CUSTOM_FIREBASE_CONFIG && CUSTOM_FIREBASE_CONFIG.apiKey && CUSTOM_FIREBASE_CONFIG.projectId) {
+          firebaseConfig = CUSTOM_FIREBASE_CONFIG;
+        }
+
+        if (!firebaseConfig) {
+          // 설정값이 비어 있을 경우 로컬 브라우저 저장소로 동작
           if (!hitCountedThisSession) {
             hitCountedThisSession = true;
             blogData.hitCounter = (Number(blogData.hitCounter) || 0) + 1;
             saveBlogData();
             renderHeaderAndSidebars();
           }
-          updateCloudSyncBadge('LOCAL SAVED', true);
+          updateCloudSyncBadge('NEED DB KEY', false);
           return;
         }
-        const firebaseConfig = JSON.parse(__firebase_config);
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
