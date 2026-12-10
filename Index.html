@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strawberry Castle</title>
+  <title>My Diary</title>
   <link id="siteFaviconLink" rel="icon" href="" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -682,9 +682,165 @@
       margin: 10px 0;
       user-select: none;
     }
+
+    /* =========================================
+       다이어리 로딩 화면 (커스텀 픽셀 SVG)
+       ========================================= */
+    #diaryLoader {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px),
+        radial-gradient(var(--bg-dot) 1.5px, var(--bg-base) 1.5px);
+      background-size: 18px 18px;
+      background-position: 0 0, 9px 9px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #diaryLoader.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-card {
+      width: 276px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid var(--border-line);
+      border-radius: 14px;
+      box-shadow: 4px 4px 0 rgba(var(--border-rgb), 0.55);
+      overflow: hidden;
+    }
+
+    .loader-card-bar {
+      background: linear-gradient(90deg, var(--win-bar-start) 0%, var(--win-bar-end) 100%);
+      border-bottom: 1px solid var(--border-line);
+      padding: 6px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    @keyframes diaryBob {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+
+    @keyframes heartFloat {
+      0%, 100% { transform: translateY(0px); opacity: 0.75; }
+      50% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    @keyframes sparkleTwinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+
+    @keyframes pixelProgress {
+      0% { width: 14%; }
+      55% { width: 78%; }
+      100% { width: 96%; }
+    }
+
+    .loader-book-svg {
+      animation: diaryBob 1.8s ease-in-out infinite;
+      image-rendering: pixelated;
+    }
+
+    .loader-heart-svg {
+      animation: heartFloat 1.25s ease-in-out infinite;
+      image-rendering: pixelated;
+    }
+
+    .loader-sparkle-svg {
+      animation: sparkleTwinkle 1.4s ease-in-out infinite;
+      image-rendering: pixelated;
+    }
+
+    .loader-progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-line);
+      border-radius: 999px;
+      padding: 2px;
+      overflow: hidden;
+    }
+
+    .loader-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--pink-300) 0px,
+        var(--pink-300) 8px,
+        var(--pink-400) 8px,
+        var(--pink-400) 16px
+      );
+      animation: pixelProgress 2.2s ease-out forwards;
+    }
   </style>
 </head>
 <body>
+
+  <!-- 다이어리 로딩 화면 (윈도우 기본 아이콘 미사용 · 커스텀 픽셀 SVG) -->
+  <div id="diaryLoader" role="status" aria-live="polite">
+    <div class="loader-card">
+      <div class="loader-card-bar">
+        <span class="font-epixel">Opening Diary...</span>
+        <span class="font-epixel text-[10px]" style="color: var(--pink-500);">♡ ★ ♡</span>
+      </div>
+      <div class="p-5 flex flex-col items-center text-center gap-3">
+        <div class="relative flex items-center justify-center pt-2 px-4">
+          <!-- 왼쪽 반짝이 픽셀 SVG -->
+          <svg class="loader-sparkle-svg absolute top-1 left-0" width="12" height="12" viewBox="0 0 7 7" shape-rendering="crispEdges">
+            <path d="M3 0h1v2h1v1h2v1H5v1H4v2H3V5H2V4H0V3h2V2h1V0z" fill="var(--pink-400)"/>
+            <rect x="3" y="3" width="1" height="1" fill="#ffffff"/>
+          </svg>
+          <!-- 오른쪽 떠다니는 픽셀 하트 SVG -->
+          <svg class="loader-heart-svg absolute -top-1 right-0" width="16" height="14" viewBox="0 0 7 6" shape-rendering="crispEdges">
+            <path d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1V0z" fill="var(--pink-400)"/>
+            <path d="M1 1h2v1h1V1h2v2H5v1H4v1H3V4H2V3H1V1z" fill="var(--pink-200)"/>
+            <rect x="1" y="1" width="1" height="1" fill="#ffffff"/>
+          </svg>
+          <!-- 커스텀 픽셀 다이어리 SVG -->
+          <svg class="loader-book-svg" width="58" height="58" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <path d="M3 1h9v1h1v11h-1v1H3v-1H2V2h1V1z" fill="var(--pink-500)"/>
+            <rect x="3" y="2" width="9" height="11" fill="var(--win-bar-start)"/>
+            <rect x="3" y="2" width="2" height="11" fill="var(--pink-300)"/>
+            <rect x="4" y="12" width="8" height="1" fill="#ffffff"/>
+            <rect x="6" y="4" width="5" height="3" fill="#ffffff"/>
+            <rect x="7" y="5" width="3" height="1" fill="var(--pink-400)"/>
+            <rect x="11" y="7" width="2" height="2" fill="var(--pink-400)"/>
+            <rect x="11" y="7" width="1" height="1" fill="#ffffff"/>
+            <rect x="6" y="13" width="2" height="2" fill="var(--pink-400)"/>
+            <rect x="6" y="15" width="1" height="1" fill="var(--pink-500)"/>
+          </svg>
+        </div>
+
+        <div>
+          <div class="font-kpixel text-sm font-bold" style="color: var(--pink-600);">
+            다이어리 여는 중...
+          </div>
+          <div class="text-[11px] mt-0.5" style="color: var(--text-sub);">
+            소중한 기록을 불러오고 있어요 ♡
+          </div>
+        </div>
+
+        <div class="loader-progress-track">
+          <div class="loader-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="lace-top"></div>
 
@@ -745,9 +901,9 @@
 
     <!-- 상단 미니 티커 바 & 테마 스위처 -->
     <div class="flex items-center justify-between gap-2 mb-2.5 px-3 py-1 rounded-full bg-pink-50 border border-pink-200 text-xs">
-      <span class="px-2 py-0.5 rounded-full bg-white border border-pink-200 text-pink-500 font-epixel font-bold text-[10px] shrink-0">ONLINE</span>
+      <span class="px-2 py-0.5 rounded-full bg-white border border-pink-200 text-pink-500 font-epixel font-bold text-[10px] shrink-0">NOTICE</span>
       <marquee id="topNoticeMarquee" behavior="scroll" direction="left" scrollamount="3" class="text-pink-800 flex-1 min-w-0">
-        작은 기록과 취향을 모아두는 비밀 아카이브입니다. 천천히 둘러보시고 방명록에 발자취를 남겨주세요 ♡
+        다이어리 기록을 불러오는 중입니다 ♡
       </marquee>
       <div class="flex items-center gap-1.5 shrink-0">
         <button onclick="openEditNoticeModal()" class="admin-only hidden text-[11px] text-pink-600 underline mr-1 cursor-pointer">수정</button>
@@ -776,10 +932,10 @@
       <div class="relative z-10 px-6 py-3 rounded-xl bg-white/85 backdrop-blur-xs border border-pink-300 text-center shadow-xs max-w-[90%]">
         <div class="text-[11px] text-pink-400 font-epixel mb-0.5">♡ ── ★ ── ♡</div>
         <h1 id="siteMainTitle" class="font-epixel text-2xl sm:text-4xl font-bold text-pink-600 tracking-normal">
-          Strawberry Castle
+          &nbsp;
         </h1>
         <p id="siteSubTitle" class="text-xs sm:text-[13px] text-pink-800 mt-1">
-          작은 기록과 취향을 모아두는 비밀 아카이브
+          &nbsp;
         </p>
       </div>
 
@@ -823,9 +979,9 @@
               </div>
               <img id="profileCustomImg" src="" alt="Profile" class="hidden w-full h-full object-cover" />
             </div>
-            <div id="profileDisplayName" class="font-bold text-sm text-pink-900">성주</div>
+            <div id="profileDisplayName" class="font-bold text-sm text-pink-900">&nbsp;</div>
             <div id="profileTagline" class="text-[11.5px] text-pink-700 bg-pink-50 rounded-full py-0.5 px-2.5 border border-pink-200 mt-1">
-              she/her · 20s · seoul
+              loading...
             </div>
           </div>
         </div>
@@ -833,7 +989,7 @@
         <!-- 2. 인터랙티브 캘린더 위젯 -->
         <div class="retro-win">
           <div class="retro-win-bar">
-            <span class="font-cal-pixel" id="calendarHeaderLabel">DEC 2026</span>
+            <span class="font-cal-pixel" id="calendarHeaderLabel">CALENDAR</span>
             <div class="win-dots">
               <span class="win-dot"><svg viewBox="0 0 10 10"><path d="M2 7.5h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
               <span class="win-dot"><svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
@@ -864,7 +1020,7 @@
           </div>
           <div class="p-2.5 flex items-center gap-2">
             <div id="linkMeBannerBox" class="w-[88px] h-[31px] gingham-pattern border border-pink-400 rounded flex items-center justify-center shrink-0 overflow-hidden">
-              <span id="linkMeDefaultBadge" class="font-cute-badge text-[10px] font-bold text-pink-600 bg-white/95 border border-pink-200 px-2 py-0.5 rounded-full shadow-2xs">♡ CASTLE</span>
+              <span id="linkMeDefaultBadge" class="font-cute-badge text-[10px] font-bold text-pink-600 bg-white/95 border border-pink-200 px-2 py-0.5 rounded-full shadow-2xs">♡ DIARY</span>
               <img id="linkMeCustomImg" src="" alt="88x31 Banner" class="hidden w-[88px] h-[31px] object-cover" />
             </div>
             <textarea id="linkMeCodeTextarea" readonly rows="2" onclick="this.select()" class="flex-1 min-w-0 h-[31px] resize-none text-[10px] leading-tight p-1 rounded border border-pink-300 bg-pink-50 text-pink-800 font-mono focus:outline-none">&lt;a href="https://example.netlify.app"&gt;&lt;img src="banner.gif"&gt;&lt;/a&gt;</textarea>
@@ -895,7 +1051,7 @@
             </div>
             <div class="p-4 sm:p-5">
               <div class="welcome-banner-gradient py-1.5 px-3 rounded-full text-white text-center font-epixel font-bold text-sm sm:text-base mb-3">
-                <span id="welcomeHeading">WELCOME TO STRAWBERRY CASTLE</span>
+                <span id="welcomeHeading">WELCOME</span>
               </div>
               <div class="divider-line">♡ ────── ★ ────── ♡</div>
               <div class="flex flex-col sm:flex-row items-center justify-center gap-4 px-2">
@@ -1209,12 +1365,12 @@
           <div class="p-3 text-xs space-y-1.5">
             <div class="flex items-center justify-between border-b border-dashed border-pink-200 pb-1">
               <span class="text-pink-500 font-epixel">feeling:</span>
-              <span id="statusFeeling" class="font-bold text-pink-800">cozy &amp; calm</span>
+              <span id="statusFeeling" class="font-bold text-pink-800">...</span>
             </div>
             <p id="statusText" class="leading-relaxed bg-pink-50 p-2 rounded-lg border border-pink-200">
-              딸기 라떼 마시면서 개인 홈페이지 단장하는 중 ♡
+              상태를 불러오는 중입니다...
             </p>
-            <div class="text-right text-[11px] text-pink-400" id="statusUpdatedTime">오늘 23:55</div>
+            <div class="text-right text-[11px] text-pink-400" id="statusUpdatedTime">&nbsp;</div>
           </div>
         </div>
 
@@ -1261,7 +1417,7 @@
     <!-- 푸터 -->
     <footer class="mt-4 pt-3 border-t border-dashed border-pink-300 text-center text-xs text-pink-500">
       <div>♡ ── ★ ── ♡</div>
-      <div class="mt-1">© 2026 <span id="footerSiteName" class="font-bold">Strawberry Castle</span>. All rights reserved.</div>
+      <div class="mt-1">© 2026 <span id="footerSiteName" class="font-bold">My Diary</span>. All rights reserved.</div>
       <div class="mt-0.5 text-[11px]">
         <button onclick="handleAdminButtonClick()" class="underline hover:text-pink-700 cursor-pointer">관리자 인증</button>
       </div>
@@ -1562,7 +1718,7 @@
     const DEFAULT_BLOG_DATA = {
       password: 'castle1234',
       theme: 'pink',
-      siteTitle: 'Strawberry Castle',
+      siteTitle: 'My Diary',
       faviconUrl: '',
       siteSubTitle: '작은 기록과 취향을 모아두는 비밀 아카이브',
       topNotice: '작은 기록과 취향을 모아두는 비밀 아카이브입니다. 천천히 둘러보시고 방명록에 발자취를 남겨주세요 ♡',
@@ -1577,7 +1733,7 @@
       sidebarGraphicUrl: '',
       stickers: [],
       hitCounter: 0,
-      welcomeHeading: 'WELCOME TO STRAWBERRY CASTLE',
+      welcomeHeading: 'WELCOME TO MY DIARY',
       welcomeBody:
         '안녕하세요. 좋아하는 것들과 소소한 일상을 차곡차곡 기록하는 공간입니다.\n\n왼쪽 달력에서 표시된 날짜를 누르면 그날 작성한 일기와 메모를 바로 모아볼 수 있습니다.\n책과 영화, 음악 감상부터 사진 일기까지 천천히 둘러보시고 방명록에도 인사 남겨주세요 ♡',
       about: {
@@ -1952,6 +2108,28 @@
       })();
     }
 
+    let loaderHidden = false;
+    const loaderStartTime = Date.now();
+
+    function hideDiaryLoader() {
+      if (loaderHidden) return;
+      loaderHidden = true;
+      const elapsed = Date.now() - loaderStartTime;
+      const minDelay = Math.max(0, 400 - elapsed);
+      setTimeout(() => {
+        const loader = document.getElementById('diaryLoader');
+        if (loader) loader.classList.add('is-hidden');
+      }, minDelay);
+    }
+
+    // 네트워크 지연이나 오프라인 시 무한 로딩 방지 (최대 6초 후 자동 해제)
+    setTimeout(() => {
+      if (!loaderHidden) {
+        renderAll();
+        hideDiaryLoader();
+      }
+    }, 6000);
+
     async function initCloudSync() {
       try {
         let firebaseConfig = null;
@@ -1966,8 +2144,9 @@
             hitCountedThisSession = true;
             blogData.hitCounter = (Number(blogData.hitCounter) || 0) + 1;
             saveBlogData();
-            renderHeaderAndSidebars();
           }
+          renderAll();
+          hideDiaryLoader();
           updateCloudSyncBadge('NEED DB KEY', false);
           return;
         }
@@ -2026,6 +2205,7 @@
 
         applySiteTheme(blogData.theme || 'pink', false);
         renderAll();
+        hideDiaryLoader();
         updateCloudSyncBadge('CLOUD SYNCED');
 
         // 실시간 동기화 리스너 (다른 기기에서 수정하거나 방문자가 방명록을 쓰면 즉시 반영)
@@ -2054,6 +2234,8 @@
         );
       } catch (err) {
         console.error('Cloud init failed:', err);
+        renderAll();
+        hideDiaryLoader();
         updateCloudSyncBadge(`OFFLINE: ${err.code || 'ERR'}`, false);
         showToast(`Firebase 연결 실패: ${err.code || err.message}`);
       }
@@ -2069,7 +2251,6 @@
       applySiteTheme(blogData.theme || 'pink', false);
       initFairyCursorSparkles();
       updateAdminUI();
-      renderAll();
       initCloudSync();
     });
 
@@ -3777,7 +3958,7 @@
             <input id="editSiteSubTitle" type="text" value="${escapeHtml(blogData.siteSubTitle)}" class="field-input text-xs" />
           </div>
           <div>
-            <label class="text-[11px] font-bold block mb-0.5">상단 공지 티커 문구 (ONLINE 바)</label>
+            <label class="text-[11px] font-bold block mb-0.5">상단 공지 티커 문구 (NOTICE 바)</label>
             <input id="editTopNotice" type="text" value="${escapeHtml(blogData.topNotice || '')}" class="field-input text-xs" />
           </div>
           <div>
@@ -3862,7 +4043,7 @@
       const form = document.getElementById('genericModalForm');
       form.innerHTML = `
         <div>
-          <label class="text-[11px] font-bold block mb-0.5">흐르는 안내 문구 (ONLINE 바)</label>
+          <label class="text-[11px] font-bold block mb-0.5">흐르는 안내 문구 (NOTICE 바)</label>
           <input id="editQuickNotice" type="text" value="${escapeHtml(blogData.topNotice || '')}" class="field-input text-xs" required />
         </div>
         <div class="flex justify-end gap-2 pt-1">
@@ -4094,7 +4275,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `strawberry-castle-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `my-diary-backup-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
