@@ -926,7 +926,7 @@
       <div class="absolute inset-2 rounded-lg border border-dashed border-white/90 pointer-events-none"></div>
 
       <!-- 사용자 커스텀 배너 이미지 -->
-      <img id="bannerCustomImg" src="" alt="Header Banner" class="hidden absolute inset-0 w-full h-full object-cover" />
+      <img referrerpolicy="no-referrer" id="bannerCustomImg" src="" alt="Header Banner" class="hidden absolute inset-0 w-full h-full object-cover" />
 
       <!-- 중앙 타이틀 카드 -->
       <div class="relative z-10 px-6 py-3 rounded-xl bg-white/85 backdrop-blur-xs border border-pink-300 text-center shadow-xs max-w-[90%]">
@@ -977,7 +977,7 @@
                 <span class="font-epixel text-lg text-pink-600 font-bold">♡</span>
                 <span class="font-epixel text-[10px] text-pink-500 mt-0.5">AVATAR</span>
               </div>
-              <img id="profileCustomImg" src="" alt="Profile" class="hidden w-full h-full object-cover" />
+              <img referrerpolicy="no-referrer" id="profileCustomImg" src="" alt="Profile" class="hidden w-full h-full object-cover" />
             </div>
             <div id="profileDisplayName" class="font-bold text-sm text-pink-900">&nbsp;</div>
             <div id="profileTagline" class="text-[11.5px] text-pink-700 bg-pink-50 rounded-full py-0.5 px-2.5 border border-pink-200 mt-1">
@@ -1021,7 +1021,7 @@
           <div class="p-2.5 flex items-center gap-2">
             <div id="linkMeBannerBox" class="w-[88px] h-[31px] gingham-pattern border border-pink-400 rounded flex items-center justify-center shrink-0 overflow-hidden">
               <span id="linkMeDefaultBadge" class="font-cute-badge text-[10px] font-bold text-pink-600 bg-white/95 border border-pink-200 px-2 py-0.5 rounded-full shadow-2xs">♡ DIARY</span>
-              <img id="linkMeCustomImg" src="" alt="88x31 Banner" class="hidden w-[88px] h-[31px] object-cover" />
+              <img referrerpolicy="no-referrer" id="linkMeCustomImg" src="" alt="88x31 Banner" class="hidden w-[88px] h-[31px] object-cover" />
             </div>
             <textarea id="linkMeCodeTextarea" readonly rows="2" onclick="this.select()" class="flex-1 min-w-0 h-[31px] resize-none text-[10px] leading-tight p-1 rounded border border-pink-300 bg-pink-50 text-pink-800 font-mono focus:outline-none">&lt;a href="https://example.netlify.app"&gt;&lt;img src="banner.gif"&gt;&lt;/a&gt;</textarea>
           </div>
@@ -1055,13 +1055,13 @@
               </div>
               <div class="divider-line">♡ ────── ★ ────── ♡</div>
               <div class="flex flex-col sm:flex-row items-center justify-center gap-4 px-2">
-                <img id="welcomeLeftGif" src="" alt="Left Sticker" class="hidden max-w-[110px] max-h-[110px] object-contain shrink-0" />
+                <img referrerpolicy="no-referrer" id="welcomeLeftGif" src="" alt="Left Sticker" class="hidden max-w-[110px] max-h-[110px] object-contain shrink-0" />
                 <div id="welcomeBodyText" class="text-[13.5px] leading-relaxed whitespace-pre-line text-center flex-1"></div>
-                <img id="welcomeRightGif" src="" alt="Right Sticker" class="hidden max-w-[110px] max-h-[110px] object-contain shrink-0" />
+                <img referrerpolicy="no-referrer" id="welcomeRightGif" src="" alt="Right Sticker" class="hidden max-w-[110px] max-h-[110px] object-contain shrink-0" />
               </div>
               <div id="welcomeDividerBar" class="divider-line mt-3">· · · ♡ · · ·</div>
               <div id="welcomeDividerGifBox" class="hidden my-2 flex justify-center">
-                <img id="welcomeDividerGif" src="" alt="Divider" class="max-h-10 object-contain" />
+                <img referrerpolicy="no-referrer" id="welcomeDividerGif" src="" alt="Divider" class="max-h-10 object-contain" />
               </div>
 
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-dashed border-pink-200">
@@ -1408,7 +1408,7 @@
             </div>
           </div>
           <div class="p-2.5 flex flex-col items-center gap-2">
-            <img id="sidebarGraphicImg" src="" alt="Sidebar Graphic" class="max-w-full rounded border border-pink-200 object-contain" />
+            <img referrerpolicy="no-referrer" id="sidebarGraphicImg" src="" alt="Sidebar Graphic" class="max-w-full rounded border border-pink-200 object-contain" />
           </div>
         </div>
       </aside>
@@ -1506,7 +1506,7 @@
             <input id="diaryImageUrlInput" type="text" placeholder="또는 이미지 URL 입력" class="field-input text-xs" oninput="previewDiaryImageFromUrl(this.value)" />
           </div>
           <div id="diaryImagePreviewBox" class="hidden mt-2 p-2 rounded-lg border border-pink-200 bg-pink-50 inline-block">
-            <img id="diaryImagePreview" src="" alt="Preview" class="max-h-36 rounded object-contain" />
+            <img referrerpolicy="no-referrer" id="diaryImagePreview" src="" alt="Preview" class="max-h-36 rounded object-contain" />
             <button type="button" onclick="clearDiaryImage()" class="btn-retro text-[11px] mt-1.5">사진 제거</button>
           </div>
         </div>
@@ -1573,7 +1573,7 @@
             <input id="mediaCoverUrlInput" type="text" placeholder="또는 표지 이미지 URL 입력" class="field-input text-xs" oninput="previewMediaCoverFromUrl(this.value)" />
           </div>
           <div id="mediaCoverPreviewBox" class="hidden mt-2 p-2 rounded-lg border border-pink-200 bg-pink-50 inline-flex items-center gap-3">
-            <img id="mediaCoverPreview" src="" alt="Cover Preview" class="h-24 w-auto rounded object-contain border border-pink-200 bg-white" />
+            <img referrerpolicy="no-referrer" id="mediaCoverPreview" src="" alt="Cover Preview" class="h-24 w-auto rounded object-contain border border-pink-200 bg-white" />
             <button type="button" onclick="clearMediaCover()" class="btn-retro text-[11px]">표지 제거</button>
           </div>
         </div>
@@ -1631,7 +1631,7 @@
             <input id="mySiteBannerUrlInput" type="text" placeholder="또는 88x31 배너 URL 입력" class="field-input text-xs" oninput="previewMySiteBannerFromUrl(this.value)" />
           </div>
           <div id="mySitePreviewBox" class="hidden mt-2 p-2 rounded-lg border border-pink-200 bg-pink-50 inline-flex items-center gap-2">
-            <img id="mySitePreviewImg" src="" alt="88x31 Banner Preview" class="w-[88px] h-[31px] rounded object-cover border border-pink-300 bg-white" />
+            <img referrerpolicy="no-referrer" id="mySitePreviewImg" src="" alt="88x31 Banner Preview" class="w-[88px] h-[31px] rounded object-cover border border-pink-300 bg-white" />
             <button type="button" onclick="clearMySiteBanner()" class="btn-retro text-[11px]">배너 제거</button>
           </div>
         </div>
@@ -2811,7 +2811,7 @@
             "
           >
             <div class="${floatClass}">
-              <img
+              <img referrerpolicy="no-referrer"
                 src="${escapeHtml(st.src)}"
                 alt="Sticker"
                 class="sticker-item ${filterClass}"
@@ -2881,15 +2881,77 @@
       openModal('stickerManagerModal');
     }
 
-    function handleStickerFileUpload(event) {
+    function compressImageFile(file, options = {}) {
+      const {
+        maxWidth = 800,
+        maxHeight = 800,
+        quality = 0.8,
+        preserveTransparency = false
+      } = options;
+
+      return new Promise((resolve) => {
+        const readOriginal = () => {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target.result);
+          reader.onerror = () => resolve('');
+          reader.readAsDataURL(file);
+        };
+
+        // GIF 애니메이션이나 SVG/ICO는 원본 유지
+        if (!file || !file.type || file.type === 'image/gif' || file.type === 'image/svg+xml' || file.type === 'image/x-icon' || file.type === 'image/vnd.microsoft.icon') {
+          readOriginal();
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onerror = () => readOriginal();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => resolve(e.target.result);
+          img.onload = () => {
+            try {
+              let { width, height } = img;
+              const ratio = Math.min(maxWidth / width, maxHeight / height, 1);
+              width = Math.max(1, Math.round(width * ratio));
+              height = Math.max(1, Math.round(height * ratio));
+
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) {
+                resolve(e.target.result);
+                return;
+              }
+              if (!preserveTransparency) {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, width, height);
+              }
+              ctx.drawImage(img, 0, 0, width, height);
+
+              const mimeType = preserveTransparency ? 'image/webp' : 'image/jpeg';
+              let compressed = canvas.toDataURL(mimeType, quality);
+              if (preserveTransparency && !compressed.startsWith('data:image/webp')) {
+                compressed = canvas.toDataURL('image/png');
+              }
+
+              // 압축 결과가 오히려 더 크면 원본 사용
+              resolve(compressed.length < e.target.result.length ? compressed : e.target.result);
+            } catch (err) {
+              resolve(e.target.result);
+            }
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleStickerFileUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        pendingStickerData = e.target.result;
-        showToast('스티커 이미지가 준비되었습니다. [스티커 추가]를 눌러주세요.');
-      };
-      reader.readAsDataURL(file);
+      pendingStickerData = await compressImageFile(file, { maxWidth: 320, maxHeight: 320, quality: 0.82, preserveTransparency: true });
+      showToast('스티커 이미지가 최적화되어 준비되었습니다. [스티커 추가]를 눌러주세요.');
     }
 
     function addNewSticker(event) {
@@ -2957,7 +3019,7 @@
         <div class="p-2.5 rounded-lg bg-white border border-pink-200 space-y-2 text-xs">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <img src="${escapeHtml(st.src)}" alt="Thumb" class="w-10 h-10 object-contain rounded bg-pink-50 border border-pink-100 p-0.5" />
+              <img referrerpolicy="no-referrer" src="${escapeHtml(st.src)}" alt="Thumb" class="w-10 h-10 object-contain rounded bg-pink-50 border border-pink-100 p-0.5" />
               <span class="font-bold text-pink-800">스티커 #${idx + 1}</span>
             </div>
             <div class="flex items-center gap-2">
@@ -3175,7 +3237,7 @@
             <h3 class="text-base font-bold text-pink-900">${escapeHtml(d.title)}</h3>
             ${d.image ? `
               <div class="rounded-lg overflow-hidden border border-pink-200 bg-pink-50/50">
-                <img src="${escapeHtml(d.image)}" alt="${escapeHtml(d.title)}" class="w-full max-h-96 object-cover" onerror="this.style.display='none'" />
+                <img referrerpolicy="no-referrer" src="${escapeHtml(d.image)}" alt="${escapeHtml(d.title)}" class="w-full max-h-96 object-cover" onerror="this.style.display='none'" />
               </div>
             ` : ''}
             <p class="text-[13.5px] leading-relaxed whitespace-pre-line">${escapeHtml(d.content)}</p>
@@ -3227,16 +3289,13 @@
       openModal('diaryModal');
     }
 
-    function handleDiaryImageUpload(event) {
+    async function handleDiaryImageUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        pendingDiaryImageData = e.target.result;
-        document.getElementById('diaryImagePreview').src = pendingDiaryImageData;
-        document.getElementById('diaryImagePreviewBox').classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
+      pendingDiaryImageData = await compressImageFile(file, { maxWidth: 960, maxHeight: 960, quality: 0.78, preserveTransparency: false });
+      document.getElementById('diaryImagePreview').src = pendingDiaryImageData;
+      document.getElementById('diaryImagePreviewBox').classList.remove('hidden');
+      showToast('사진이 자동 압축되어 준비되었습니다.');
     }
 
     function previewDiaryImageFromUrl(url) {
@@ -3442,10 +3501,10 @@
                     <div class="relative aspect-square w-full rounded-lg overflow-hidden border border-pink-300 bg-pink-50 shadow-2xs">
                       ${hasYt ? `
                         <a href="${escapeHtml(item.youtubeUrl)}" target="_blank" rel="noopener noreferrer" title="YouTube에서 듣기: ${escapeHtml(item.title)}" class="block w-full h-full">
-                          <img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" onerror="this.src='https://placehold.co/300x300/ffe6f0/a63a67?text=ALBUM'" />
+                          <img referrerpolicy="no-referrer" src="${escapeHtml(coverSrc)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" onerror="this.src='https://placehold.co/300x300/ffe6f0/a63a67?text=ALBUM'" />
                         </a>
                       ` : `
-                        <img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" onerror="this.src='https://placehold.co/300x300/ffe6f0/a63a67?text=ALBUM'" />
+                        <img referrerpolicy="no-referrer" src="${escapeHtml(coverSrc)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" onerror="this.src='https://placehold.co/300x300/ffe6f0/a63a67?text=ALBUM'" />
                       `}
 
                       ${hasYt ? `
@@ -3538,7 +3597,7 @@
             <div class="p-3.5 flex flex-col sm:flex-row gap-3.5">
               ${item.cover ? `
                 <div class="w-24 sm:w-28 shrink-0 rounded-lg overflow-hidden border border-pink-200 bg-pink-50 self-start">
-                  <img src="${escapeHtml(item.cover)}" alt="${escapeHtml(item.title)}" class="w-full h-32 sm:h-36 object-cover" onerror="this.parentElement.style.display='none'" />
+                  <img referrerpolicy="no-referrer" src="${escapeHtml(item.cover)}" alt="${escapeHtml(item.title)}" class="w-full h-32 sm:h-36 object-cover" onerror="this.parentElement.style.display='none'" />
                 </div>
               ` : ''}
               <div class="flex-1 min-w-0 space-y-1.5">
@@ -3607,16 +3666,13 @@
       openModal('mediaModal');
     }
 
-    function handleMediaCoverUpload(event) {
+    async function handleMediaCoverUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        pendingMediaCoverData = e.target.result;
-        document.getElementById('mediaCoverPreview').src = pendingMediaCoverData;
-        document.getElementById('mediaCoverPreviewBox').classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
+      pendingMediaCoverData = await compressImageFile(file, { maxWidth: 420, maxHeight: 600, quality: 0.8, preserveTransparency: false });
+      document.getElementById('mediaCoverPreview').src = pendingMediaCoverData;
+      document.getElementById('mediaCoverPreviewBox').classList.remove('hidden');
+      showToast('표지 이미지가 자동 압축되어 준비되었습니다.');
     }
 
     function previewMediaCoverFromUrl(url) {
@@ -3700,7 +3756,7 @@
           innerHtml = `
             <a href="${escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(titleAttr)}"
                class="inline-flex items-center justify-center w-[88px] h-[31px] rounded border border-pink-400 bg-white overflow-hidden shadow-2xs transition-transform duration-150 hover:-translate-y-0.5 hover:shadow-xs">
-              <img src="${escapeHtml(site.banner)}" alt="${escapeHtml(site.name)}" class="w-[88px] h-[31px] object-cover" />
+              <img referrerpolicy="no-referrer" src="${escapeHtml(site.banner)}" alt="${escapeHtml(site.name)}" class="w-[88px] h-[31px] object-cover" />
             </a>
           `;
         } else if (site.badgeStyle === 'pill') {
@@ -3790,16 +3846,12 @@
       openModal('mySiteModal');
     }
 
-    function handleMySiteBannerUpload(event) {
+    async function handleMySiteBannerUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        pendingMySiteBannerData = e.target.result;
-        document.getElementById('mySitePreviewImg').src = pendingMySiteBannerData;
-        document.getElementById('mySitePreviewBox').classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
+      pendingMySiteBannerData = await compressImageFile(file, { maxWidth: 176, maxHeight: 62, quality: 0.85, preserveTransparency: true });
+      document.getElementById('mySitePreviewImg').src = pendingMySiteBannerData;
+      document.getElementById('mySitePreviewBox').classList.remove('hidden');
     }
 
     function previewMySiteBannerFromUrl(url) {
@@ -4062,16 +4114,13 @@
       openModal('genericEditModal');
     }
 
-    function handleFaviconUpload(event) {
+    async function handleFaviconUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const input = document.getElementById('editFaviconUrl');
-        if (input) input.value = e.target.result;
-        showToast('브라우저 아이콘 이미지가 준비되었습니다. [저장]을 눌러주세요.');
-      };
-      reader.readAsDataURL(file);
+      const compressed = await compressImageFile(file, { maxWidth: 64, maxHeight: 64, quality: 0.85, preserveTransparency: true });
+      const input = document.getElementById('editFaviconUrl');
+      if (input) input.value = compressed;
+      showToast('브라우저 아이콘 이미지가 최적화되어 준비되었습니다. [저장]을 눌러주세요.');
     }
 
     function openEditWelcomeModal() {
