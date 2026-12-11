@@ -206,6 +206,14 @@
       letter-spacing: 0.02em;
     }
 
+    .font-epixel-clear {
+      font-family: 'VT323', monospace;
+      font-size: 1.22em;
+      line-height: 1;
+      letter-spacing: 0.03em;
+      font-weight: 400;
+    }
+
     .font-cute-badge {
       font-family: 'Fredoka', 'IBM Plex Sans KR', sans-serif;
       letter-spacing: 0.04em;
@@ -901,7 +909,7 @@
 
     <!-- 상단 미니 티커 바 & 테마 스위처 -->
     <div class="flex items-center justify-between gap-2 mb-2.5 px-3 py-1 rounded-full bg-pink-50 border border-pink-200 text-xs">
-      <span class="px-2 py-0.5 rounded-full bg-white border border-pink-200 text-pink-500 font-epixel font-bold text-[10px] shrink-0">NOTICE</span>
+      <span class="px-2 py-0.5 rounded-full bg-white border border-pink-200 text-pink-500 font-epixel font-bold text-[11px] shrink-0">NOTICE</span>
       <marquee id="topNoticeMarquee" behavior="scroll" direction="left" scrollamount="3" class="text-pink-800 flex-1 min-w-0">
         다이어리 기록을 불러오는 중입니다 ♡
       </marquee>
@@ -1254,7 +1262,7 @@
                 <button onclick="filterMediaCategory('book')" data-media-cat="book" class="media-cat-btn btn-retro font-epixel">Book</button>
                 <button onclick="filterMediaCategory('movie')" data-media-cat="movie" class="media-cat-btn btn-retro font-epixel">Movie</button>
                 <button onclick="filterMediaCategory('music')" data-media-cat="music" class="media-cat-btn btn-retro font-epixel">Music</button>
-                <button onclick="filterMediaCategory('game')" data-media-cat="game" class="media-cat-btn btn-retro font-epixel">Game</button>
+                <button onclick="filterMediaCategory('game')" data-media-cat="game" class="media-cat-btn btn-retro font-epixel-clear text-[15px]">Game</button>
               </div>
             </div>
           </div>
@@ -1356,7 +1364,7 @@
         <!-- 2. Currently... 현재 상태/기분 위젯 -->
         <div class="retro-win">
           <div class="retro-win-bar">
-            <span class="font-epixel">Currently...</span>
+            <span class="font-epixel"><span class="font-epixel-clear">C</span>urrently...</span>
             <div class="win-dots">
               <button onclick="openEditStatusModal()" class="admin-only hidden text-[11px] underline mr-1 cursor-pointer">edit</button>
               <span class="win-dot"><svg viewBox="0 0 10 10"><path d="M5 8.2C2.2 6.4 1.5 4.9 1.5 3.6 1.5 2.5 2.4 1.8 3.3 1.8c.7 0 1.3.4 1.7 1 .4-.6 1-.1 1.7-1 .9 0 1.8.7 1.8 1.8 0 1.3-.7 2.8-3.5 4.6Z" fill="currentColor"/></svg></span>
