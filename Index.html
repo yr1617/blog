@@ -3464,7 +3464,7 @@
               ${isAdmin ? `<button onclick="deleteMicroblog('${m.id}')" class="text-[11px] text-rose-500 underline cursor-pointer">삭제</button>` : ''}
             </div>
           </div>
-          <p class="text-[13.5px] leading-relaxed whitespace-pre-line">${escapeHtml(m.content)}</p>
+          <p class="text-[13.5px] leading-relaxed whitespace-pre-wrap break-words" style="overflow-wrap: anywhere;">${escapeHtml(m.content)}</p>
         </div>
       `).join('');
     }
